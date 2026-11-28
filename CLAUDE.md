@@ -10,8 +10,8 @@ Le validateur sert **avant** le trade, le journal **après**. Pierre entre souve
 
 ## Fichiers
 
-- `index.html` : toute l'appli (HTML + CSS + JS vanilla, sans dépendance). Version actuelle : `APP_VERSION = "1.21.0"`.
-- `sw.js` : service worker PWA. **Incrémenter `CACHE_NAME`** (actuellement `v42`) à chaque modification de `index.html`.
+- `index.html` : toute l'appli (HTML + CSS + JS vanilla, sans dépendance). Version actuelle : `APP_VERSION = "1.21.1"`.
+- `sw.js` : service worker PWA. **Incrémenter `CACHE_NAME`** (actuellement `v43`) à chaque modification de `index.html`.
 - `pre_trade_validator.html` : redirection pour les anciennes installations.
 - `manifest.json`, icônes : PWA.
 - `android-app/` : APK WebView qui charge `https://boykah.github.io/Trade-Validator/`. Les changements n'arrivent sur le téléphone qu'après **commit + push sur `main`** (GitHub Pages). Le bridge `window.TradeValidatorAndroid` gère les notifications TOI.
@@ -47,7 +47,7 @@ Le validateur sert **avant** le trade, le journal **après**. Pierre entre souve
 
 ## Logique du validateur
 
-- **Validateur express seul depuis 1.20.0** (Pierre : le mode en 4 étapes faisait « usine à gaz » avant un trade ; le mode complet a été **retiré**, pas seulement masqué). Un écran (`renderValidator`) : bandeaux, frise TOI, carte « Contexte HTF » (POI, DOL : jusqu'à 4 valeurs récentes en gros boutons tirées des `snap` de `verdictLog` via `recentContextValues()`, + « Autre / écrire » avec champ texte et chips), carte « Avant d'entrer » (`renderExpressChecks`) : Prix dans mon POI, Liquidité attendue prise, question d'état Oui / Non, CSD présent, SMT facultatif, puis une ligne d'état (« Il manque : … » / NO GO / Conforme). « Pas de setup » et « Nouvelle session » en dessous. Sur ordi : 2 colonnes.
+- **Validateur express seul depuis 1.20.0** (Pierre : le mode en 4 étapes faisait « usine à gaz » avant un trade ; le mode complet a été **retiré**, pas seulement masqué). Un écran (`renderValidator`) : bandeaux, frise TOI, carte « Contexte HTF » (POI, DOL : champ texte + tuiles de ⚙ affichés directement ; les gros boutons « valeurs récentes » ont été retirés en 1.21.1 à la demande de Pierre), carte « Avant d'entrer » (`renderExpressChecks`) : Prix dans mon POI, Liquidité attendue prise, question d'état Oui / Non, CSD présent, SMT facultatif, puis une ligne d'état (« Il manque : … » / NO GO / Conforme). « Pas de setup » et « Nouvelle session » en dessous. Sur ordi : 2 colonnes.
 - **Réglages du validateur dans ⚙ (v1.21.0, demande de Pierre)** : `app.validatorConfig` = `chips` (`poi` / `dol` : groupes `{title, entries}` avec `{type:"chip",value}` ou `{type:"pair",name,high,low}`), `checks` (ordre de la carte « Avant d'entrer » **et du verdict** : ids de la formation `CORE_CHECK_IDS` renommables / déplaçables mais pas supprimables, + cases de Pierre `u_…` `{label, required}` : obligatoire = WAIT tant que non cochée, facultative = sans effet comme le SMT), `updatedAt`. `normalizeValidatorConfig()`, `checkLabel()`. Lien « ✎ Modifier » dans la carte et « ✎ Modifier les tuiles » dans « Autre / écrire » (action `open-vcfg`). Les cases personnelles cochées vont dans `snap.extra`. `LEVEL_PAIRS` ne sert plus qu'aux valeurs par défaut.
 - Plus saisis depuis 1.20.0 : types de CSD (`csdObs`), signaux d'abstention (`flags`), invalidation, phrase. Les champs restent dans les données (anciennes sessions, `snap`) mais le journal ne pré-remplit plus qu'avec contexte (POI · DOL), SMT, « CSD » / « Aucune » et plan respecté : Pierre complète le reste à la main.
 - Les étapes internes (`stageStatus`) servent encore au verdict et à la pulsation du bouton Trade évité.

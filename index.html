@@ -210,9 +210,7 @@
     .vc-title{font-weight:700}.vc-group{margin-bottom:8px}.vc-entry{padding-left:8px;border-left:2px solid #2c2c2c}
     .vc-add{flex-wrap:wrap;margin-top:8px}.vc-add .vc-input{flex:1 1 160px}.vc-tools{flex-wrap:wrap}.vc-tools .mini-btn{flex:1 1 auto}
     .express-view{display:grid;gap:8px}.express-view>*{margin:0}.x-card{padding:12px}.x-card .section-title{margin-bottom:8px}
-    .x-field{margin-bottom:10px}.x-recents{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
-    .x-recent{min-height:44px;padding:0 14px;border:1px solid #3a3a3a;border-radius:10px;background:#141414;color:#d0d0d0;font-size:14px;font-weight:700;cursor:pointer}
-    .x-recent[aria-pressed="true"]{border-color:#4a9be0;background:#11283d;color:#cfe6ff}
+    .x-field{margin-bottom:10px}
     .x-more{margin:2px 0 0}.x-more .text-input{margin:2px 0 4px}
     .x-check,.x-smt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-bottom:7px;padding:0 12px;border:1px solid #333;border-radius:11px;background:#141414;color:#e0e0e0;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
     .x-check-mark{display:flex;align-items:center;justify-content:center;flex:0 0 26px;height:26px;border:2px solid #555;border-radius:7px;color:#0c1f18;font-weight:900}
@@ -384,7 +382,7 @@
   "use strict";
 
   const STORAGE_KEY = "ptv_v8";
-  const APP_VERSION = "1.21.0";
+  const APP_VERSION = "1.21.1";
   const V7_KEY = "ptv_v7";
   const V6_KEY = "ptv_v6";
   const V5_KEY = "ptv_v5";
@@ -1417,28 +1415,11 @@
   // Validateur express (v1.20.0, demande de Pierre : le mode en 4 étapes faisait « usine à gaz » avant un trade).
   // Un seul écran : frise TOI, POI, DOL, puis 4 cases dans l’ordre du verdict (prix dans le POI, liquidité, état, CSD) et SMT.
   // Même moteur (getVerdict) et mêmes données de session ; types de CSD, signaux d’abstention et invalidation ne sont plus saisis.
-  const expressMoreOpen={};
-  function recentContextValues(fieldId){
-    const seen=[],current=setupFor().context[fieldId].trim();
-    for(let i=app.verdictLog.length-1;i>=0&&seen.length<4;i--){
-      const v=String(app.verdictLog[i].snap&&app.verdictLog[i].snap[fieldId]||"").trim();
-      if(v&&v.length<=40&&!seen.includes(v))seen.push(v);
-    }
-    if(current&&current.length<=40&&!seen.includes(current))seen.unshift(current);
-    return seen.slice(0,4);
-  }
   function renderExpressField(field,setup){
     const off=setup.noSetup,value=setup.context[field.id],wrap=node("div","field x-field");
     wrap.append(node("div","field-label",field.label));
-    const recents=recentContextValues(field.id);
-    if(recents.length){
-      const row=node("div","x-recents");
-      recents.forEach(v=>{const b=setAction(makeButton("x-recent",v),"context-set",field.id);b.dataset.value=v;b.setAttribute("aria-pressed",String(value.trim()===v));b.disabled=off;row.append(b);});
-      wrap.append(row);
-    }
-    const more=node("details","form-more x-more");more.open=expressMoreOpen[field.id]!==undefined?expressMoreOpen[field.id]:!recents.length;
-    more.addEventListener("toggle",()=>{expressMoreOpen[field.id]=more.open;});
-    more.append(node("summary","",recents.length?"Autre / écrire":"Choisir ou écrire"));
+    // Plus de boutons « récents » (v1.21.1, demande de Pierre) : seulement le champ et ses tuiles réglées dans ⚙.
+    const more=node("div","x-more");
     const input=node("input","text-input"+(value.trim()?" filled":""));input.type="text";input.value=value;input.placeholder=field.placeholder;input.maxLength=300;input.autocomplete="off";
     input.disabled=off;input.dataset.contextField=field.id;input.setAttribute("enterkeyhint","done");input.setAttribute("aria-label",field.label);more.append(input);
     const parts=value.split(" + ").map(v=>v.trim());
