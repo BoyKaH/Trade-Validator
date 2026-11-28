@@ -199,6 +199,16 @@
     .disc-more-summary::-webkit-details-marker{display:none}.disc-more-summary::before{content:"▸";margin-right:7px;transition:transform .15s}.disc-more[open] .disc-more-summary::before{transform:rotate(90deg)}
     .disc-more .disc-badges{margin-top:2px}
     .toi-indicator[hidden]{display:none}
+    .x-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.x-card-head .section-title{margin:0}
+    .x-edit{min-height:40px;padding:0 10px;border:0;background:none;color:#7fb5e6;font-size:12.5px;font-weight:650;cursor:pointer}
+    .x-more .x-edit{display:block;margin:2px 0 0 auto}
+    .vc-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}.vc-row .mini-btn{flex:0 0 auto;min-width:40px;min-height:40px;padding:0 8px}
+    .vc-row .text-input,.vc-row .select-input{margin:0;min-height:40px}.vc-input{flex:1 1 auto;min-width:0}
+    .vc-pair,.vc-check{display:flex;flex:1 1 auto;min-width:0;gap:6px;flex-wrap:wrap;align-items:center}.vc-pair .vc-input{flex:1 1 100%}.vc-pair .vc-hl{flex:1 1 40%}
+    .vc-summary{min-height:40px;display:flex;align-items:center;font-size:14px;font-weight:700;cursor:pointer}.vc-group[open] .vc-summary{margin-bottom:6px}
+    .vc-check .vc-input{flex:1 1 100%}.vc-tag{font-size:12px;color:#999}.vc-type{flex:0 0 auto;width:auto;max-width:140px}
+    .vc-title{font-weight:700}.vc-group{margin-bottom:8px}.vc-entry{padding-left:8px;border-left:2px solid #2c2c2c}
+    .vc-add{flex-wrap:wrap;margin-top:8px}.vc-add .vc-input{flex:1 1 160px}.vc-tools{flex-wrap:wrap}.vc-tools .mini-btn{flex:1 1 auto}
     .express-view{display:grid;gap:8px}.express-view>*{margin:0}.x-card{padding:12px}.x-card .section-title{margin-bottom:8px}
     .x-field{margin-bottom:10px}.x-recents{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
     .x-recent{min-height:44px;padding:0 14px;border:1px solid #3a3a3a;border-radius:10px;background:#141414;color:#d0d0d0;font-size:14px;font-weight:700;cursor:pointer}
@@ -374,7 +384,7 @@
   "use strict";
 
   const STORAGE_KEY = "ptv_v8";
-  const APP_VERSION = "1.20.0";
+  const APP_VERSION = "1.21.0";
   const V7_KEY = "ptv_v7";
   const V6_KEY = "ptv_v6";
   const V5_KEY = "ptv_v5";
@@ -434,6 +444,54 @@
     {id:"dol",label:"DOL — ma cible",help:"La liquidité visée depuis ce POI.",placeholder:"ex. PDL",required:true,chipGroups:[{title:"Niveaux",pairs:LEVEL_PAIRS,items:["09:30"]}]},
     {id:"invalidation",label:"Invalidation du scénario",help:"Ce qui me fait arrêter de chercher.",placeholder:"ex. NQ et ES reprennent leurs highs",required:false,chipGroups:[]}
   ];
+  // Réglages du validateur modifiables dans ⚙ et synchronisés (v1.21.0, demande de Pierre) : tuiles POI / DOL et cases « Avant d’entrer ».
+  // Les cases de la formation (POI, liquidité, état, CSD, SMT) se renomment et se déplacent, mais ne se suppriment pas.
+  const CORE_CHECK_IDS = ["c_htf_zone","c_liquidity_taken","state:identity","c_setup_liquidity","c_smt"];
+  const CHIP_FIELD_IDS = ["poi","dol"];
+  function defaultChipConfig(){
+    const pairs=()=>LEVEL_PAIRS.map(([name,high,low])=>({type:"pair",name:name,high:high,low:low}));
+    const chip=value=>({type:"chip",value:value});
+    return {
+      poi:[{title:"Zones",entries:[chip("FVG H1"),chip("Breaker H1")]},{title:"Niveaux",entries:pairs().concat([chip("09:30")])}],
+      dol:[{title:"Niveaux",entries:pairs().concat([chip("09:30")])}]
+    };
+  }
+  function defaultValidatorConfig(){return {chips:defaultChipConfig(),checks:CORE_CHECK_IDS.map(id=>({id:id,label:""})),updatedAt:""};}
+  function isCustomCheck(id){return /^u_[\w-]{1,60}$/.test(String(id||""));}
+  function normalizeChipGroups(raw){
+    if(!Array.isArray(raw))return null;
+    return raw.slice(0,12).filter(isPlainObject).map(group=>({
+      title:safeText(group.title,40,""),
+      entries:(Array.isArray(group.entries)?group.entries:[]).slice(0,60).filter(isPlainObject).map(e=>{
+        if(e.type==="pair"){const name=safeText(e.name,30,""),high=safeText(e.high,40,""),low=safeText(e.low,40,"");return name&&high&&low?{type:"pair",name:name,high:high,low:low}:null;}
+        const value=safeText(e.value,40,"");return value?{type:"chip",value:value}:null;
+      }).filter(Boolean)
+    }));
+  }
+  function normalizeValidatorConfig(raw){
+    const out=defaultValidatorConfig();if(!isPlainObject(raw))return out;
+    const chips=isPlainObject(raw.chips)?raw.chips:{};
+    CHIP_FIELD_IDS.forEach(id=>{const groups=normalizeChipGroups(chips[id]);if(groups)out.chips[id]=groups;});
+    if(Array.isArray(raw.checks)){
+      const seen=new Set(),checks=[];
+      raw.checks.slice(0,60).filter(isPlainObject).forEach(c=>{
+        const id=String(c.id||"");if(seen.has(id))return;
+        if(CORE_CHECK_IDS.includes(id)){seen.add(id);checks.push({id:id,label:safeText(c.label,120,"")});}
+        else if(isCustomCheck(id)&&checks.filter(x=>isCustomCheck(x.id)).length<20){const label=safeText(c.label,120,"");if(label){seen.add(id);checks.push({id:id,label:label,required:c.required===true});}}
+      });
+      CORE_CHECK_IDS.forEach((id,index)=>{if(!seen.has(id))checks.splice(Math.min(index,checks.length),0,{id:id,label:""});});
+      out.checks=checks;
+    }
+    out.updatedAt=safeText(raw.updatedAt,40,"");
+    return out;
+  }
+  function validatorChecks(){return app.validatorConfig.checks;}
+  function defaultCheckLabel(id){
+    if(id==="state:identity")return STATE_QUESTIONS[0].text;
+    const c=DEFAULT_CRITERIA.find(item=>item.id===id);return c?c.shortTitle:"";
+  }
+  function checkLabel(item){return item.label||defaultCheckLabel(item.id);}
+  function checkLabelById(id){const item=validatorChecks().find(c=>c.id===id);return item?checkLabel(item):defaultCheckLabel(id);}
   const WARNING_FLAGS = [
     {id:"smtBoth",text:"SMT aux highs ET aux lows, ou HTF contre l’orderflow intraday",hint:"Risque de ping-pong entre liquidités (live du 19/11)."},
     {id:"smtReached",text:"La cible de ma SMT est déjà atteinte",hint:"Une SMT cesse d’être opérationnelle une fois sa liquidité atteinte (19/11)."},
@@ -653,7 +711,7 @@
     const id="i_0_nq";
     const data={
       version:8,nextId:1000,instruments:[{id:id,name:"NQ"}],currentId:id,journal:[],journalFields:[],verdictLog:[],
-      criteria:clone(DEFAULT_CRITERIA),
+      criteria:clone(DEFAULT_CRITERIA),validatorConfig:defaultValidatorConfig(),
       settings:clone(DEFAULT_SETTINGS),setups:{},incidents:[],tombstones:{journal:{},fields:{}}
     };
     data.setups[id]=blankSetup("");
@@ -678,6 +736,8 @@
     setup.noSetup=!!(raw&&raw.noSetup);
     const rawStates=raw&&raw.criterionStates&&typeof raw.criterionStates==="object"?raw.criterionStates:{};
     data.criteria.forEach(c=>setup.criterionStates[c.id]=normalizeCriterionState(rawStates[c.id],c.behavior));
+    // Cases ajoutées par Pierre (id u_…) : seule la réponse « yes » est gardée.
+    Object.keys(rawStates).filter(isCustomCheck).slice(0,40).forEach(id=>{if(rawStates[id]==="yes")setup.criterionStates[id]="yes";});
     // L’ancienne réponse d’exécution était déclarative ; elle n’est plus utilisée.
     setup.entryState=null;
     setup.incidentIds=Array.isArray(raw&&raw.incidentIds)?raw.incidentIds.map(v=>safeText(v,80,"")).filter(Boolean).slice(0,200):[];
@@ -740,6 +800,7 @@
     data.journal=(Array.isArray(raw&&raw.journal)?raw.journal:[]).slice(0,5000).map(normalizeJournalEntry).filter((entry,index,array)=>array.findIndex(v=>v.id===entry.id)===index);
     data.verdictLog=normalizeVerdictLog(raw&&raw.verdictLog);
     data.tombstones=normalizeTombstones(raw&&raw.tombstones);
+    data.validatorConfig=normalizeValidatorConfig(raw&&raw.validatorConfig);
     data.version=8;
     return data;
   }
@@ -800,7 +861,7 @@
     return {
       model:snap.model==="fpfvg"?"fpfvg":"",narrative:safeText(snap.narrative,300,""),dol:safeText(snap.dol,300,""),
       poi:safeText(snap.poi,300,""),toi:safeText(snap.toi,300,""),invalidation:safeText(snap.invalidation,300,""),
-      smt:!!snap.smt,liquidity:!!snap.liquidity,csd:!!snap.csd,inToi:!!snap.inToi,obs:list(snap.obs,60),incidents:list(snap.incidents,60),flags:list(snap.flags,200)
+      smt:!!snap.smt,liquidity:!!snap.liquidity,csd:!!snap.csd,inToi:!!snap.inToi,obs:list(snap.obs,60),incidents:list(snap.incidents,60),flags:list(snap.flags,200),extra:list(snap.extra,120)
     };
   }
   function normalizeVerdictLog(raw){
@@ -899,7 +960,7 @@
   }
   function saveSyncConfig(cfg){try{if(cfg)localStorage.setItem(SYNC_KEY,JSON.stringify(cfg));else localStorage.removeItem(SYNC_KEY);}catch(error){console.warn("Réglages de synchro non enregistrés",error);}}
   function textHash(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+":"+text.length;}
-  function journalSignature(){return textHash(JSON.stringify([app.journal,app.journalFields,app.tombstones,app.settings.nextTradeNum]));}
+  function journalSignature(){return textHash(JSON.stringify([app.journal,app.journalFields,app.tombstones,app.settings.nextTradeNum,app.validatorConfig]));}
   function lastLogAt(){return app.verdictLog.length?app.verdictLog[app.verdictLog.length-1].at:0;}
   function utf8ToBase64(text){const bytes=new TextEncoder().encode(text);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(bin);}
   function base64ToUtf8(b64){const bin=atob(String(b64).replace(/\s/g,"")),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes);}
@@ -960,14 +1021,17 @@
     const verdictLog=normalizeVerdictLog(log.sort((a,b)=>a.at-b.at).slice(-VERDICT_LOG_MAX));
     const maxNum=journal.reduce((m,entry)=>Math.max(m,entry.num||0),0);
     const nextTradeNum=Math.max(local.nextTradeNum||1,Number(remote&&remote.nextTradeNum)||1,maxNum+1);
-    return {journal:journal,journalFields:fields,tombstones:tombstones,verdictLog:verdictLog,nextTradeNum:nextTradeNum};
+    // Réglages du validateur : la version modifiée en dernier gagne (un fichier sans réglages garde ceux de l’appareil).
+    const lc=normalizeValidatorConfig(local.validatorConfig),rc=normalizeValidatorConfig(remote&&remote.validatorConfig);
+    const validatorConfig=rc.updatedAt>lc.updatedAt?rc:lc;
+    return {journal:journal,journalFields:fields,tombstones:tombstones,verdictLog:verdictLog,nextTradeNum:nextTradeNum,validatorConfig:validatorConfig};
   }
   // Empreinte indépendante de l’ordre : évite un commit GitHub quand rien n’a changé.
   function canonicalSyncSig(data){
     const byId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0,sortKeys=obj=>Object.keys(obj).sort().map(k=>k+"="+obj[k]).join(",");
     const journal=(Array.isArray(data.journal)?data.journal:[]).map(normalizeJournalEntry).sort(byId);
     const fields=normalizeJournalFields(data.journalFields).sort(byId),t=normalizeTombstones(data.tombstones);
-    return textHash(JSON.stringify([journal,fields,sortKeys(t.journal),sortKeys(t.fields),normalizeVerdictLog(data.verdictLog),Number(data.nextTradeNum)||1]));
+    return textHash(JSON.stringify([journal,fields,sortKeys(t.journal),sortKeys(t.fields),normalizeVerdictLog(data.verdictLog),Number(data.nextTradeNum)||1,normalizeValidatorConfig(data.validatorConfig)]));
   }
   function syncPayload(merged){return Object.assign({format:SYNC_FORMAT,version:1,savedAt:isoNow(),appVersion:APP_VERSION},merged);}
   async function syncNow(manual){
@@ -979,8 +1043,8 @@
     try{
       for(let attempt=0;attempt<3;attempt++){
         const remote=await readRemote(cfg);
-        const merged=mergeSyncData({journal:app.journal,journalFields:app.journalFields,tombstones:app.tombstones,verdictLog:app.verdictLog,nextTradeNum:app.settings.nextTradeNum},remote.data);
-        app.journal=merged.journal;app.journalFields=merged.journalFields;app.tombstones=merged.tombstones;app.verdictLog=merged.verdictLog;app.settings.nextTradeNum=merged.nextTradeNum;
+        const merged=mergeSyncData({journal:app.journal,journalFields:app.journalFields,tombstones:app.tombstones,verdictLog:app.verdictLog,nextTradeNum:app.settings.nextTradeNum,validatorConfig:app.validatorConfig},remote.data);
+        app.journal=merged.journal;app.journalFields=merged.journalFields;app.tombstones=merged.tombstones;app.verdictLog=merged.verdictLog;app.settings.nextTradeNum=merged.nextTradeNum;app.validatorConfig=merged.validatorConfig;
         try{localStorage.setItem(STORAGE_KEY,JSON.stringify(app));}catch(error){console.warn("Sauvegarde locale après synchro impossible",error);}
         const remoteSig=remote.data?canonicalSyncSig(remote.data):"",mergedSig=canonicalSyncSig(merged);
         if(remote.exists&&remoteSig===mergedSig){cfg.lastSha=remote.sha;ok=true;break;}
@@ -1093,14 +1157,19 @@
     // Règle de Pierre (pas de la formation) : au 2ᵉ SL du jour NY, plus de trade avant le lendemain.
     if(dailySlReached())push("block","daylimit",DAILY_SL_LIMIT+" SL aujourd’hui",DAILY_SL_LIMIT+" SL aujourd’hui — ferme la plateforme jusqu’à demain");
     CONTEXT_FIELDS.forEach(field=>{if(field.required&&!setup.context[field.id].trim())push("wait","context:"+field.id,field.label,field.label+" à écrire");});
-    orderedCriteria("setup","gate").forEach(c=>{const p=criterionProblem(c,setup,rank++);if(p)problems.push(p);});
-    // ÉTAT : posé après le SETUP, juste avant le CSD.
-    STATE_QUESTIONS.forEach(question=>{
-      const value=setup.traderState[question.id];
-      if(value&&value!==question.healthy)push("block","state:"+question.id,question.cause,question.cause);
-      else if(!value)push("wait","state:"+question.id,"État","Répondre à la question d’état");
+    // Cases « Avant d’entrer » dans l’ordre choisi (⚙). SMT et cases facultatives n’entrent pas dans l’autorisation.
+    validatorChecks().forEach(item=>{
+      if(item.id==="state:identity"){
+        STATE_QUESTIONS.forEach(question=>{
+          const value=setup.traderState[question.id];
+          if(value&&value!==question.healthy)push("block","state:"+question.id,question.cause,question.cause);
+          else if(!value)push("wait","state:"+question.id,"État","Répondre à la question d’état");
+        });
+        return;
+      }
+      if(item.id==="c_smt"||(isCustomCheck(item.id)&&!item.required))return;
+      if(setup.criterionStates[item.id]!=="yes")push("wait","criterion:"+item.id,checkLabel(item));
     });
-    orderedCriteria("entry","trigger").forEach(c=>{const p=criterionProblem(c,setup,rank++);if(p)problems.push(p);});
 
     const blocks=problems.filter(p=>p.severity==="block").sort((a,b)=>a.rank-b.rank);
     const waits=problems.filter(p=>p.severity==="wait").sort((a,b)=>a.rank-b.rank);
@@ -1235,7 +1304,8 @@
       toi:windowInfo.inside?windowInfo.label:effectiveToiOverride(setup)==="yes"?"validée à la main":"hors TOI",invalidation:setup.context.invalidation,
       smt:!!setup.criterionStates.c_smt,liquidity:setup.criterionStates.c_liquidity_taken==="yes",csd:setup.criterionStates.c_setup_liquidity==="yes",
       inToi:toiSatisfied(setup,windowInfo),obs:CSD_OBSERVATIONS.filter(item=>setup.csdObs[item.id]).map(item=>item.label),
-      incidents:activeIncidents(setup).map(incident=>incidentLabel(incident.type)),flags:WARNING_FLAGS.filter(flag=>setup.flags[flag.id]).map(flag=>flag.text)
+      incidents:activeIncidents(setup).map(incident=>incidentLabel(incident.type)),flags:WARNING_FLAGS.filter(flag=>setup.flags[flag.id]).map(flag=>flag.text),
+      extra:validatorChecks().filter(c=>isCustomCheck(c.id)&&setup.criterionStates[c.id]==="yes").map(checkLabel)
     };
   }
   function logVerdict(setup,verdict,heartbeat){
@@ -1373,33 +1443,44 @@
     input.disabled=off;input.dataset.contextField=field.id;input.setAttribute("enterkeyhint","done");input.setAttribute("aria-label",field.label);more.append(input);
     const parts=value.split(" + ").map(v=>v.trim());
     const chipButton=(cls,text,chip,aria)=>{const button=setAction(makeButton(cls,text,aria),"context-chip",field.id);button.dataset.value=chip;button.setAttribute("aria-pressed",String(parts.includes(chip)));button.disabled=off;return button;};
-    field.chipGroups.forEach(group=>{
-      const row=node("div","chip-group");row.append(node("div","chip-group-title",group.title));
-      (group.pairs||[]).forEach(([name,high,low])=>{const pair=node("span","chip-pair");pair.append(node("span","chip-pair-name",name),chipButton("chip-pair-btn","H",high,high),chipButton("chip-pair-btn","L",low,low));row.append(pair);});
-      (group.items||[]).forEach(chip=>row.append(chipButton("chip",chip,chip)));
+    (app.validatorConfig.chips[field.id]||[]).forEach(group=>{
+      if(!group.entries.length)return;
+      const row=node("div","chip-group");if(group.title)row.append(node("div","chip-group-title",group.title));
+      group.entries.forEach(e=>{
+        if(e.type==="pair"){const pair=node("span","chip-pair");pair.append(node("span","chip-pair-name",e.name),chipButton("chip-pair-btn","H",e.high,e.high),chipButton("chip-pair-btn","L",e.low,e.low));row.append(pair);}
+        else row.append(chipButton("chip",e.value,e.value));
+      });
       more.append(row);
     });
+    more.append(setAction(makeButton("x-edit","✎ Modifier les tuiles"),"open-vcfg","vc-"+field.id));
     wrap.append(more);return wrap;
   }
-  function expressCheck(criterion,setup){
-    const on=setup.criterionStates[criterion.id]==="yes",b=setAction(makeButton("x-check","",criterion.shortTitle),"criterion-answer",criterion.id);
+  function expressCheck(id,label,setup){
+    const on=setup.criterionStates[id]==="yes",b=setAction(makeButton("x-check","",label),"criterion-answer",id);
     b.dataset.value="yes";b.setAttribute("aria-pressed",String(on));b.disabled=setup.noSetup;
-    b.append(node("span","x-check-mark",on?"✓":""),node("span","x-check-title",criterion.shortTitle));return b;
+    b.append(node("span","x-check-mark",on?"✓":""),node("span","x-check-title",label));return b;
   }
   function renderExpressChecks(setup){
-    const card=node("section","process-card x-card x-checks");card.append(node("div","section-title","Avant d’entrer"));
-    const crit=id=>app.criteria.find(c=>c.id===id);
-    card.append(expressCheck(crit("c_htf_zone"),setup),expressCheck(crit("c_liquidity_taken"),setup));
-    STATE_QUESTIONS.forEach(question=>{
-      const value=setup.traderState[question.id],row=node("div","x-state"+(value?(value===question.healthy?" valid":" invalid"):""));
-      row.append(node("div","x-state-text",question.text));
-      const choices=node("div","binary-choice");
-      ["yes","no"].forEach(answer=>{const b=setAction(makeButton("choice-btn "+(answer===question.healthy?"healthy":"unhealthy"),answer==="yes"?"Oui":"Non"),"state-answer",question.id);b.dataset.value=answer;b.setAttribute("aria-pressed",String(value===answer));b.disabled=setup.noSetup;choices.append(b);});
-      row.append(choices);card.append(row);
+    const card=node("section","process-card x-card x-checks"),head=node("div","x-card-head");
+    head.append(node("div","section-title","Avant d’entrer"),setAction(makeButton("x-edit","✎ Modifier"),"open-vcfg","vc-checks"));card.append(head);
+    validatorChecks().forEach(item=>{
+      const label=checkLabel(item);
+      if(item.id==="state:identity"){
+        STATE_QUESTIONS.forEach(question=>{
+          const value=setup.traderState[question.id],row=node("div","x-state"+(value?(value===question.healthy?" valid":" invalid"):""));
+          row.append(node("div","x-state-text",label));
+          const choices=node("div","binary-choice");
+          ["yes","no"].forEach(answer=>{const b=setAction(makeButton("choice-btn "+(answer===question.healthy?"healthy":"unhealthy"),answer==="yes"?"Oui":"Non"),"state-answer",question.id);b.dataset.value=answer;b.setAttribute("aria-pressed",String(value===answer));b.disabled=setup.noSetup;choices.append(b);});
+          row.append(choices);card.append(row);
+        });
+      }else if(item.id==="c_smt"){
+        const on=!!setup.criterionStates.c_smt,b=setAction(makeButton("x-smt","",label),"criterion-toggle","c_smt");
+        b.setAttribute("aria-pressed",String(on));b.disabled=setup.noSetup;b.append(node("span","x-check-mark",on?"✓":"+"),node("span","",label+" · facultatif"));card.append(b);
+      }else if(isCustomCheck(item.id)&&!item.required){
+        const on=setup.criterionStates[item.id]==="yes",b=setAction(makeButton("x-smt","",label),"criterion-answer",item.id);b.dataset.value="yes";
+        b.setAttribute("aria-pressed",String(on));b.disabled=setup.noSetup;b.append(node("span","x-check-mark",on?"✓":"+"),node("span","",label+" · facultatif"));card.append(b);
+      }else card.append(expressCheck(item.id,label,setup));
     });
-    card.append(expressCheck(crit("c_setup_liquidity"),setup));
-    const smt=crit("c_smt"),smtOn=!!setup.criterionStates.c_smt,sb=setAction(makeButton("x-smt","",smt.shortTitle),"criterion-toggle","c_smt");
-    sb.setAttribute("aria-pressed",String(smtOn));sb.disabled=setup.noSetup;sb.append(node("span","x-check-mark",smtOn?"✓":"+"),node("span","",smt.shortTitle+" · facultatif"));card.append(sb);
     const v=getVerdict(setup);let status;
     if(setup.noSetup)status=node("div","x-status neutral","Pas de setup enregistré pour cette session.");
     else if(v.type==="nogo")status=node("div","x-status bad","NO GO — "+(v.cause?v.cause.message:""));
@@ -2029,6 +2110,122 @@
     options.forEach(([optionValue,label])=>{const item=node("option","",label);item.value=String(optionValue);item.selected=String(optionValue)===String(value);select.append(item);});
     return select;
   }
+  // Réglages du validateur (tuiles et cases), synchronisés entre appareils.
+  function vcButton(text,action,data,label){const b=setAction(makeButton("mini-btn"+(action.endsWith("-del")?" danger":""),text,label),action);Object.assign(b.dataset,data);return b;}
+  function vcInput(value,data,placeholder,cls){const i=node("input","text-input vc-input"+(cls?" "+cls:""));i.type="text";i.value=value;i.placeholder=placeholder||"";i.maxLength=120;Object.assign(i.dataset,data);i.setAttribute("aria-label",placeholder||value);return i;}
+  function moveButtons(action,data,index,length){
+    const up=vcButton("↑",action,Object.assign({dir:"-1"},data),"Monter"),down=vcButton("↓",action,Object.assign({dir:"1"},data),"Descendre");
+    up.disabled=index===0;down.disabled=index===length-1;return [up,down];
+  }
+  const vcOpen={};
+  function validatorConfigGroups(){
+    const frag=document.createDocumentFragment();
+    CHIP_FIELD_IDS.forEach(fieldId=>{
+      const field=CONTEXT_FIELDS.find(f=>f.id===fieldId),other=fieldId==="poi"?"dol":"poi",groups=app.validatorConfig.chips[fieldId];
+      const section=node("section","cfg-group");section.id="vc-"+fieldId;
+      section.append(cfgHeading("Tuiles "+fieldId.toUpperCase(),"Les tuiles d’aide au remplissage de « "+field.label+" ». Synchronisées entre tes appareils."));
+      groups.forEach((group,g)=>{
+        const card=node("details","utility-card vc-group"),head=node("div","vc-row"),key=fieldId+":"+g;card.open=!!vcOpen[key];
+        card.addEventListener("toggle",()=>{vcOpen[key]=card.open;});
+        card.append(node("summary","vc-summary",(group.title||"Sans nom")+" · "+group.entries.length+" tuile"+(group.entries.length>1?"s":"")));
+        head.append(vcInput(group.title,{vc:"group-title",field:fieldId,g:String(g)},"Nom du groupe","vc-title"),...moveButtons("vc-group-move",{field:fieldId,g:String(g)},g,groups.length),vcButton("✕","vc-group-del",{field:fieldId,g:String(g)},"Supprimer le groupe"));
+        card.append(head);
+        group.entries.forEach((e,i)=>{
+          const row=node("div","vc-row vc-entry"),data={field:fieldId,g:String(g),e:String(i)};
+          if(e.type==="pair"){
+            const box=node("div","vc-pair");
+            box.append(vcInput(e.name,Object.assign({vc:"pair-name"},data),"Nom"),vcInput(e.high,Object.assign({vc:"pair-high"},data),"Valeur H","vc-hl"),vcInput(e.low,Object.assign({vc:"pair-low"},data),"Valeur L","vc-hl"));
+            row.append(box);
+          }else row.append(vcInput(e.value,Object.assign({vc:"chip"},data),"Tuile"));
+          row.append(...moveButtons("vc-entry-move",data,i,group.entries.length),vcButton("✕","vc-entry-del",data,"Supprimer la tuile"));
+          card.append(row);
+        });
+        const add=node("div","vc-row vc-add"),input=node("input","text-input vc-input");input.id="vc-new-"+fieldId+"-"+g;input.placeholder="Nouvelle tuile (ex. NY Lunch)";input.maxLength=30;
+        const type=settingSelect([["chip","Tuile"],["pair","Paire H / L"]],"chip");type.id="vc-type-"+fieldId+"-"+g;type.className="select-input vc-type";
+        add.append(input,type,vcButton("Ajouter","vc-entry-add",{field:fieldId,g:String(g)}));card.append(add);
+        section.append(card);
+      });
+      const tools=node("div","vc-row vc-tools");
+      tools.append(vcButton("+ Groupe","vc-group-add",{field:fieldId}),vcButton("Copier vers le "+other.toUpperCase(),"vc-copy",{field:fieldId}),vcButton("Par défaut","vc-chips-reset",{field:fieldId}));
+      section.append(tools,node("p","cfg-help","Paire H / L : « NY Lunch » crée « NY Lunch High » et « NY Lunch Low ». Tes sessions et ton journal gardent le texte déjà saisi."));
+      frag.append(section);
+    });
+    const checks=validatorChecks(),section=node("section","cfg-group");section.id="vc-checks";
+    section.append(cfgHeading("Cases « Avant d’entrer »","L’ordre est aussi celui du verdict. Les cases de la formation se renomment mais ne se suppriment pas. Synchronisées."));
+    const card=node("div","utility-card");
+    checks.forEach((item,i)=>{
+      const row=node("div","vc-row vc-entry"),custom=isCustomCheck(item.id),box=node("div","vc-check");
+      box.append(vcInput(checkLabel(item),{vc:"check-label",id:item.id},defaultCheckLabel(item.id)||"Texte de la case"));
+      if(custom){const sel=settingSelect([["1","Obligatoire"],["0","Facultative"]],item.required?"1":"0");sel.className="select-input vc-type";sel.dataset.vc="check-required";sel.dataset.id=item.id;box.append(sel);}
+      else box.append(node("span","vc-tag",item.id==="state:identity"?"Question d’état · Non = NO GO":item.id==="c_smt"?"Facultative · formation":"Obligatoire · formation"));
+      row.append(box,...moveButtons("vc-check-move",{id:item.id},i,checks.length));
+      if(custom)row.append(vcButton("✕","vc-check-del",{id:item.id},"Supprimer la case"));
+      card.append(row);
+    });
+    const add=node("div","vc-row vc-add"),input=node("input","text-input vc-input");input.id="vc-new-check";input.placeholder="Nouvelle case (ex. News passées)";input.maxLength=120;
+    const req=settingSelect([["1","Obligatoire"],["0","Facultative"]],"1");req.id="vc-new-check-req";req.className="select-input vc-type";
+    add.append(input,req,vcButton("Ajouter","vc-check-add",{}));card.append(add);
+    section.append(card,node("p","cfg-help","Obligatoire : WAIT tant qu’elle n’est pas cochée. Facultative : comme le SMT, sans effet sur l’autorisation."));
+    const tools=node("div","vc-row vc-tools");tools.append(vcButton("Par défaut","vc-checks-reset",{}));section.append(tools);
+    frag.append(section);
+    return frag;
+  }
+  function touchValidatorConfig(rerender){
+    app.validatorConfig.updatedAt=isoNow();saveNow();render();
+    if(rerender){const body=document.getElementById("sheet-body"),top=body?body.scrollTop:0;renderConfig();if(body)body.scrollTop=top;}
+  }
+  function moveItem(list,index,dir){const j=index+dir;if(j<0||j>=list.length)return false;const [item]=list.splice(index,1);list.splice(j,0,item);return true;}
+  function validatorConfigAction(action,d){
+    const cfg=app.validatorConfig,groups=d.field?cfg.chips[d.field]:null,g=Number(d.g),e=Number(d.e);
+    if(d.field&&!groups)return;
+    if(action==="vc-group-move"){if(moveItem(groups,g,Number(d.dir)))touchValidatorConfig(true);}
+    else if(action==="vc-group-del"){const group=groups[g];if(!group)return;confirmAction("Supprimer le groupe « "+(group.title||"sans nom")+" » ?","Ses "+group.entries.length+" tuiles disparaissent des choix. Le texte déjà saisi ne change pas.",()=>{groups.splice(g,1);touchValidatorConfig(true);},"Supprimer");}
+    else if(action==="vc-group-add"){if(groups.length>=12){showToast("12 groupes maximum.");return;}groups.push({title:"Nouveau groupe",entries:[]});vcOpen[d.field+":"+(groups.length-1)]=true;touchValidatorConfig(true);}
+    else if(action==="vc-entry-move"){if(groups[g]&&moveItem(groups[g].entries,e,Number(d.dir)))touchValidatorConfig(true);}
+    else if(action==="vc-entry-del"){if(!groups[g])return;const [gone]=groups[g].entries.splice(e,1);if(!gone)return;touchValidatorConfig(true);showToast("Tuile supprimée.",{label:"Annuler",run:()=>{groups[g].entries.splice(e,0,gone);touchValidatorConfig(true);}});}
+    else if(action==="vc-entry-add"){
+      const input=document.getElementById("vc-new-"+d.field+"-"+g),type=document.getElementById("vc-type-"+d.field+"-"+g),name=safeText(input&&input.value,30,"");
+      if(!groups[g]||!name){showToast("Écris le nom de la tuile.");return;}
+      if(groups[g].entries.length>=60){showToast("60 tuiles maximum par groupe.");return;}
+      groups[g].entries.push(type&&type.value==="pair"?{type:"pair",name:name,high:name+" High",low:name+" Low"}:{type:"chip",value:name});touchValidatorConfig(true);showToast("Tuile ajoutée.");
+    }
+    else if(action==="vc-copy"){
+      const other=d.field==="poi"?"dol":"poi";
+      confirmAction("Copier les tuiles "+d.field.toUpperCase()+" vers le "+other.toUpperCase()+" ?","Les tuiles actuelles du "+other.toUpperCase()+" sont remplacées.",()=>{cfg.chips[other]=clone(groups);touchValidatorConfig(true);showToast("Tuiles copiées.");},"Copier");
+    }
+    else if(action==="vc-chips-reset")confirmAction("Remettre les tuiles "+d.field.toUpperCase()+" par défaut ?","Tes tuiles ajoutées pour ce champ sont retirées.",()=>{cfg.chips[d.field]=defaultChipConfig()[d.field];touchValidatorConfig(true);},"Remettre");
+    else if(action==="vc-check-move"){const i=cfg.checks.findIndex(c=>c.id===d.id);if(i>=0&&moveItem(cfg.checks,i,Number(d.dir)))touchValidatorConfig(true);}
+    else if(action==="vc-check-del"){
+      const i=cfg.checks.findIndex(c=>c.id===d.id);if(i<0||!isCustomCheck(d.id))return;
+      confirmAction("Supprimer la case « "+checkLabel(cfg.checks[i])+" » ?","Elle disparaît du validateur.",()=>{cfg.checks.splice(i,1);touchValidatorConfig(true);},"Supprimer");
+    }
+    else if(action==="vc-check-add"){
+      const input=document.getElementById("vc-new-check"),req=document.getElementById("vc-new-check-req"),label=safeText(input&&input.value,120,"");
+      if(!label){showToast("Écris le texte de la case.");return;}
+      if(cfg.checks.filter(c=>isCustomCheck(c.id)).length>=20){showToast("20 cases personnelles maximum.");return;}
+      const smt=cfg.checks.findIndex(c=>c.id==="c_smt"),item={id:uniqueId("u"),label:label,required:!req||req.value==="1"};
+      cfg.checks.splice(smt>=0?smt:cfg.checks.length,0,item);touchValidatorConfig(true);showToast("Case ajoutée.");
+    }
+    else if(action==="vc-checks-reset")confirmAction("Remettre les cases par défaut ?","Textes et ordre d’origine ; tes cases ajoutées sont supprimées.",()=>{cfg.checks=defaultValidatorConfig().checks;touchValidatorConfig(true);},"Remettre");
+  }
+  function validatorConfigChange(control){
+    const d=control.dataset,cfg=app.validatorConfig,value=String(control.value);
+    if(d.vc==="check-label"||d.vc==="check-required"){
+      const item=cfg.checks.find(c=>c.id===d.id);if(!item)return;
+      if(d.vc==="check-required"){item.required=value==="1";touchValidatorConfig(false);return;}
+      const text=safeText(value,120,"");
+      if(isCustomCheck(item.id)){if(!text){control.value=item.label;showToast("Le texte ne peut pas être vide.");return;}item.label=text;}
+      else{item.label=text===defaultCheckLabel(item.id)?"":text;if(!text)control.value=defaultCheckLabel(item.id);}
+      touchValidatorConfig(false);return;
+    }
+    const groups=cfg.chips[d.field],group=groups&&groups[Number(d.g)];if(!group)return;
+    if(d.vc==="group-title"){group.title=safeText(value,40,"");touchValidatorConfig(false);return;}
+    const entry=group.entries[Number(d.e)];if(!entry)return;
+    const key={chip:"value","pair-name":"name","pair-high":"high","pair-low":"low"}[d.vc];if(!key)return;
+    const text=safeText(value,key==="name"?30:40,"");
+    if(!text){control.value=entry[key];showToast("Une tuile ne peut pas être vide.");return;}
+    entry[key]=text;touchValidatorConfig(false);
+  }
   // Réglages du validateur et du journal, regroupés dans la feuille ⚙ (un seul endroit).
   function guardConfigGroup(){
     const guards=node("section","cfg-group");guards.append(cfgHeading("Garde-fous","Ajoutés par toi, pas des règles de la formation."));
@@ -2100,7 +2297,7 @@
     scheduleSave();render();haptic(next===null?6:next===question.healthy?8:[18,25,18]);
   }
   function setCriterionAnswer(id,value){
-    const criterion=app.criteria.find(c=>c.id===id);if(!criterion||setupFor().noSetup)return;
+    const criterion=app.criteria.find(c=>c.id===id)||validatorChecks().find(c=>c.id===id&&isCustomCheck(id));if(!criterion||setupFor().noSetup)return;
     const allowed=["yes","no"];
     if(!allowed.includes(value))return;
     const setup=setupFor(),next=setup.criterionStates[id]===value?null:value;
@@ -2389,7 +2586,7 @@
     }else{
       const unavailable=node("div","utility-card");unavailable.append(node("div","utility-title","Fonction disponible dans l’APK Android"),node("div","utility-copy","La version installée depuis le navigateur ne peut pas garantir une alerte lorsque l’application est fermée."));notificationGroup.append(unavailable);
     }
-    frag.append(guardConfigGroup(),journalConfigGroup(),notificationGroup);
+    frag.append(validatorConfigGroups(),guardConfigGroup(),journalConfigGroup(),notificationGroup);
 
     frag.append(renderSyncGroup());
     const simpleBackup=node("section","cfg-group");simpleBackup.append(cfgHeading("Sauvegarde & transfert","Le fichier contient les réglages, la session en cours, le journal et l’historique des verdicts (jamais le jeton GitHub)."));
@@ -2475,7 +2672,7 @@
     else if(action==="journal-copy")void copyNewTrades();
     else if(action==="journal-export")openSheet("export");
     else if(action==="open-config")openSheet("config");
-    else if(action==="open-sync"){openSheet("config");setTimeout(()=>{const g=document.getElementById("sync-group"),body=document.getElementById("sheet-body");if(g&&body)body.scrollTop+=g.getBoundingClientRect().top-body.getBoundingClientRect().top-8;},350);}
+    else if(action==="open-sync"||action==="open-vcfg"){const targetId=action==="open-sync"?"sync-group":id;openSheet("config");setTimeout(()=>{const g=document.getElementById(targetId),body=document.getElementById("sheet-body");if(g&&body)body.scrollTop+=g.getBoundingClientRect().top-body.getBoundingClientRect().top-8;},350);}
     else if(action==="journal-tab"){journalTab=id==="dash"?"dash":"list";render();haptic(6);}
     else if(action==="dash-reset"){dashState.from="";dashState.to="";render();}
     else if(action==="dash-month"){dashState.month=shiftMonth(dashState.month||monthKey(ymd(newYorkParts(new Date()))),Number(id)||0);render();haptic(6);}
@@ -2541,6 +2738,7 @@
     else if(action==="journal-copy"){closeSheet();void copyNewTrades();}
     else if(action==="journal-save")saveJournalDraft();
     else if(action==="journal-delete"){if(journalDraft&&journalDraft.id)requestDeleteJournal(journalDraft.id);}
+    else if(action.startsWith("vc-"))validatorConfigAction(action,target.dataset);
     else if(action==="jf-add")addJournalField();
     else if(action==="jf-delete")requestDeleteJournalField(target.dataset.id);
     else if(action==="copy-mark")markCopied();
@@ -2560,6 +2758,7 @@
     if(journalDraft&&(jfield==="date"||jfield==="time")){journalDraft.values[jfield]=event.target.value;applyLookupPrefill();renderJournalForm();return;}
     if(journalDraft&&jfield==="plan"){journalDraft.values.plan=event.target.value;journalDraft.touched.add("plan");renderJournalForm();return;}
     if(event.target.dataset.jsetting){applyJournalSetting(event.target);return;}
+    if(event.target.dataset.vc){validatorConfigChange(event.target);return;}
     const field=event.target.dataset.cfgField,key=event.target.dataset.setting;
     if(field==="setting-check"&&key==="haptics"){
       app.settings.haptics=event.target.checked;saveNow();render();return;

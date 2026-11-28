@@ -10,8 +10,8 @@ Le validateur sert **avant** le trade, le journal **après**. Pierre entre souve
 
 ## Fichiers
 
-- `index.html` : toute l'appli (HTML + CSS + JS vanilla, sans dépendance). Version actuelle : `APP_VERSION = "1.20.0"`.
-- `sw.js` : service worker PWA. **Incrémenter `CACHE_NAME`** (actuellement `v41`) à chaque modification de `index.html`.
+- `index.html` : toute l'appli (HTML + CSS + JS vanilla, sans dépendance). Version actuelle : `APP_VERSION = "1.21.0"`.
+- `sw.js` : service worker PWA. **Incrémenter `CACHE_NAME`** (actuellement `v42`) à chaque modification de `index.html`.
 - `pre_trade_validator.html` : redirection pour les anciennes installations.
 - `manifest.json`, icônes : PWA.
 - `android-app/` : APK WebView qui charge `https://boykah.github.io/Trade-Validator/`. Les changements n'arrivent sur le téléphone qu'après **commit + push sur `main`** (GitHub Pages). Le bridge `window.TradeValidatorAndroid` gère les notifications TOI.
@@ -31,7 +31,7 @@ Le validateur sert **avant** le trade, le journal **après**. Pierre entre souve
 
 - Fichier `journal.json` dans un dépôt GitHub **privé** de Pierre (`BoyKaH/Trade-Validator-data` par défaut), via l'API Contents (`readRemote` / `writeRemote`). Jeton fine-grained limité à ce dépôt, Contents read/write.
 - Réglages de synchro et jeton dans la clé `ptv_sync`, **hors de `app`** : jamais dans les sauvegardes JSON ni dans le fichier synchronisé.
-- Synchronisés : `journal`, `journalFields`, `tombstones`, `verdictLog`, `nextTradeNum`. Non synchronisés : session en cours, incidents, réglages d'appareil.
+- Synchronisés : `journal`, `journalFields`, `tombstones`, `verdictLog`, `nextTradeNum`, `validatorConfig` (v1.21.0, le plus récent `updatedAt` gagne en bloc). Non synchronisés : session en cours, incidents, réglages d'appareil.
 - `mergeSyncData()` : fusion par id, `updatedAt` le plus récent gagne ; `exported` et `lossAt` sont conservés d'un côté ou de l'autre. Pas d'écriture si l'empreinte (`canonicalSyncSig`) est identique. Conflit de sha (409/422) → relecture et nouvel essai (3 fois).
 - Déclencheurs : ouverture de l'appli, retour au premier plan ou focus (au plus toutes les 20 s), 3 s après un changement du journal, passage en arrière-plan, retour du réseau, **relecture toutes les 2 min quand l'appli est visible**, et toutes les 10 min pour l'historique des verdicts. Dans l'APK, le retour au premier plan passe aussi par l'événement `android-notification-permission-changed` (envoyé par `onResume`) : la WebView ne déclenche pas toujours `visibilitychange` (bug vu en 1.12.0 : une suppression faite sur le PC restait visible sur le téléphone).
 - Après une fusion qui change le journal, l'écran est re-rendu (aussi le validateur), sauf si une feuille est ouverte ou un champ en cours de saisie.
@@ -48,6 +48,7 @@ Le validateur sert **avant** le trade, le journal **après**. Pierre entre souve
 ## Logique du validateur
 
 - **Validateur express seul depuis 1.20.0** (Pierre : le mode en 4 étapes faisait « usine à gaz » avant un trade ; le mode complet a été **retiré**, pas seulement masqué). Un écran (`renderValidator`) : bandeaux, frise TOI, carte « Contexte HTF » (POI, DOL : jusqu'à 4 valeurs récentes en gros boutons tirées des `snap` de `verdictLog` via `recentContextValues()`, + « Autre / écrire » avec champ texte et chips), carte « Avant d'entrer » (`renderExpressChecks`) : Prix dans mon POI, Liquidité attendue prise, question d'état Oui / Non, CSD présent, SMT facultatif, puis une ligne d'état (« Il manque : … » / NO GO / Conforme). « Pas de setup » et « Nouvelle session » en dessous. Sur ordi : 2 colonnes.
+- **Réglages du validateur dans ⚙ (v1.21.0, demande de Pierre)** : `app.validatorConfig` = `chips` (`poi` / `dol` : groupes `{title, entries}` avec `{type:"chip",value}` ou `{type:"pair",name,high,low}`), `checks` (ordre de la carte « Avant d'entrer » **et du verdict** : ids de la formation `CORE_CHECK_IDS` renommables / déplaçables mais pas supprimables, + cases de Pierre `u_…` `{label, required}` : obligatoire = WAIT tant que non cochée, facultative = sans effet comme le SMT), `updatedAt`. `normalizeValidatorConfig()`, `checkLabel()`. Lien « ✎ Modifier » dans la carte et « ✎ Modifier les tuiles » dans « Autre / écrire » (action `open-vcfg`). Les cases personnelles cochées vont dans `snap.extra`. `LEVEL_PAIRS` ne sert plus qu'aux valeurs par défaut.
 - Plus saisis depuis 1.20.0 : types de CSD (`csdObs`), signaux d'abstention (`flags`), invalidation, phrase. Les champs restent dans les données (anciennes sessions, `snap`) mais le journal ne pré-remplit plus qu'avec contexte (POI · DOL), SMT, « CSD » / « Aucune » et plan respecté : Pierre complète le reste à la main.
 - Les étapes internes (`stageStatus`) servent encore au verdict et à la pulsation du bouton Trade évité.
 - ÉTAT = une seule question : « Est-ce que cette action est cohérente avec le trader que je suis en train de devenir ? » (NON → incident `identity`, NO GO pour la session). **Garde-fou ajouté** (vidéo Astra Mindset sur discipline et identité), **pas une règle de la formation**. Remise à zéro à chaque session et après une perte.
