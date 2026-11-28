@@ -92,7 +92,8 @@ Le validateur sert **avant** le trade, le journal **après**. Pierre entre souve
 
 1. `node --check` sur le script extrait de `index.html`.
 2. Ouvrir l'appli servie en local (`python3 -m http.server`). Faire le parcours : état → contexte → setup → CSD → journal (nouveau trade, perte → pause, export CSV). Tester la migration depuis une sauvegarde `ptv_v7`.
-3. Incrémenter `APP_VERSION` et `CACHE_NAME`, puis commit + push.
+3. Commits locaux fréquents (points de sauvegarde), **sans changer de version**. Push seulement après le « oui » de Pierre.
+4. **Une version par push (choix de Pierre, 29/11/2026)** : au moment du push, incrémenter une seule fois `APP_VERSION` et `CACHE_NAME` pour tout ce qui part. `1.X.0` = nouvelle fonction ou changement visible ; `1.X.Y` = correction ou petit ajustement.
 
 ## Pistes non faites
 
