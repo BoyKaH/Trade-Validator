@@ -327,6 +327,7 @@
     .mini-btn.danger{border-color:var(--red-4);color:var(--red-10)}
     .verdict-warn-title{margin-top:14px;font-size:13.5px;font-weight:750;color:var(--amber-15)}
     /* Verdict affirmé (v1.23.0) : le mot seul en grand, la cause dessous, la ligne de détail en dernier. */
+    .date-fr[aria-invalid="true"]{border-color:var(--red-5)}
     .sticky-verdict{display:block;font-size:clamp(20px,6vw,25px);font-weight:850;letter-spacing:.03em;line-height:1.05;color:var(--gray-dd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .wait .sticky-verdict{color:var(--amber-19)}.nogo .sticky-verdict{color:var(--red-12)}.conforme .sticky-verdict{color:var(--green-20)}.premium .sticky-verdict{color:var(--blue-19)}
     .sticky-title{font-size:14px;font-weight:650;line-height:1.3;margin-top:4px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -529,7 +530,6 @@
   const CONFIRMATION_OPTIONS = ["CSD","MSS","IFVG","Aucune","1st presented FVG inversé","1st presented FVG"];
   const DAY_NAMES = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
   const FIELD_TYPE_LABELS = {text:"Texte",number:"Nombre",yesno:"Oui / Non",choice:"Liste"};
-  const PREFILL_KEYS = ["biais","contexte","smt","confirmation","plan"];
   const TOI_OVERRIDE_MINUTES = 60;
   const VALIDATION_STALE_MINUTES = 120;
   const LOOKUP_TOLERANCE_MINUTES = 2;
@@ -1297,6 +1297,21 @@
   function todayNyKey(){return ymd(newYorkParts(new Date()));}
   function nyTime(ms){return NY_TIME_FORMATTER.format(new Date(ms));}
   function fmtR(value){const r=Math.round((Number(value)||0)*100)/100;return (r>0?"+":"")+String(r).replace(".",",")+" R";}
+  // Date saisie en JJ/MM/AAAA (demande de Pierre, 02/12/2026) ; stockée en AAAA-MM-JJ comme avant.
+  function frDateText(key){const parts=String(key||"").split("-");return parts.length===3?parts[2]+"/"+parts[1]+"/"+parts[0]:"";}
+  function parseFrDate(text){
+    const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(text||"").trim());if(!m)return "";
+    const d=+m[1],mo=+m[2],y=+m[3],t=new Date(Date.UTC(y,mo-1,d));
+    return t.getUTCFullYear()===y&&t.getUTCMonth()===mo-1&&t.getUTCDate()===d?y+"-"+pad2(mo)+"-"+pad2(d):"";
+  }
+  function frDateInput(input,key){input.type="text";input.value=frDateText(key);input.inputMode="numeric";input.maxLength=10;input.placeholder="JJ/MM/AAAA";input.autocomplete="off";input.classList.add("date-fr");}
+  // Barres « / » ajoutées pendant la frappe ; pas pendant un effacement.
+  function formatFrDateTyping(input,event){
+    if(event&&event.inputType&&event.inputType.startsWith("delete"))return;
+    const digits=input.value.replace(/\D/g,"").slice(0,8);
+    input.value=digits.length>4?digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4):digits.length>2?digits.slice(0,2)+"/"+digits.slice(2):digits;
+  }
+  function refocusDate(id){const el=document.getElementById(id);if(el){el.focus({preventScroll:true});const n=el.value.length;try{el.setSelectionRange(n,n);}catch(e){}}}
   function fmtDate(key){const parts=String(key||"").split("-");return parts.length===3?parts[2]+"/"+parts[1]:"—";}
   function hashText(text){let h=5381;for(let i=0;i<text.length;i++)h=((h<<5)+h+text.charCodeAt(i))|0;return (h>>>0).toString(36);}
   function verdictName(type){return {conforme:"CONFORME",premium:"CONFORME + SMT",wait:"WAIT",nogo:"NO GO",no_setup:"PAS DE SETUP"}[type]||"—";}
@@ -1404,6 +1419,9 @@
     const setup=setupFor(),now=new Date(),p=newYorkParts(now),nowMin=p.hour*60+p.minute+(p.second||0)/60;
     const span=240,start=Math.floor((nowMin-60)/30)*30,end=start+span,pct=m=>((m-start)/span*100).toFixed(2)+"%";
     const dow=d=>new Date(Date.UTC(p.year,p.month-1,p.day+d)).getUTCDay(),wrapMin=m=>((Math.round(m)%1440)+1440)%1440;
+    // Affichage en heure de Paris (demande de Pierre, 02/12/2026) : écart Paris − NY à cet instant (6 h, parfois 5 h).
+    const pp=PARIS_TIME_FORMATTER.formatToParts(now).reduce((o,x)=>{if(x.type!=="literal")o[x.type]=Number(x.value);return o;},{});
+    const parisShift=wrapMin(pp.hour*60+pp.minute-(p.hour*60+p.minute)),paris=m=>hm(wrapMin(m+parisShift));
     box.dataset.key=toiTimelineKey(setup);box.textContent="";
     const info=currentToi(),ok=toiSatisfied(setup,info),override=effectiveToiOverride(setup);
     const head=node("div","tl-head");let status;
@@ -1412,7 +1430,7 @@
     else if(info.current)status=node("span","tl-status in","TOI en cours · fin dans "+durationLabel((info.current.endAt-now.getTime())/60000));
     else if(info.next)status=node("span","tl-status","Prochaine TOI dans "+durationLabel((info.next.startAt-now.getTime())/60000));
     else status=node("span","tl-status","Aucune TOI prévue");
-    head.append(node("span","","TOI · NY"),status);box.append(head);
+    head.append(node("span","","TOI · Paris"),status);box.append(head);
     // Suit le calendrier NQ (v1.16.0) : heures fermées grisées, TOI seulement quand le NQ est ouvert (comme getTimeOfInterest).
     const track=node("div","tl-track");let anyClosed=false;
     const seg=(cls,A,B,title)=>{const a=Math.max(A,start),b=Math.min(B,end);if(b<=a)return null;const el=node("div",cls);el.style.left=pct(a);el.style.width=((b-a)/span*100).toFixed(2)+"%";if(title)el.title=title;track.append(el);return el;};
@@ -1424,14 +1442,14 @@
         if(!session.days.includes(dow(d)))return;
         session.windows.forEach(([a,b])=>open.forEach(([o,c])=>{
           const A=Math.max(a,o)+off,B=Math.min(b,c)+off;if(B<=A)return;
-          seg("tl-win"+(session.id==="open-rth"?" open":"")+(nowMin>=A&&nowMin<B?" inside":""),A,B,hm(wrapMin(A))+" → "+hm(wrapMin(B))+" NY");
+          seg("tl-win"+(session.id==="open-rth"?" open":"")+(nowMin>=A&&nowMin<B?" inside":""),A,B,paris(A)+" → "+paris(B)+" Paris ("+hm(wrapMin(A))+" → "+hm(wrapMin(B))+" NY)");
         }));
       });
     });
     const marker=node("div","tl-now");marker.style.left=pct(nowMin);track.append(marker);box.append(track);
     const ticks=node("div","tl-ticks");
-    for(let m=Math.ceil(start/60)*60;m<=end;m+=60){const pos=(m-start)/span*100;if(pos<5||pos>95)continue;const t=node("span","",hm(wrapMin(m)));t.style.left=pos.toFixed(2)+"%";ticks.append(t);}
-    box.append(ticks,node("div","tl-legend","Bleu : XX:45 → XX:15 · jaune : open 09:30 → 09:45 · trait rouge : maintenant"+(anyClosed?" · hachuré : NQ fermé":"")));
+    for(let m=Math.ceil(start/60)*60;m<=end;m+=60){const pos=(m-start)/span*100;if(pos<5||pos>95)continue;const t=node("span","",paris(m));t.style.left=pos.toFixed(2)+"%";ticks.append(t);}
+    box.append(ticks,node("div","tl-legend","Heure de Paris · bleu : XX:45 → XX:15 · jaune : open "+paris(570)+" → "+paris(585)+" (09:30 NY) · trait rouge : maintenant"+(anyClosed?" · hachuré : NQ fermé":"")));
     let fixText,fixValue;
     if(override){fixText="Correction manuelle active ("+(override==="yes"?"dans ma TOI":"hors TOI")+") · annuler";fixValue=override;}
     else if(ok){fixText="Corriger : je ne suis pas dans ma TOI";fixValue="no";}
@@ -1775,18 +1793,7 @@
     const draft=journalDraft;if(!draft)return;
     const lookup=lookupVerdict(draft.values.date,draft.values.time);draft.lookup=lookup;
     if(draft.id)return;
-    PREFILL_KEYS.forEach(key=>{if(!draft.touched.has(key))draft.values[key]="";});
-    if(!lookup)return;
-    const fill=(key,value)=>{if(!draft.touched.has(key)&&value)draft.values[key]=value;};
-    if(lookup.snap){
-      const s=lookup.snap;
-      fill("biais",s.narrative);
-      fill("contexte",[s.dol&&"DOL : "+s.dol,s.poi&&"POI : "+s.poi,s.toi&&"TOI : "+s.toi,s.liquidity&&"Liquidité prise",s.invalidation&&"Invalidation : "+s.invalidation].filter(Boolean).join(" · "));
-      fill("smt",s.smt?"Oui":"Non");
-      const obs=Array.isArray(s.obs)?s.obs:[],has=id=>{const item=CSD_OBSERVATIONS.find(o=>o.id===id);return !!item&&obs.includes(item.label);};
-      fill("confirmation",s.model==="fpfvg"||has("fpfvg")?"1st presented FVG":has("mss")?"MSS":has("ifvg")?"IFVG":s.csd?"CSD":"Aucune");
-    }
-    fill("plan",lookup.category==="ok"?"Oui":lookup.category==="bad"?"Non":"");
+    // Plus aucun pré-remplissage (demande de Pierre, 02/12/2026) : le verdict retrouvé sert seulement à la catégorie.
   }
   function renderLookupBox(lookup){
     const category=lookup?lookup.category:"none",box=node("div","lookup-box "+category);
@@ -1805,7 +1812,7 @@
       input=node("select","select-input");
       (opts.options||[]).forEach(option=>{const item=node("option","",option||"—");item.value=option;item.selected=option===(value||"");input.append(item);});
     }else{
-      input=node("input","text-input");input.type=type;input.value=value||"";input.autocomplete="off";
+      input=node("input","text-input");if(type==="date-fr")frDateInput(input,value);else{input.type=type;input.value=value||"";}input.autocomplete="off";
       if(opts.list)input.setAttribute("list",opts.list);if(opts.inputmode)input.inputMode=opts.inputmode;if(opts.placeholder)input.placeholder=opts.placeholder;
     }
     input.id=inputId;if(opts.custom)input.dataset.jcustom=key;else input.dataset.jfield=key;
@@ -1822,9 +1829,9 @@
     const v=draft.values,body=document.getElementById("sheet-body"),frag=document.createDocumentFragment();
     document.getElementById("sheet-title").textContent=draft.id?"Modifier le trade":"Nouveau trade";
     frag.append(renderLookupBox(draft.lookup));
-    const g1=node("div","form-grid");g1.append(formInput("date","Date (NY)","date",v.date),formInput("time","Heure d’entrée (NY)","time",v.time));frag.append(g1);
+    const g1=node("div","form-grid");g1.append(formInput("date","Date (NY)","date-fr",v.date),formInput("time","Heure d’entrée (NY)","time",v.time));frag.append(g1);
     const g2=node("div","form-grid");g2.append(formSegment("sens","Sens",v.sens,["Long","Short"]),formInput("r","Résultat en R","text",v.r,{inputmode:"decimal",placeholder:"ex. 2,56 ou -1"}));frag.append(g2);
-    // L’essentiel en haut (il compte pour les points) ; le reste, souvent pré-rempli, est replié (v1.15.0).
+    // L’essentiel en haut (il compte pour les points) ; le reste est replié (v1.15.0), jamais pré-rempli.
     frag.append(formSegment("plan","Plan respecté",v.plan,["Oui","Non"]));
     const lookup=draft.lookup;
     if(lookup&&lookup.category!=="none"&&v.plan&&(lookup.category==="ok")!==(v.plan==="Oui")){
@@ -1857,6 +1864,7 @@
   }
   function saveJournalDraft(){
     const draft=journalDraft;if(!draft)return;const v=draft.values;
+    if(!v.date){showToast("Date invalide : écris-la en JJ/MM/AAAA.");return;}
     if(entryInstant(v.date,v.time)===null){showToast("Date et heure d’entrée (NY) obligatoires.");return;}
     const rText=String(v.r||"").trim().replace(",",".");let r=null;
     if(rText){r=Number(rText);if(!Number.isFinite(r)){showToast("Résultat en R invalide.");return;}}
@@ -1987,7 +1995,7 @@
     const g=node("div","form-grid");
     [["date","Date (NY)","date",entry.date],["time","Heure (NY)","time",entry.time]].forEach(([key,label,type,value])=>{
       const wrap=node("div","field"),lab=node("label","field-label",label),input=node("input","text-input");
-      input.type=type;input.value=value;input.id="av-"+key;input.dataset.avoided=key;lab.htmlFor=input.id;wrap.append(lab,input);g.append(wrap);
+      if(type==="date")frDateInput(input,value);else{input.type=type;input.value=value;}input.id="av-"+key;input.dataset.avoided=key;lab.htmlFor=input.id;wrap.append(lab,input);g.append(wrap);
     });
     frag.append(g,setAction(makeButton("primary-btn","OK"),"avoided-close"),setAction(makeButton("danger-btn","Supprimer (appui par erreur)"),"avoided-delete"));
     body.replaceChildren(frag);
@@ -2833,10 +2841,11 @@
   document.getElementById("sheet-body").addEventListener("change",event=>{
     if(event.target.id==="backup-import-file"){void prepareBackupImport(event.target);return;}
     const avKey=event.target.dataset.avoided;
-    if(avKey==="date"&&/^\d{4}-\d{2}-\d{2}$/.test(event.target.value)){updateAvoided({date:event.target.value});return;}
+    if(avKey==="date")return;
     if(avKey==="time"&&/^\d{2}:\d{2}$/.test(event.target.value)){updateAvoided({time:event.target.value});return;}
     const jfield=event.target.dataset.jfield;
-    if(journalDraft&&(jfield==="date"||jfield==="time")){journalDraft.values[jfield]=event.target.value;applyLookupPrefill();renderJournalForm();return;}
+    if(journalDraft&&jfield==="date")return;
+    if(journalDraft&&jfield==="time"){journalDraft.values[jfield]=event.target.value;applyLookupPrefill();renderJournalForm();return;}
     if(journalDraft&&jfield==="plan"){journalDraft.values.plan=event.target.value;journalDraft.touched.add("plan");renderJournalForm();return;}
     if(event.target.dataset.jsetting){applyJournalSetting(event.target);return;}
     if(event.target.dataset.vc){validatorConfigChange(event.target);return;}
@@ -2855,7 +2864,18 @@
     }
   });
   document.getElementById("sheet-body").addEventListener("input",event=>{
-    const target=event.target;if(!journalDraft)return;
+    const target=event.target;
+    // Date JJ/MM/AAAA : prise en compte pendant la frappe dès qu'elle est complète et valide.
+    if(target.classList.contains("date-fr")){
+      formatFrDateTyping(target,event);const iso=parseFrDate(target.value);target.setAttribute("aria-invalid",String(target.value.length===10&&!iso));
+      if(target.dataset.avoided==="date"){if(iso){updateAvoided({date:iso});refocusDate(target.id);}return;}
+      if(journalDraft&&target.dataset.jfield==="date"){
+        if(iso&&iso!==journalDraft.values.date){journalDraft.values.date=iso;applyLookupPrefill();renderJournalForm();refocusDate(target.id);}
+        else if(!iso)journalDraft.values.date="";
+        return;
+      }
+    }
+    if(!journalDraft)return;
     if(target.dataset.jfield&&!["date","time","plan"].includes(target.dataset.jfield)){journalDraft.values[target.dataset.jfield]=target.value;journalDraft.touched.add(target.dataset.jfield);}
     else if(target.dataset.jcustom)journalDraft.values.custom[target.dataset.jcustom]=target.value;
   });
