@@ -199,6 +199,21 @@
     .disc-more-summary::-webkit-details-marker{display:none}.disc-more-summary::before{content:"▸";margin-right:7px;transition:transform .15s}.disc-more[open] .disc-more-summary::before{transform:rotate(90deg)}
     .disc-more .disc-badges{margin-top:2px}
     .toi-indicator[hidden]{display:none}
+    .text-input::placeholder,.text-area::placeholder{color:#8e8e8e;opacity:1}
+    .x-tiles{margin-top:4px}.x-tiles-sum{display:inline-flex;align-items:center;min-height:40px;padding:0 4px;color:#8cc4f5;font-size:13px;font-weight:650;cursor:pointer;list-style:none}
+    .x-tiles-sum::-webkit-details-marker{display:none}.x-tiles-sum::before{content:"▸";margin-right:6px;font-size:11px;transition:transform .2s ease-out}.x-tiles[open]>.x-tiles-sum::before{transform:rotate(90deg)}
+    .x-state.honest{border-color:#2a6c8f;background:#0b1c29}.x-state-honest{font-size:13.5px;line-height:1.45;color:#b9dcf5}
+    .state-banner{border:1px solid #9a3939;background:#2a0e0e;border-radius:12px;padding:11px 12px}.state-banner.calm{border-color:#2a6c8f;background:#0b1c29}
+    .state-banner-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.state-banner-title{font-size:14px;color:#ffb0b0}.state-banner.calm .state-banner-title{color:#cfe6ff}
+    .state-banner-count{font-size:13px;font-weight:700;color:#ffb0b0;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .state-banner-text{font-size:13px;line-height:1.45;color:#e0b5b5;margin-top:4px}.state-banner.calm .state-banner-text{color:#b9dcf5}
+    .state-banner-also{font-size:12.5px;color:#c98f8f;margin-top:6px}.state-banner-btn{width:100%;margin-top:9px}
+    .express-view .x-card{transition:opacity .25s ease-out,filter .25s ease-out}.express-view.locked .x-card{opacity:.45;filter:saturate(.35)}
+    .seg-row{display:flex;gap:6px}.seg-btn{flex:1 1 0;min-height:44px;border:1px solid #333;border-radius:10px;background:#141414;color:#cfcfcf;font-size:14px;font-weight:650;cursor:pointer}
+    .seg-btn[aria-pressed="true"]{border-color:#c9a24a;background:#2a2110;color:#f3d48a}
+    .cfg-fold{margin-bottom:10px;border:1px solid #262626;border-radius:12px;padding:0 12px;background:#121212}.cfg-fold[open]{padding-bottom:12px}
+    .cfg-summary{display:flex;align-items:center;min-height:48px;cursor:pointer;list-style:none}.cfg-summary::-webkit-details-marker{display:none}
+    .cfg-summary .cfg-heading{flex:1;margin:0;padding:0;border:0;color:#d0d0d0}.cfg-summary::after{content:"▸";color:#888;font-size:12px;transition:transform .2s ease-out}.cfg-fold[open]>.cfg-summary::after{transform:rotate(90deg)}
     .x-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.x-card-head .section-title{margin:0}
     .x-edit{min-height:40px;padding:0 10px;border:0;background:none;color:#7fb5e6;font-size:12.5px;font-weight:650;cursor:pointer}
     .x-more .x-edit{display:block;margin:2px 0 0 auto}
@@ -207,7 +222,7 @@
     .vc-pair,.vc-check{display:flex;flex:1 1 auto;min-width:0;gap:6px;flex-wrap:wrap;align-items:center}.vc-pair .vc-input{flex:1 1 100%}.vc-pair .vc-hl{flex:1 1 40%}
     .vc-summary{min-height:40px;display:flex;align-items:center;font-size:14px;font-weight:700;cursor:pointer}.vc-group[open] .vc-summary{margin-bottom:6px}
     .vc-check .vc-input{flex:1 1 100%}.vc-tag{font-size:12px;color:#999}.vc-type{flex:0 0 auto;width:auto;max-width:140px}
-    .vc-title{font-weight:700}.vc-group{margin-bottom:8px}.vc-entry{padding-left:8px;border-left:2px solid #2c2c2c}
+    .vc-question{min-height:0;resize:vertical;line-height:1.4}.vc-title{font-weight:700}.vc-group{margin-bottom:8px}.vc-entry{padding-left:8px;border-left:2px solid #2c2c2c}
     .vc-add{flex-wrap:wrap;margin-top:8px}.vc-add .vc-input{flex:1 1 160px}.vc-tools{flex-wrap:wrap}.vc-tools .mini-btn{flex:1 1 auto}
     .express-view{display:grid;gap:8px}.express-view>*{margin:0}.x-card{padding:12px}.x-card .section-title{margin-bottom:8px}
     .x-field{margin-bottom:10px}
@@ -287,8 +302,8 @@
     .journal-summary{font-size:13.5px;color:#9a9a9a;line-height:1.45;margin:0 2px 10px}
     .journal-actions{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-bottom:8px}.journal-actions .primary-btn{margin:0}.journal-actions .secondary-btn{margin:0;min-height:52px}
     .primary-btn{width:100%;min-height:52px;border:1px solid #8a6420;border-radius:11px;background:#2b1f09;color:#f5cf7f;font-size:14.5px;font-weight:750;cursor:pointer;margin-bottom:8px}
-    .journal-list{display:grid;gap:6px;margin-top:6px}
-    .journal-item{display:block;width:100%;text-align:left;border:1px solid #2f2f2f;border-radius:11px;background:#141414;padding:10px 11px;cursor:pointer;color:inherit}
+    .journal-list{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:6px}
+    .journal-item{display:block;width:100%;min-width:0;text-align:left;border:1px solid #2f2f2f;border-radius:11px;background:#141414;padding:10px 11px;cursor:pointer;color:inherit}
     .journal-item-top{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;min-width:0}
     .journal-item-top>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .journal-item-r{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -317,7 +332,7 @@
       .validator-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}.process-col{display:grid;gap:10px;align-content:start}.side-col{display:block;position:sticky;top:12px}.phrase-inline{display:none}.journal-view{max-width:760px;margin:0 auto}.no-setup-wrap{margin:0}
       .progress,.incident-banner{grid-column:1/-1}.progress{top:0;margin:0 0 2px;padding:8px;border:1px solid #252525;border-radius:12px}
       .process-card,.toi-timeline{margin:0}.process-card{padding:14px}.process-card.collapsed:not(.locked) .stage-body{display:block}.process-card.collapsed:not(.locked) .section-head{margin-bottom:11px}.section-head{margin-bottom:11px}
-      .sticky-inner{max-width:1180px;padding-left:22px;padding-right:22px}.sheet{left:50%;right:auto;width:min(720px,calc(100vw - 40px));transform:translate(-50%,105%)}.sheet.open{transform:translate(-50%,0)}
+      .sticky-inner{max-width:760px;padding-left:22px;padding-right:22px}.sheet{left:50%;right:auto;width:min(720px,calc(100vw - 40px));transform:translate(-50%,105%)}.sheet.open{transform:translate(-50%,0)}
     }
     @media (min-width:1050px){.criteria-list{grid-template-columns:1fr}.gate-meta{align-items:flex-start}}
     @media (max-width:370px){.objective{font-size:12px}.sticky-inner{gap:5px;padding-left:7px;padding-right:7px}.icon-btn.reset{min-width:70px;font-size:12px}.icon-btn.fomo{min-width:54px}.progress-label{font-size:12px}.timing-market{max-width:118px}}
@@ -411,7 +426,8 @@
     {id:"c_smt",shortTitle:"SMT présent",description:"Confluence facultative, sans effet sur l’autorisation.",section:"setup",subgroup:"confluence",type:"boolean",behavior:"bonus",systemRole:"bonus"}
   ];
   // Trade évité (ex-« FOMO évité ») : compteur de retenue, la raison est facultative. L’id "market" garde l’ancien choix « Marché ».
-  const AVOID_REASONS = [{id:"market",label:"FOMO"},{id:"impulse",label:"Impulsif"},{id:"discord",label:"Discord"},{id:"result",label:"Résultat"}];
+  // "identity" : entrée créée par un « Non » à la question d’état (v1.22.0, choix de Pierre : un Non honnête vaut un trade évité).
+  const AVOID_REASONS = [{id:"market",label:"FOMO"},{id:"impulse",label:"Impulsif"},{id:"discord",label:"Discord"},{id:"result",label:"Résultat"},{id:"identity",label:"Non à l’état"}];
   const DAILY_SL_LIMIT = 2; // règle de Pierre (garde-fou), pas une règle de la formation
   const DEFAULT_SETTINGS = {lossPauseMinutes:10,dailyTargetR:0,csvFormat:"fr",nextTradeNum:1,haptics:true,anticipationEffect:"block",toiNotifications:false,toiLeadMinutes:15,toiAlertWindows:["london-star-0","london-star-1","ny-am-star-0","ny-am-star-1","ny-pm-star-0","ny-pm-star-1"]};
   // Fenêtres TOI de référence en heure locale de New York, indépendantes du verdict.
@@ -659,6 +675,7 @@
     }else text="Hors TOI — calendrier à actualiser";
     indicator.className="toi-indicator "+state+(preferred?" preferred":"");indicator.textContent=text;
     document.getElementById("ny-clock").textContent="NY · "+NY_TIME_FORMATTER.format(now);
+    document.querySelectorAll("[data-until]").forEach(el=>{el.textContent=untilLabel(el.dataset.until);});
     updateConnectionStatus();
     if(app){
       const setup=setupFor(),verdict=getVerdict(setup);
@@ -1148,10 +1165,11 @@
 
     activeIncidents(setup).forEach(incident=>{
       const severity=incident.type==="anticipation"&&app.settings.anticipationEffect==="wait"?"wait":"block";
-      push(severity,"incident:"+incident.type,"Impulsivité détectée","Impulsivité détectée : "+incidentLabel(incident.type));
+      if(incident.type==="identity")push(severity,"incident:identity","Session verrouillée","Session verrouillée : tu as répondu Non");
+      else push(severity,"incident:"+incident.type,"Impulsivité détectée","Impulsivité détectée : "+incidentLabel(incident.type));
     });
     const pause=lossPause();
-    if(pause)push("block","pause","Pause après une perte","Pause après une perte — reprise à "+PARIS_TIME_FORMATTER.format(new Date(pause.until)));
+    if(pause)push("block","pause","Pause après une perte","Pause après une perte — reprise à "+NY_TIME_FORMATTER.format(new Date(pause.until))+" NY");
     // Règle de Pierre (pas de la formation) : au 2ᵉ SL du jour NY, plus de trade avant le lendemain.
     if(dailySlReached())push("block","daylimit",DAILY_SL_LIMIT+" SL aujourd’hui",DAILY_SL_LIMIT+" SL aujourd’hui — ferme la plateforme jusqu’à demain");
     CONTEXT_FIELDS.forEach(field=>{if(field.required&&!setup.context[field.id].trim())push("wait","context:"+field.id,field.label,field.label+" à écrire");});
@@ -1239,14 +1257,25 @@
     clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show","has-action"),action?6000:2200);
   }
   // Ordre des étapes : CONTEXTE → SETUP → ÉTAT → CSD.
-  function renderIncidentBanner(container,setup){
-    const incidents=activeIncidents(setup);
-    if(!incidents.length)return;
-    const banner=node("section","incident-banner");
-    banner.append(node("div","incident-title","⚠ NO GO VERROUILLÉ POUR CETTE SESSION"));
-    banner.append(node("div","incident-copy",incidents.map(i=>incidentLabel(i.type)).join(" · ")+" — quitte les charts puis démarre une nouvelle session."));
-    container.append(banner);
+  // Un seul bandeau quand le validateur est bloqué (critique v1.22.0) : la raison la plus forte, les autres en une ligne.
+  function renderStateBanner(container,setup){
+    const reasons=[],pause=lossPause(),incidents=activeIncidents(setup);
+    if(dailySlReached())reasons.push({title:DAILY_SL_LIMIT+" SL aujourd’hui : NO GO jusqu’à demain",text:"Ferme la plateforme. Limite de "+DAILY_SL_LIMIT+" SL par jour (heure NY) : ta règle, pas une règle de la formation."});
+    if(pause)reasons.push({title:"Pause après une perte",text:"Reprise à "+NY_TIME_FORMATTER.format(new Date(pause.until))+" NY ("+PARIS_TIME_FORMATTER.format(new Date(pause.until))+" Paris). Quitte les charts en attendant.",until:pause.until});
+    if(incidents.some(i=>i.type==="identity"))reasons.push({title:"Session verrouillée",text:"Tu as répondu Non : bonne décision. Démarre une nouvelle session quand tu es prêt.",session:true});
+    const other=incidents.filter(i=>i.type!=="identity");
+    if(other.length)reasons.push({title:"Session verrouillée",text:other.map(i=>incidentLabel(i.type)).join(" · ")+" — quitte les charts puis démarre une nouvelle session.",session:true});
+    if(!reasons.length)return false;
+    const top=reasons[0],banner=node("section","state-banner"+(top.session?" calm":"")),head=node("div","state-banner-head");
+    head.append(node("strong","state-banner-title",top.title));
+    if(top.until){const c=node("span","state-banner-count");c.dataset.until=String(top.until);c.textContent=untilLabel(top.until);head.append(c);}
+    banner.append(head,node("div","state-banner-text",top.text));
+    const also=[...new Set(reasons.slice(1).map(item=>item.title))];
+    if(also.length)banner.append(node("div","state-banner-also","Aussi : "+also.join(" · ")));
+    if(top.session)banner.append(setAction(makeButton("secondary-btn state-banner-btn","Nouvelle session"),"reset-current"));
+    container.append(banner);return true;
   }
+  function untilLabel(until){const m=(Number(until)-Date.now())/60000;return m>0?"dans "+durationLabel(m):"maintenant";}
   let currentView = "validator";
   let journalDraft = null;
   let journalTab = "list";
@@ -1342,14 +1371,12 @@
     return {text:text,invalidation:c.invalidation.trim()};
   }
   function renderDayNotices(container){
-    const pause=lossPause(),guard=dayGuard();
-    if(pause){const n=node("div","notice red");n.append(node("strong","","Pause après une perte"),document.createTextNode("Reprise possible à "+PARIS_TIME_FORMATTER.format(new Date(pause.until))+" (Paris). Quitte les charts en attendant."));container.append(n);}
+    const guard=dayGuard();
     guard.notes.forEach(item=>{const n=node("div","notice "+item.tone);n.append(node("strong","",item.title),document.createTextNode(item.text));container.append(n);});
     // Un seul bandeau du jour ; il passe en rouge à la limite de SL.
     const a=guard.avoided.today,limit=guard.sl>=DAILY_SL_LIMIT,disc=disciplineStats();
     if(guard.count||a||disc.todayPoints){
-      const box=node("div","notice "+(limit?"red":a&&!guard.sl?"green":"grey"));
-      if(limit)box.append(node("strong","",guard.sl+" SL aujourd’hui : NO GO jusqu’à demain"));
+      const box=node("div","notice "+(a&&!guard.sl?"green":"grey"));
       const strip=node("div","day-strip");
       strip.append(node("span","","Aujourd’hui :"));
       if(a)strip.append(node("span","good","✓ "+a+" trade"+(a>1?"s":"")+" évité"+(a>1?"s":"")));
@@ -1357,7 +1384,6 @@
       if(guard.sl)strip.append(node("span","bad",guard.sl+" SL / "+DAILY_SL_LIMIT));
       strip.append(node("span","good","+"+disc.todayPoints+" pt"+(disc.todayPoints>1?"s":"")+(disc.streak>=STREAK_FLAME_MIN?" · 🔥 "+disc.streak:"")));
       box.append(strip);
-      if(limit)box.append(node("div","day-strip-note","Ferme la plateforme. Limite de "+DAILY_SL_LIMIT+" SL par jour (heure NY) : ta règle, pas une règle de la formation."));
       container.append(box);
     }
   }
@@ -1415,6 +1441,9 @@
   // Validateur express (v1.20.0, demande de Pierre : le mode en 4 étapes faisait « usine à gaz » avant un trade).
   // Un seul écran : frise TOI, POI, DOL, puis 4 cases dans l’ordre du verdict (prix dans le POI, liquidité, état, CSD) et SMT.
   // Même moteur (getVerdict) et mêmes données de session ; types de CSD, signaux d’abstention et invalidation ne sont plus saisis.
+  // Grilles de tuiles ouvertes à la main (en mémoire) ; vidé dès qu’une case « Avant d’entrer » est touchée.
+  const expressTilesOpen={};
+  function collapseExpressTiles(){Object.keys(expressTilesOpen).forEach(k=>delete expressTilesOpen[k]);}
   function renderExpressField(field,setup){
     const off=setup.noSetup,value=setup.context[field.id],wrap=node("div","field x-field");
     wrap.append(node("div","field-label",field.label));
@@ -1424,6 +1453,12 @@
     input.disabled=off;input.dataset.contextField=field.id;input.setAttribute("enterkeyhint","done");input.setAttribute("aria-label",field.label);more.append(input);
     const parts=value.split(" + ").map(v=>v.trim());
     const chipButton=(cls,text,chip,aria)=>{const button=setAction(makeButton(cls,text,aria),"context-chip",field.id);button.dataset.value=chip;button.setAttribute("aria-pressed",String(parts.includes(chip)));button.disabled=off;return button;};
+    // Grille repliée dès que le champ est rempli (critique v1.22.0) : « Avant d’entrer » arrive sans défiler sur mobile.
+    const filled=!!value.trim(),tiles=node("details","x-tiles");
+    const initialOpen=expressTilesOpen[field.id]!==undefined?expressTilesOpen[field.id]:!filled;tiles.open=initialOpen;
+    // L’événement « toggle » part aussi à la création : on ne retient que les vrais changements.
+    tiles.addEventListener("toggle",()=>{if(tiles.open!==initialOpen)expressTilesOpen[field.id]=tiles.open;});
+    tiles.append(node("summary","x-tiles-sum",filled?"Changer avec les tuiles":"Tuiles"));more.append(tiles);
     (app.validatorConfig.chips[field.id]||[]).forEach(group=>{
       if(!group.entries.length)return;
       const row=node("div","chip-group");if(group.title)row.append(node("div","chip-group-title",group.title));
@@ -1431,9 +1466,9 @@
         if(e.type==="pair"){const pair=node("span","chip-pair");pair.append(node("span","chip-pair-name",e.name),chipButton("chip-pair-btn","H",e.high,e.high),chipButton("chip-pair-btn","L",e.low,e.low));row.append(pair);}
         else row.append(chipButton("chip",e.value,e.value));
       });
-      more.append(row);
+      tiles.append(row);
     });
-    more.append(setAction(makeButton("x-edit","✎ Modifier les tuiles"),"open-vcfg","vc-"+field.id));
+    tiles.append(setAction(makeButton("x-edit","✎ Modifier les tuiles"),"open-vcfg","vc-"+field.id));
     wrap.append(more);return wrap;
   }
   function expressCheck(id,label,setup){
@@ -1448,8 +1483,12 @@
       const label=checkLabel(item);
       if(item.id==="state:identity"){
         STATE_QUESTIONS.forEach(question=>{
-          const value=setup.traderState[question.id],row=node("div","x-state"+(value?(value===question.healthy?" valid":" invalid"):""));
+          const value=setup.traderState[question.id],row=node("div","x-state"+(value?(value===question.healthy?" valid":" honest"):""));
           row.append(node("div","x-state-text",label));
+          if(value&&value!==question.healthy){
+            row.append(node("div","x-state-honest","Non · compté comme un trade évité."));
+            card.append(row);return;
+          }
           const choices=node("div","binary-choice");
           ["yes","no"].forEach(answer=>{const b=setAction(makeButton("choice-btn "+(answer===question.healthy?"healthy":"unhealthy"),answer==="yes"?"Oui":"Non"),"state-answer",question.id);b.dataset.value=answer;b.setAttribute("aria-pressed",String(value===answer));b.disabled=setup.noSetup;choices.append(b);});
           row.append(choices);card.append(row);
@@ -1471,7 +1510,8 @@
   }
   function renderValidator(frag,setup){
     const layout=node("div","express-view");
-    renderIncidentBanner(layout,setup);renderDayNotices(layout);layout.append(renderToiTimeline());
+    if(renderStateBanner(layout,setup))layout.classList.add("locked");
+    renderDayNotices(layout);layout.append(renderToiTimeline());
     const ctx=node("section","process-card htf x-card x-context");ctx.append(node("div","section-title","Contexte HTF"));
     CONTEXT_FIELDS.filter(f=>f.required).forEach(field=>ctx.append(renderExpressField(field,setup)));
     layout.append(ctx,renderExpressChecks(setup));
@@ -1495,7 +1535,7 @@
     // Bouton « Trade évité » : compteur du jour, et il pulse quand le verdict dit d’attendre ou de ne pas entrer.
     const avoidBtn=document.getElementById("fomo-avoided"),count=document.getElementById("fomo-count"),today=app?avoidedCounts().today:0;
     // Pulse seulement au moment de la tentation : NO GO, ou WAIT une fois le SETUP validé (prix dans la zone, CSD pas encore là).
-    avoidBtn.classList.toggle("pulse",!!app&&!journalMode&&(verdict.type==="nogo"||verdict.type==="wait"&&stageStatus("setup",setupFor())==="done"));
+    avoidBtn.classList.toggle("pulse",!!app&&!journalMode&&(verdict.type==="nogo"&&!(verdict.cause&&verdict.cause.code==="incident:identity")||verdict.type==="wait"&&stageStatus("setup",setupFor())==="done"));
     count.hidden=!today;count.textContent="🛡 "+today;
     let title=verdict.stickyTitle;
     if((verdict.type==="nogo"||verdict.type==="wait")&&verdict.cause)title+=" — "+verdict.cause.message;
@@ -1664,7 +1704,7 @@
     table.append(thead,tbody);const scroller=node("div","dash-table-wrap");scroller.append(table);box.append(scroller);return box;
   }
   function renderJournal(frag){
-    const wrap=node("div","journal-view");renderDayNotices(wrap);
+    const wrap=node("div","journal-view");renderStateBanner(wrap,setupFor());renderDayNotices(wrap);
     const tabs=node("div","model-choice journal-tabs");
     [["list","Trades"],["dash","Dashboard"]].forEach(([id,label])=>{const b=setAction(makeButton("choice-btn yes",label),"journal-tab",id);b.setAttribute("aria-pressed",String(journalTab===id));tabs.append(b);});
     wrap.append(tabs);
@@ -1762,15 +1802,21 @@
     input.id=inputId;if(opts.custom)input.dataset.jcustom=key;else input.dataset.jfield=key;
     wrap.append(lab,input);return wrap;
   }
+  // Choix courts en boutons, comme dans le validateur (critique v1.22.0).
+  function formSegment(key,label,value,options){
+    const wrap=node("div","field"),lab=node("div","field-label",label),row=node("div","seg-row");row.setAttribute("role","group");row.setAttribute("aria-label",label);
+    options.forEach(option=>{const b=setAction(makeButton("seg-btn",option),"jseg",key);b.dataset.value=option;b.setAttribute("aria-pressed",String(value===option));row.append(b);});
+    wrap.append(lab,row);return wrap;
+  }
   function renderJournalForm(){
     const draft=journalDraft;if(!draft)return;
     const v=draft.values,body=document.getElementById("sheet-body"),frag=document.createDocumentFragment();
     document.getElementById("sheet-title").textContent=draft.id?"Modifier le trade":"Nouveau trade";
     frag.append(renderLookupBox(draft.lookup));
     const g1=node("div","form-grid");g1.append(formInput("date","Date (NY)","date",v.date),formInput("time","Heure d’entrée (NY)","time",v.time));frag.append(g1);
-    const g2=node("div","form-grid");g2.append(formInput("sens","Sens","select",v.sens,{options:["","Long","Short"]}),formInput("r","Résultat en R","text",v.r,{inputmode:"decimal",placeholder:"ex. 2,56 ou -1"}));frag.append(g2);
+    const g2=node("div","form-grid");g2.append(formSegment("sens","Sens",v.sens,["Long","Short"]),formInput("r","Résultat en R","text",v.r,{inputmode:"decimal",placeholder:"ex. 2,56 ou -1"}));frag.append(g2);
     // L’essentiel en haut (il compte pour les points) ; le reste, souvent pré-rempli, est replié (v1.15.0).
-    frag.append(formInput("plan","Plan respecté","select",v.plan,{options:["","Oui","Non"]}));
+    frag.append(formSegment("plan","Plan respecté",v.plan,["Oui","Non"]));
     const lookup=draft.lookup;
     if(lookup&&lookup.category!=="none"&&v.plan&&(lookup.category==="ok")!==(v.plan==="Oui")){
       const n=node("div","notice orange");n.append(node("strong","","Écart avec le verdict"),document.createTextNode("Tu déclares le plan "+(v.plan==="Oui"?"respecté":"non respecté")+" alors que le verdict à "+nyTime(lookup.at)+" NY était "+verdictName(lookup.type)+". L’écart restera visible dans le journal."));frag.append(n);
@@ -1780,7 +1826,7 @@
     const more=node("details","form-more");more.open=!!draft.moreOpen;more.addEventListener("toggle",()=>{if(journalDraft)journalDraft.moreOpen=more.open;});
     const summary=node("summary","","Détails");summary.append(node("span","form-more-count",filled?filled+" rempli"+(filled>1?"s":""):"facultatif"));more.append(summary);
     more.append(formInput("contexte","Contexte HTF et Liq","area",v.contexte));
-    const g3=node("div","form-grid");g3.append(formInput("smt","SMT","select",v.smt,{options:["","Oui","Non"]}),formInput("confirmation","Confirmation LTF","text",v.confirmation,{list:"confirmation-options"}));more.append(g3);
+    const g3=node("div","form-grid");g3.append(formSegment("smt","SMT",v.smt,["Oui","Non"]),formInput("confirmation","Confirmation LTF","text",v.confirmation,{list:"confirmation-options"}));more.append(g3);
     const datalist=node("datalist");datalist.id="confirmation-options";CONFIRMATION_OPTIONS.forEach(option=>{const item=node("option");item.value=option;datalist.append(item);});more.append(datalist);
     more.append(formInput("psycho","Comportement / Psycho","area",v.psycho),formInput("biais","Biais HTF","text",v.biais));
     more.append(formInput("shotHtf","Screenshot HTF (lien)","url",v.shotHtf,{placeholder:"https://www.tradingview.com/x/…"}),formInput("shotLtf","Screenshot LTF (lien)","url",v.shotLtf,{placeholder:"https://www.tradingview.com/x/…"}));
@@ -1927,7 +1973,7 @@
     done.append(node("strong","","✓ Tu t’es retenu"+(counts.today<=5?" · +1 pt":"")),document.createTextNode(counts.today+" aujourd’hui · "+counts.week+" cette semaine · "+counts.total+" au total · "+s.points+" pts · "+flame(s.streak)+s.streak+" jour"+(s.streak>1?"s":"")+" clean d’affilée."));frag.append(done);
     frag.append(node("div","field-label","Ce qui t’a tenté · facultatif"));
     const row=node("div","chip-row");
-    AVOID_REASONS.forEach(reason=>{const b=setAction(makeButton("chip",reason.label),"avoided-reason",reason.id);b.setAttribute("aria-pressed",String(entry.reason===reason.id));row.append(b);});
+    AVOID_REASONS.filter(reason=>reason.id!=="identity"||entry.reason==="identity").forEach(reason=>{const b=setAction(makeButton("chip",reason.label),"avoided-reason",reason.id);b.setAttribute("aria-pressed",String(entry.reason===reason.id));row.append(b);});
     frag.append(row);
     const g=node("div","form-grid");
     [["date","Date (NY)","date",entry.date],["time","Heure (NY)","time",entry.time]].forEach(([key,label,type,value])=>{
@@ -2136,7 +2182,8 @@
     const card=node("div","utility-card");
     checks.forEach((item,i)=>{
       const row=node("div","vc-row vc-entry"),custom=isCustomCheck(item.id),box=node("div","vc-check");
-      box.append(vcInput(checkLabel(item),{vc:"check-label",id:item.id},defaultCheckLabel(item.id)||"Texte de la case"));
+      if(item.id==="state:identity"){const t=node("textarea","text-area vc-input vc-question");t.rows=3;t.maxLength=120;t.value=checkLabel(item);t.placeholder=defaultCheckLabel(item.id);t.dataset.vc="check-label";t.dataset.id=item.id;t.setAttribute("aria-label","Question d’état");box.append(t);}
+      else box.append(vcInput(checkLabel(item),{vc:"check-label",id:item.id},defaultCheckLabel(item.id)||"Texte de la case"));
       if(custom){const sel=settingSelect([["1","Obligatoire"],["0","Facultative"]],item.required?"1":"0");sel.className="select-input vc-type";sel.dataset.vc="check-required";sel.dataset.id=item.id;box.append(sel);}
       else box.append(node("span","vc-tag",item.id==="state:identity"?"Question d’état · Non = NO GO":item.id==="c_smt"?"Facultative · formation":"Obligatoire · formation"));
       row.append(box,...moveButtons("vc-check-move",{id:item.id},i,checks.length));
@@ -2272,21 +2319,35 @@
   }
   function setStateAnswer(id,value){
     const question=STATE_QUESTIONS.find(q=>q.id===id);if(!question||!["yes","no"].includes(value)||setupFor().noSetup)return;
-    const setup=setupFor(),next=setup.traderState[id]===value?null:value;
-    setup.traderState[id]=next;
-    if(next&&next!==question.healthy)triggerIncident(question.incidentType||"clarity","state");
-    scheduleSave();render();haptic(next===null?6:next===question.healthy?8:[18,25,18]);
+    const setup=setupFor(),current=setup.traderState[id];
+    if(current&&current!==question.healthy)return; // Non déjà donné : session verrouillée, on ne revient pas sur Oui.
+    const next=current===value?null:value;
+    if(next&&next!==question.healthy){honestNo(question,setup);return;}
+    setup.traderState[id]=next;collapseExpressTiles();scheduleSave();render();haptic(next===null?6:8);
+  }
+  // Un « Non » honnête est la réussite anti-FOMO : session verrouillée (NO GO) mais comptée comme un trade évité (+1 pt).
+  function honestNo(question,setup){
+    const before=disciplineStats(),beforeBadges=earnedBadgeIds(),p=newYorkParts(new Date());
+    setup.traderState[question.id]="no";
+    const incident=triggerIncident(question.incidentType||"clarity","state");
+    const entry=normalizeJournalEntry({id:uniqueId("j"),kind:"avoided",createdAt:isoNow(),updatedAt:isoNow(),date:ymd(p),time:hm(p.hour*60+p.minute),sessionId:setup.sessionId,reason:"identity"},0);
+    app.journal.push(entry);collapseExpressTiles();saveNow();render();haptic([10,40,10]);
+    const feedback=disciplineFeedback(before,beforeBadges);
+    showToast("Tu l’as vu à temps"+(feedback?" · "+feedback:""),{label:"Annuler",run:()=>{
+      setup.traderState[question.id]=null;incident.status="input_error";incident.resolvedAt=isoNow();
+      removeJournalEntries(item=>item.id===entry.id);saveNow();render();
+    }});
   }
   function setCriterionAnswer(id,value){
     const criterion=app.criteria.find(c=>c.id===id)||validatorChecks().find(c=>c.id===id&&isCustomCheck(id));if(!criterion||setupFor().noSetup)return;
     const allowed=["yes","no"];
     if(!allowed.includes(value))return;
     const setup=setupFor(),next=setup.criterionStates[id]===value?null:value;
-    setup.criterionStates[id]=next;scheduleSave();render();haptic(next===null?6:next==="no"?[15,22,15]:8);
+    setup.criterionStates[id]=next;collapseExpressTiles();scheduleSave();render();haptic(next===null?6:next==="no"?[15,22,15]:8);
   }
   function toggleCriterion(id){
     const criterion=app.criteria.find(c=>c.id===id);if(!criterion||setupFor().noSetup)return;
-    setupFor().criterionStates[id]=setupFor().criterionStates[id]?0:1;scheduleSave();render();haptic(8);
+    setupFor().criterionStates[id]=setupFor().criterionStates[id]?0:1;collapseExpressTiles();scheduleSave();render();haptic(8);
   }
   function chooseNoSetup(){
     const setup=setupFor();
@@ -2347,6 +2408,20 @@
     if(refresh)render();
     layerClosed();
   }
+  // Sections de ⚙ repliables (critique v1.22.0) : validateur, garde-fous et journal ouverts, le reste replié.
+  const cfgOpen={};
+  const CFG_OPEN_DEFAULT=["Tuiles POI","Tuiles DOL","Cases « Avant d’entrer »","Garde-fous","Journal"];
+  function foldConfigGroups(root){
+    [...root.querySelectorAll("section.cfg-group")].forEach(section=>{
+      const heading=section.querySelector(":scope > .cfg-heading");if(!heading)return;
+      const key=heading.textContent,d=node("details","cfg-group cfg-fold");if(section.id)d.id=section.id;
+      d.open=cfgOpen[key]!==undefined?cfgOpen[key]:CFG_OPEN_DEFAULT.includes(key)||!!section.querySelector(".notice.orange");
+      d.addEventListener("toggle",()=>{cfgOpen[key]=d.open;});
+      const summary=node("summary","cfg-summary");summary.append(heading);d.append(summary);
+      while(section.firstChild)d.append(section.firstChild);
+      section.replaceWith(d);
+    });
+  }
   function cfgHeading(text,help){
     const frag=document.createDocumentFragment();frag.append(node("h3","cfg-heading",text));if(help)frag.append(node("p","cfg-help",help));return frag;
   }
@@ -2382,11 +2457,13 @@
     const verdict=currentVerdict||getVerdict(setupFor()),body=document.getElementById("sheet-body"),frag=document.createDocumentFragment();
     document.getElementById("sheet-title").textContent="Détail du verdict";
     const detail=node("section","verdict-detail "+verdict.type);detail.append(node("div","verdict-detail-title",verdict.title),node("div","verdict-detail-message",verdict.message));
-    const missing=[...new Set(verdict.missing||[])];
+    const missing=[...new Set(verdict.missing||[])].filter(item=>!(verdict.cause&&(item===verdict.cause.title||item===verdict.cause.message)));
     if(missing.length){const list=node("ul","verdict-missing");missing.forEach(item=>list.append(node("li","",item)));detail.append(list);}
     const warnings=verdict.type==="no_setup"?[]:(verdict.warnings||[]);
     if(warnings.length){detail.append(node("div","verdict-warn-title","Avertissements — sans blocage"));const list=node("ul","verdict-missing");warnings.forEach(item=>list.append(node("li","",item)));detail.append(list);}
-    frag.append(detail);body.replaceChildren(frag);
+    frag.append(detail);
+    if(verdict.type==="nogo"&&activeIncidents(setupFor()).length)frag.append(setAction(makeButton("secondary-btn","Nouvelle session"),"reset-current"));
+    body.replaceChildren(frag);
   }
   function makeBackupPayload(){
     return {format:BACKUP_FORMAT,formatVersion:BACKUP_FORMAT_VERSION,exportedAt:isoNow(),appVersion:8,data:clone(app)};
@@ -2583,7 +2660,7 @@
 
     const simpleResets=node("section","cfg-group");simpleResets.append(cfgHeading("Réinitialisation","Efface toutes les données de cet appareil, réglages compris."));
     simpleResets.append(setAction(makeButton("danger-btn","Réinitialisation complète"),"full-reset"));frag.append(simpleResets);
-    body.replaceChildren(frag);
+    foldConfigGroups(frag);body.replaceChildren(frag);
   }
   function makeSettingSwitch(title,sub,key,checked){
     const row=node("div","setting-row"),copy=node("div","setting-copy");copy.append(node("div","setting-title",title),node("div","setting-sub",sub));
@@ -2612,7 +2689,7 @@
   function resetCurrentSetup(){
     const old=setupFor();
     app.incidents=app.incidents.filter(incident=>incident.sessionId!==old.sessionId);
-    const fresh=blankSetup("");app.setups[app.currentId]=fresh;saveNow();render();
+    const fresh=blankSetup("");app.setups[app.currentId]=fresh;collapseExpressTiles();saveNow();render();
     if(activeSheet==="config")renderConfig();showToast("Nouvelle session prête.");haptic([14,30,14]);
   }
   function requestResetCurrent(){
@@ -2642,7 +2719,7 @@
     else if(action==="criterion-toggle")toggleCriterion(id);
     else if(action==="no-setup")chooseNoSetup();
     else if(action==="reset-current")requestResetCurrent();
-    else if(action==="context-chip")applyContextChip(id,value);
+    else if(action==="context-chip"){expressTilesOpen[id]=true;applyContextChip(id,value);}
     else if(action==="toi-override")setToiOverride(value);
     else if(action==="toggle-flag")toggleSetupFlag("flags",id,"setup");
     else if(action==="toggle-obs")toggleSetupFlag("csdObs",id,"entry");
@@ -2653,7 +2730,7 @@
     else if(action==="journal-copy")void copyNewTrades();
     else if(action==="journal-export")openSheet("export");
     else if(action==="open-config")openSheet("config");
-    else if(action==="open-sync"||action==="open-vcfg"){const targetId=action==="open-sync"?"sync-group":id;openSheet("config");setTimeout(()=>{const g=document.getElementById(targetId),body=document.getElementById("sheet-body");if(g&&body)body.scrollTop+=g.getBoundingClientRect().top-body.getBoundingClientRect().top-8;},350);}
+    else if(action==="open-sync"||action==="open-vcfg"){const targetId=action==="open-sync"?"sync-group":id;openSheet("config");const g0=document.getElementById(targetId);if(g0&&g0.tagName==="DETAILS")g0.open=true;setTimeout(()=>{const g=document.getElementById(targetId),body=document.getElementById("sheet-body");if(g&&body)body.scrollTop+=g.getBoundingClientRect().top-body.getBoundingClientRect().top-8;},350);}
     else if(action==="journal-tab"){journalTab=id==="dash"?"dash":"list";render();haptic(6);}
     else if(action==="dash-reset"){dashState.from="";dashState.to="";render();}
     else if(action==="dash-month"){dashState.month=shiftMonth(dashState.month||monthKey(ymd(newYorkParts(new Date()))),Number(id)||0);render();haptic(6);}
@@ -2718,6 +2795,7 @@
     else if(action==="journal-xlsx"){closeSheet();void exportJournalXlsx();}
     else if(action==="journal-copy"){closeSheet();void copyNewTrades();}
     else if(action==="journal-save")saveJournalDraft();
+    else if(action==="jseg"&&journalDraft){const key=target.dataset.id;journalDraft.values[key]=journalDraft.values[key]===target.dataset.value?"":target.dataset.value;journalDraft.touched.add(key);renderJournalForm();haptic(6);}
     else if(action==="journal-delete"){if(journalDraft&&journalDraft.id)requestDeleteJournal(journalDraft.id);}
     else if(action.startsWith("vc-"))validatorConfigAction(action,target.dataset);
     else if(action==="jf-add")addJournalField();
