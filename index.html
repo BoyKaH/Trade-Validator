@@ -150,7 +150,10 @@
     .chip-pair-btn{min-width:42px;padding:0 10px;border:0;border-left:1px solid var(--gray-3a);background:transparent;color:var(--gray-c5);font-size:13.5px;font-weight:750;cursor:pointer}
     .chip-pair-btn[aria-pressed="true"]{background:var(--sel-bg);color:var(--sel-text)}.chip-pair-btn:disabled{cursor:not-allowed;opacity:.6}
     .toi-timeline{background:var(--panel);border:1px solid var(--gray-2c);border-radius:14px;padding:10px 11px;margin-bottom:8px}
-    .tl-head{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;color:var(--blue-15);letter-spacing:.04em}
+    .tl-title{display:flex;align-items:center;gap:8px}.tl-zone{display:inline-flex;border:1px solid var(--gray-33);border-radius:9px;overflow:hidden}
+    .tl-zone-btn{min-height:40px;min-width:52px;padding:0 10px;border:0;background:var(--gray-14);color:var(--gray-9a);font-size:12.5px;font-weight:750;letter-spacing:.02em;cursor:pointer}
+    .tl-zone-btn+.tl-zone-btn{border-left:1px solid var(--gray-33)}.tl-zone-btn[aria-pressed="true"]{background:var(--sel-bg);color:var(--sel-text);box-shadow:inset 0 0 0 1px var(--sel-border)}
+    .tl-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:12.5px;font-weight:800;color:var(--blue-15);letter-spacing:.04em}
     .tl-status{color:var(--gray-9a);text-align:right}.tl-status.in{color:var(--blue-16)}
     .tl-track{position:relative;height:28px;margin:9px 0 4px;background:var(--gray-1c);border-radius:7px}
     .tl-win{position:absolute;top:0;bottom:0;background:var(--blue-4);border:1px solid var(--blue-6);border-radius:5px}
@@ -437,7 +440,7 @@
   // "identity" : entrée créée par un « Non » à la question d’état (v1.22.0, choix de Pierre : un Non honnête vaut un trade évité).
   const AVOID_REASONS = [{id:"market",label:"FOMO"},{id:"impulse",label:"Impulsif"},{id:"discord",label:"Discord"},{id:"result",label:"Résultat"},{id:"identity",label:"Non à l’état"}];
   const DAILY_SL_LIMIT = 2; // règle de Pierre (garde-fou), pas une règle de la formation
-  const DEFAULT_SETTINGS = {lossPauseMinutes:10,dailyTargetR:0,csvFormat:"fr",nextTradeNum:1,haptics:true,anticipationEffect:"block",toiNotifications:false,toiLeadMinutes:15,toiAlertWindows:["london-star-0","london-star-1","ny-am-star-0","ny-am-star-1","ny-pm-star-0","ny-pm-star-1"]};
+  const DEFAULT_SETTINGS = {toiTimelineZone:"paris",lossPauseMinutes:10,dailyTargetR:0,csvFormat:"fr",nextTradeNum:1,haptics:true,anticipationEffect:"block",toiNotifications:false,toiLeadMinutes:15,toiAlertWindows:["london-star-0","london-star-1","ny-am-star-0","ny-am-star-1","ny-pm-star-0","ny-pm-star-1"]};
   // Fenêtres TOI de référence en heure locale de New York, indépendantes du verdict.
   const TOI_NEAR_MINUTES = 15;
   const REFERENCE_WINDOWS = [
@@ -797,6 +800,7 @@
       toiNotifications:typeof rawSettings.toiNotifications==="boolean"?rawSettings.toiNotifications:DEFAULT_SETTINGS.toiNotifications,
       toiLeadMinutes:[5,10,15,30].includes(Number(rawSettings.toiLeadMinutes))?Number(rawSettings.toiLeadMinutes):DEFAULT_SETTINGS.toiLeadMinutes,
       toiAlertWindows:[...new Set(selectedToiWindows)],
+      toiTimelineZone:["paris","ny"].includes(rawSettings.toiTimelineZone)?rawSettings.toiTimelineZone:DEFAULT_SETTINGS.toiTimelineZone,
       lossPauseMinutes:[0,5,10,15,30].includes(Number(rawSettings.lossPauseMinutes))?Number(rawSettings.lossPauseMinutes):DEFAULT_SETTINGS.lossPauseMinutes,
       dailyTargetR:Number.isFinite(Number(rawSettings.dailyTargetR))&&Number(rawSettings.dailyTargetR)>=0?Math.min(50,Number(rawSettings.dailyTargetR)):0,
       csvFormat:["fr","std"].includes(rawSettings.csvFormat)?rawSettings.csvFormat:"fr",
@@ -1413,7 +1417,7 @@
   }
   // Frise TOI : visuel seulement (v1.13.0). 4 h autour de l’heure NY, fenêtres de TOI_CHECK, trait = maintenant.
   // Remplace la case OUI / PAS ENCORE ; la correction manuelle reste en petit lien. Hors TOI = avertissement seulement.
-  function toiTimelineKey(setup){return String(Math.floor(Date.now()/60000))+"|"+(effectiveToiOverride(setup)||"")+"|"+setup.noSetup;}
+  function toiTimelineKey(setup){return String(Math.floor(Date.now()/60000))+"|"+(effectiveToiOverride(setup)||"")+"|"+setup.noSetup+"|"+app.settings.toiTimelineZone;}
   function renderToiTimeline(){const box=node("section","toi-timeline");box.id="toi-timeline";fillToiTimeline(box);return box;}
   function fillToiTimeline(box){
     const setup=setupFor(),now=new Date(),p=newYorkParts(now),nowMin=p.hour*60+p.minute+(p.second||0)/60;
@@ -1422,6 +1426,8 @@
     // Affichage en heure de Paris (demande de Pierre, 02/12/2026) : écart Paris − NY à cet instant (6 h, parfois 5 h).
     const pp=PARIS_TIME_FORMATTER.formatToParts(now).reduce((o,x)=>{if(x.type!=="literal")o[x.type]=Number(x.value);return o;},{});
     const parisShift=wrapMin(pp.hour*60+pp.minute-(p.hour*60+p.minute)),paris=m=>hm(wrapMin(m+parisShift));
+    // Bascule Paris | NY (demande de Pierre, 02/12/2026) : affichage de la frise seulement, mémorisé sur l'appareil.
+    const showNy=app.settings.toiTimelineZone==="ny",ny=m=>hm(wrapMin(m)),shown=showNy?ny:paris;
     box.dataset.key=toiTimelineKey(setup);box.textContent="";
     const info=currentToi(),ok=toiSatisfied(setup,info),override=effectiveToiOverride(setup);
     const head=node("div","tl-head");let status;
@@ -1430,7 +1436,10 @@
     else if(info.current)status=node("span","tl-status in","TOI en cours · fin dans "+durationLabel((info.current.endAt-now.getTime())/60000));
     else if(info.next)status=node("span","tl-status","Prochaine TOI dans "+durationLabel((info.next.startAt-now.getTime())/60000));
     else status=node("span","tl-status","Aucune TOI prévue");
-    head.append(node("span","","TOI · Paris"),status);box.append(head);
+    const zone=node("div","tl-zone");zone.setAttribute("role","group");zone.setAttribute("aria-label","Heure affichée sur la frise");
+    [["paris","Paris"],["ny","NY"]].forEach(([id,label])=>{const b=setAction(makeButton("tl-zone-btn",label),"toi-zone",id);b.setAttribute("aria-pressed",String(app.settings.toiTimelineZone===id));zone.append(b);});
+    const title=node("div","tl-title");title.append(node("span","","TOI"),zone);
+    head.append(title,status);box.append(head);
     // Suit le calendrier NQ (v1.16.0) : heures fermées grisées, TOI seulement quand le NQ est ouvert (comme getTimeOfInterest).
     const track=node("div","tl-track");let anyClosed=false;
     const seg=(cls,A,B,title)=>{const a=Math.max(A,start),b=Math.min(B,end);if(b<=a)return null;const el=node("div",cls);el.style.left=pct(a);el.style.width=((b-a)/span*100).toFixed(2)+"%";if(title)el.title=title;track.append(el);return el;};
@@ -1442,14 +1451,14 @@
         if(!session.days.includes(dow(d)))return;
         session.windows.forEach(([a,b])=>open.forEach(([o,c])=>{
           const A=Math.max(a,o)+off,B=Math.min(b,c)+off;if(B<=A)return;
-          seg("tl-win"+(session.id==="open-rth"?" open":"")+(nowMin>=A&&nowMin<B?" inside":""),A,B,paris(A)+" → "+paris(B)+" Paris ("+hm(wrapMin(A))+" → "+hm(wrapMin(B))+" NY)");
+          seg("tl-win"+(session.id==="open-rth"?" open":"")+(nowMin>=A&&nowMin<B?" inside":""),A,B,showNy?ny(A)+" → "+ny(B)+" NY ("+paris(A)+" → "+paris(B)+" Paris)":paris(A)+" → "+paris(B)+" Paris ("+ny(A)+" → "+ny(B)+" NY)");
         }));
       });
     });
     const marker=node("div","tl-now");marker.style.left=pct(nowMin);track.append(marker);box.append(track);
     const ticks=node("div","tl-ticks");
-    for(let m=Math.ceil(start/60)*60;m<=end;m+=60){const pos=(m-start)/span*100;if(pos<5||pos>95)continue;const t=node("span","",paris(m));t.style.left=pos.toFixed(2)+"%";ticks.append(t);}
-    box.append(ticks,node("div","tl-legend","Heure de Paris · bleu : XX:45 → XX:15 · jaune : open "+paris(570)+" → "+paris(585)+" (09:30 NY) · trait rouge : maintenant"+(anyClosed?" · hachuré : NQ fermé":"")));
+    for(let m=Math.ceil(start/60)*60;m<=end;m+=60){const pos=(m-start)/span*100;if(pos<5||pos>95)continue;const t=node("span","",shown(m));t.style.left=pos.toFixed(2)+"%";ticks.append(t);}
+    box.append(ticks,node("div","tl-legend",(showNy?"Heure NY · bleu : XX:45 → XX:15 · jaune : open 09:30 → 09:45 ("+paris(570)+" Paris)":"Heure de Paris · bleu : XX:45 → XX:15 · jaune : open "+paris(570)+" → "+paris(585)+" (09:30 NY)")+" · trait rouge : maintenant"+(anyClosed?" · hachuré : NQ fermé":"")));
     let fixText,fixValue;
     if(override){fixText="Correction manuelle active ("+(override==="yes"?"dans ma TOI":"hors TOI")+") · annuler";fixValue=override;}
     else if(ok){fixText="Corriger : je ne suis pas dans ma TOI";fixValue="no";}
@@ -2751,6 +2760,7 @@
     else if(action==="reset-current")requestResetCurrent();
     else if(action==="context-chip"){expressTilesOpen[id]=true;applyContextChip(id,value);}
     else if(action==="toi-override")setToiOverride(value);
+    else if(action==="toi-zone"&&["paris","ny"].includes(id)){app.settings.toiTimelineZone=id;saveNow();const box=document.getElementById("toi-timeline");if(box)fillToiTimeline(box);const b=document.querySelector('.tl-zone-btn[aria-pressed="true"]');if(b)b.focus({preventScroll:true});haptic(6);}
     else if(action==="toggle-flag")toggleSetupFlag("flags",id,"setup");
     else if(action==="toggle-obs")toggleSetupFlag("csdObs",id,"entry");
     else if(action==="journal-new")openJournalForm(null);
