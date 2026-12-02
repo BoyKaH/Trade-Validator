@@ -138,17 +138,10 @@
     .text-input:disabled,.select-input:disabled{opacity:.5}
     .text-area{min-height:76px;resize:vertical;line-height:1.4}
     .text-input.filled{border-color:var(--green-9)}
-    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
     .chip{min-height:40px;border:1px solid var(--gray-3a);border-radius:999px;background:var(--gray-14);color:var(--gray-bb);padding:0 12px;font-size:13.5px;font-weight:700;cursor:pointer}
     .chip[aria-pressed="true"]{border-color:var(--sel-border);background:var(--sel-bg);color:var(--sel-text)}
     .toi-box{margin-bottom:12px}
     .process-card.htf{background:var(--blue-1);border-color:var(--blue-8)}.process-card.htf .section-title{color:var(--blue-21)}
-    .chip-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
-    .chip-group-title{flex:0 0 100%;font-size:12px;font-weight:800;letter-spacing:.01em;color:var(--blue-13);margin:0 0 -1px 2px}
-    .chip-pair{display:inline-flex;align-items:stretch;min-height:40px;border:1px solid var(--gray-3a);border-radius:999px;background:var(--gray-14);overflow:hidden}
-    .chip-pair-name{display:flex;align-items:center;padding:0 8px 0 12px;color:var(--gray-8f);font-size:13.5px;font-weight:700;white-space:nowrap}
-    .chip-pair-btn{min-width:42px;padding:0 10px;border:0;border-left:1px solid var(--gray-3a);background:transparent;color:var(--gray-c5);font-size:13.5px;font-weight:750;cursor:pointer}
-    .chip-pair-btn[aria-pressed="true"]{background:var(--sel-bg);color:var(--sel-text)}.chip-pair-btn:disabled{cursor:not-allowed;opacity:.6}
     .toi-timeline{background:var(--panel);border:1px solid var(--gray-2c);border-radius:14px;padding:10px 11px;margin-bottom:8px}
     .tl-title{display:flex;align-items:center;gap:8px}.tl-zone{display:inline-flex;border:1px solid var(--gray-33);border-radius:9px;overflow:hidden}
     .tl-zone-btn{min-height:40px;min-width:52px;padding:0 10px;border:0;background:var(--gray-14);color:var(--gray-9a);font-size:12.5px;font-weight:750;letter-spacing:.02em;cursor:pointer}
@@ -205,8 +198,6 @@
     .disc-more .disc-badges{margin-top:2px}
     .toi-indicator[hidden]{display:none}
     .text-input::placeholder,.text-area::placeholder{color:var(--gray-8f);opacity:1}
-    .x-tiles{margin-top:4px}.x-tiles-sum{display:inline-flex;align-items:center;min-height:40px;padding:0 4px;color:var(--blue-21);font-size:13px;font-weight:650;cursor:pointer;list-style:none}
-    .x-tiles-sum::-webkit-details-marker{display:none}.x-tiles-sum::before{content:"▸";margin-right:6px;font-size:11px;transition:transform .2s ease-out}.x-tiles[open]>.x-tiles-sum::before{transform:rotate(90deg)}
     .x-state.honest .x-state-text{color:var(--blue-25)}.x-state-honest{font-size:13.5px;line-height:1.45;color:var(--blue-24)}
     .state-banner{border:1px solid var(--red-6);background:var(--red-2);border-radius:12px;padding:11px 12px}.state-banner.calm{border-color:var(--blue-10);background:var(--blue-2)}
     .state-banner-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.state-banner-title{font-size:14px;color:var(--red-15)}.state-banner.calm .state-banner-title{color:var(--blue-25)}
@@ -223,13 +214,11 @@
     .ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
     .x-edit .ico{width:15px;height:15px;margin-right:5px;vertical-align:-2px}#config-open .ico{width:21px;height:21px}
     .x-edit{min-height:40px;padding:0 10px;border:0;background:none;color:var(--blue-17);font-size:12.5px;font-weight:650;cursor:pointer}
-    .x-more .x-edit{display:block;margin:2px 0 0 auto}
     .vc-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}.vc-row .mini-btn{flex:0 0 auto;min-width:40px;min-height:40px;padding:0 8px}
     .vc-row .text-input,.vc-row .select-input{margin:0;min-height:40px}.vc-input{flex:1 1 auto;min-width:0}
-    .vc-pair,.vc-check{display:flex;flex:1 1 auto;min-width:0;gap:6px;flex-wrap:wrap;align-items:center}.vc-pair .vc-input{flex:1 1 100%}.vc-pair .vc-hl{flex:1 1 40%}
-    .vc-summary{min-height:40px;display:flex;align-items:center;font-size:14px;font-weight:700;cursor:pointer}.vc-group[open] .vc-summary{margin-bottom:6px}
+    .vc-check{display:flex;flex:1 1 auto;min-width:0;gap:6px;flex-wrap:wrap;align-items:center}
     .vc-check .vc-input{flex:1 1 100%}.vc-tag{font-size:12px;color:var(--gray-9a)}.vc-type{flex:0 0 auto;width:auto;max-width:140px}
-    .vc-question{min-height:0;resize:vertical;line-height:1.4}.vc-title{font-weight:700}.vc-group{margin-bottom:8px}.vc-entry{padding-left:8px;border-left:2px solid var(--gray-2c)}
+    .vc-question{min-height:0;resize:vertical;line-height:1.4}.vc-entry{padding-left:8px;border-left:2px solid var(--gray-2c)}
     .vc-add{flex-wrap:wrap;margin-top:8px}.vc-add .vc-input{flex:1 1 160px}.vc-tools{flex-wrap:wrap}.vc-tools .mini-btn{flex:1 1 auto}
     .express-view{display:grid;gap:8px}.express-view>*{margin:0}.x-card{padding:12px}.x-card .section-title{margin-bottom:8px}
     .x-field{margin-bottom:10px}
@@ -462,41 +451,19 @@
     windows:REFERENCE_WINDOWS.concat([{id:"open-rth",name:"OPEN RTH",tone:"ny",days:[1,2,3,4,5],preferred:true,windows:[[9*60+30,9*60+45]]}]),
     toiHint:"Début / fin de cycle XX:45 → XX:15 · Open 09:30 → 09:45 NY"
   };
-  // Niveaux en paires High / Low : [nom affiché, valeur High, valeur Low] (v1.13.0, choix de Pierre).
-  const LEVEL_PAIRS = [["PW","PWH","PWL"],["PD","PDH","PDL"],["Asian","Asian High","Asian Low"],["London","London High","London Low"],["AM","AM High","AM Low"],["Data","Data High","Data Low"],["Cycle 90 préc.","Cycle 90 précédent High","Cycle 90 précédent Low"]];
   const CONTEXT_FIELDS = [
-    {id:"poi",label:"POI — ma zone de travail",help:"Où je cherche le setup. Une liquidité peut être un POI.",placeholder:"ex. AM High + FVG baissiers",required:true,chipGroups:[{title:"Zones",items:["FVG H1","Breaker H1"]},{title:"Niveaux",pairs:LEVEL_PAIRS,items:["09:30"]}]},
-    {id:"dol",label:"DOL — ma cible",help:"La liquidité visée depuis ce POI.",placeholder:"ex. PDL",required:true,chipGroups:[{title:"Niveaux",pairs:LEVEL_PAIRS,items:["09:30"]}]},
-    {id:"invalidation",label:"Invalidation du scénario",help:"Ce qui me fait arrêter de chercher.",placeholder:"ex. NQ et ES reprennent leurs highs",required:false,chipGroups:[]}
+    {id:"poi",label:"POI — ma zone de travail",help:"Où je cherche le setup. Une liquidité peut être un POI.",placeholder:"ex. AM High + FVG baissiers",required:true},
+    {id:"dol",label:"DOL — ma cible",help:"La liquidité visée depuis ce POI.",placeholder:"ex. PDL",required:true},
+    {id:"invalidation",label:"Invalidation du scénario",help:"Ce qui me fait arrêter de chercher.",placeholder:"ex. NQ et ES reprennent leurs highs",required:false}
   ];
-  // Réglages du validateur modifiables dans ⚙ et synchronisés (v1.21.0, demande de Pierre) : tuiles POI / DOL et cases « Avant d’entrer ».
+  // Réglages du validateur modifiables dans ⚙ et synchronisés (v1.21.0, demande de Pierre) : cases « Avant d’entrer ».
+  // Les tuiles POI / DOL ont été retirées le 02/12/2026 (demande de Pierre : elles alourdissaient l’appli) ; un ancien « chips » est ignoré.
   // Les cases de la formation (POI, liquidité, état, CSD, SMT) se renomment et se déplacent, mais ne se suppriment pas.
   const CORE_CHECK_IDS = ["c_htf_zone","c_liquidity_taken","state:identity","c_setup_liquidity","c_smt"];
-  const CHIP_FIELD_IDS = ["poi","dol"];
-  function defaultChipConfig(){
-    const pairs=()=>LEVEL_PAIRS.map(([name,high,low])=>({type:"pair",name:name,high:high,low:low}));
-    const chip=value=>({type:"chip",value:value});
-    return {
-      poi:[{title:"Zones",entries:[chip("FVG H1"),chip("Breaker H1")]},{title:"Niveaux",entries:pairs().concat([chip("09:30")])}],
-      dol:[{title:"Niveaux",entries:pairs().concat([chip("09:30")])}]
-    };
-  }
-  function defaultValidatorConfig(){return {chips:defaultChipConfig(),checks:CORE_CHECK_IDS.map(id=>({id:id,label:""})),updatedAt:""};}
+  function defaultValidatorConfig(){return {checks:CORE_CHECK_IDS.map(id=>({id:id,label:""})),updatedAt:""};}
   function isCustomCheck(id){return /^u_[\w-]{1,60}$/.test(String(id||""));}
-  function normalizeChipGroups(raw){
-    if(!Array.isArray(raw))return null;
-    return raw.slice(0,12).filter(isPlainObject).map(group=>({
-      title:safeText(group.title,40,""),
-      entries:(Array.isArray(group.entries)?group.entries:[]).slice(0,60).filter(isPlainObject).map(e=>{
-        if(e.type==="pair"){const name=safeText(e.name,30,""),high=safeText(e.high,40,""),low=safeText(e.low,40,"");return name&&high&&low?{type:"pair",name:name,high:high,low:low}:null;}
-        const value=safeText(e.value,40,"");return value?{type:"chip",value:value}:null;
-      }).filter(Boolean)
-    }));
-  }
   function normalizeValidatorConfig(raw){
     const out=defaultValidatorConfig();if(!isPlainObject(raw))return out;
-    const chips=isPlainObject(raw.chips)?raw.chips:{};
-    CHIP_FIELD_IDS.forEach(id=>{const groups=normalizeChipGroups(chips[id]);if(groups)out.chips[id]=groups;});
     if(Array.isArray(raw.checks)){
       const seen=new Set(),checks=[];
       raw.checks.slice(0,60).filter(isPlainObject).forEach(c=>{
@@ -1477,34 +1444,13 @@
   // Validateur express (v1.20.0, demande de Pierre : le mode en 4 étapes faisait « usine à gaz » avant un trade).
   // Un seul écran : frise TOI, POI, DOL, puis 4 cases dans l’ordre du verdict (prix dans le POI, liquidité, état, CSD) et SMT.
   // Même moteur (getVerdict) et mêmes données de session ; types de CSD, signaux d’abstention et invalidation ne sont plus saisis.
-  // Grilles de tuiles ouvertes à la main (en mémoire) ; vidé dès qu’une case « Avant d’entrer » est touchée.
-  const expressTilesOpen={};
-  function collapseExpressTiles(){Object.keys(expressTilesOpen).forEach(k=>delete expressTilesOpen[k]);}
   function renderExpressField(field,setup){
     const off=setup.noSetup,value=setup.context[field.id],wrap=node("div","field x-field");
     wrap.append(node("div","field-label",field.label));
-    // Plus de boutons « récents » (v1.21.1, demande de Pierre) : seulement le champ et ses tuiles réglées dans ⚙.
+    // Seulement le champ texte : plus de boutons « récents » (v1.21.1) ni de tuiles (02/12/2026), demandes de Pierre.
     const more=node("div","x-more");
     const input=node("input","text-input"+(value.trim()?" filled":""));input.type="text";input.value=value;input.placeholder=field.placeholder;input.maxLength=300;input.autocomplete="off";
     input.disabled=off;input.dataset.contextField=field.id;input.setAttribute("enterkeyhint","done");input.setAttribute("aria-label",field.label);more.append(input);
-    const parts=value.split(" + ").map(v=>v.trim());
-    const chipButton=(cls,text,chip,aria)=>{const button=setAction(makeButton(cls,text,aria),"context-chip",field.id);button.dataset.value=chip;button.setAttribute("aria-pressed",String(parts.includes(chip)));button.disabled=off;return button;};
-    // Grille repliée dès que le champ est rempli (critique v1.22.0) : « Avant d’entrer » arrive sans défiler sur mobile.
-    const filled=!!value.trim(),tiles=node("details","x-tiles");
-    const initialOpen=expressTilesOpen[field.id]!==undefined?expressTilesOpen[field.id]:!filled;tiles.open=initialOpen;
-    // L’événement « toggle » part aussi à la création : on ne retient que les vrais changements.
-    tiles.addEventListener("toggle",()=>{if(tiles.open!==initialOpen)expressTilesOpen[field.id]=tiles.open;});
-    tiles.append(node("summary","x-tiles-sum",filled?"Changer avec les tuiles":"Tuiles"));more.append(tiles);
-    (app.validatorConfig.chips[field.id]||[]).forEach(group=>{
-      if(!group.entries.length)return;
-      const row=node("div","chip-group");if(group.title)row.append(node("div","chip-group-title",group.title));
-      group.entries.forEach(e=>{
-        if(e.type==="pair"){const pair=node("span","chip-pair");pair.append(node("span","chip-pair-name",e.name),chipButton("chip-pair-btn","H",e.high,e.high),chipButton("chip-pair-btn","L",e.low,e.low));row.append(pair);}
-        else row.append(chipButton("chip",e.value,e.value));
-      });
-      tiles.append(row);
-    });
-    tiles.append(setAction(editButton("Modifier les tuiles"),"open-vcfg","vc-"+field.id));
     wrap.append(more);return wrap;
   }
   function expressCheck(id,label,setup){
@@ -2163,46 +2109,15 @@
     options.forEach(([optionValue,label])=>{const item=node("option","",label);item.value=String(optionValue);item.selected=String(optionValue)===String(value);select.append(item);});
     return select;
   }
-  // Réglages du validateur (tuiles et cases), synchronisés entre appareils.
+  // Réglages du validateur (cases « Avant d’entrer »), synchronisés entre appareils.
   function vcButton(text,action,data,label){const b=setAction(makeButton("mini-btn"+(action.endsWith("-del")?" danger":""),text,label),action);Object.assign(b.dataset,data);return b;}
   function vcInput(value,data,placeholder,cls){const i=node("input","text-input vc-input"+(cls?" "+cls:""));i.type="text";i.value=value;i.placeholder=placeholder||"";i.maxLength=120;Object.assign(i.dataset,data);i.setAttribute("aria-label",placeholder||value);return i;}
   function moveButtons(action,data,index,length){
     const up=vcButton("↑",action,Object.assign({dir:"-1"},data),"Monter"),down=vcButton("↓",action,Object.assign({dir:"1"},data),"Descendre");
     up.disabled=index===0;down.disabled=index===length-1;return [up,down];
   }
-  const vcOpen={};
   function validatorConfigGroups(){
     const frag=document.createDocumentFragment();
-    CHIP_FIELD_IDS.forEach(fieldId=>{
-      const field=CONTEXT_FIELDS.find(f=>f.id===fieldId),other=fieldId==="poi"?"dol":"poi",groups=app.validatorConfig.chips[fieldId];
-      const section=node("section","cfg-group");section.id="vc-"+fieldId;
-      section.append(cfgHeading("Tuiles "+fieldId.toUpperCase(),"Les tuiles d’aide au remplissage de « "+field.label+" ». Synchronisées entre tes appareils."));
-      groups.forEach((group,g)=>{
-        const card=node("details","utility-card vc-group"),head=node("div","vc-row"),key=fieldId+":"+g;card.open=!!vcOpen[key];
-        card.addEventListener("toggle",()=>{vcOpen[key]=card.open;});
-        card.append(node("summary","vc-summary",(group.title||"Sans nom")+" · "+group.entries.length+" tuile"+(group.entries.length>1?"s":"")));
-        head.append(vcInput(group.title,{vc:"group-title",field:fieldId,g:String(g)},"Nom du groupe","vc-title"),...moveButtons("vc-group-move",{field:fieldId,g:String(g)},g,groups.length),vcButton("✕","vc-group-del",{field:fieldId,g:String(g)},"Supprimer le groupe"));
-        card.append(head);
-        group.entries.forEach((e,i)=>{
-          const row=node("div","vc-row vc-entry"),data={field:fieldId,g:String(g),e:String(i)};
-          if(e.type==="pair"){
-            const box=node("div","vc-pair");
-            box.append(vcInput(e.name,Object.assign({vc:"pair-name"},data),"Nom"),vcInput(e.high,Object.assign({vc:"pair-high"},data),"Valeur H","vc-hl"),vcInput(e.low,Object.assign({vc:"pair-low"},data),"Valeur L","vc-hl"));
-            row.append(box);
-          }else row.append(vcInput(e.value,Object.assign({vc:"chip"},data),"Tuile"));
-          row.append(...moveButtons("vc-entry-move",data,i,group.entries.length),vcButton("✕","vc-entry-del",data,"Supprimer la tuile"));
-          card.append(row);
-        });
-        const add=node("div","vc-row vc-add"),input=node("input","text-input vc-input");input.id="vc-new-"+fieldId+"-"+g;input.placeholder="Nouvelle tuile (ex. NY Lunch)";input.maxLength=30;
-        const type=settingSelect([["chip","Tuile"],["pair","Paire H / L"]],"chip");type.id="vc-type-"+fieldId+"-"+g;type.className="select-input vc-type";
-        add.append(input,type,vcButton("Ajouter","vc-entry-add",{field:fieldId,g:String(g)}));card.append(add);
-        section.append(card);
-      });
-      const tools=node("div","vc-row vc-tools");
-      tools.append(vcButton("+ Groupe","vc-group-add",{field:fieldId}),vcButton("Copier vers le "+other.toUpperCase(),"vc-copy",{field:fieldId}),vcButton("Par défaut","vc-chips-reset",{field:fieldId}));
-      section.append(tools,node("p","cfg-help","Paire H / L : « NY Lunch » crée « NY Lunch High » et « NY Lunch Low ». Tes sessions et ton journal gardent le texte déjà saisi."));
-      frag.append(section);
-    });
     const checks=validatorChecks(),section=node("section","cfg-group");section.id="vc-checks";
     section.append(cfgHeading("Cases « Avant d’entrer »","L’ordre est aussi celui du verdict. Les cases de la formation se renomment mais ne se suppriment pas. Synchronisées."));
     const card=node("div","utility-card");
@@ -2230,25 +2145,8 @@
   }
   function moveItem(list,index,dir){const j=index+dir;if(j<0||j>=list.length)return false;const [item]=list.splice(index,1);list.splice(j,0,item);return true;}
   function validatorConfigAction(action,d){
-    const cfg=app.validatorConfig,groups=d.field?cfg.chips[d.field]:null,g=Number(d.g),e=Number(d.e);
-    if(d.field&&!groups)return;
-    if(action==="vc-group-move"){if(moveItem(groups,g,Number(d.dir)))touchValidatorConfig(true);}
-    else if(action==="vc-group-del"){const group=groups[g];if(!group)return;confirmAction("Supprimer le groupe « "+(group.title||"sans nom")+" » ?","Ses "+group.entries.length+" tuiles disparaissent des choix. Le texte déjà saisi ne change pas.",()=>{groups.splice(g,1);touchValidatorConfig(true);},"Supprimer");}
-    else if(action==="vc-group-add"){if(groups.length>=12){showToast("12 groupes maximum.");return;}groups.push({title:"Nouveau groupe",entries:[]});vcOpen[d.field+":"+(groups.length-1)]=true;touchValidatorConfig(true);}
-    else if(action==="vc-entry-move"){if(groups[g]&&moveItem(groups[g].entries,e,Number(d.dir)))touchValidatorConfig(true);}
-    else if(action==="vc-entry-del"){if(!groups[g])return;const [gone]=groups[g].entries.splice(e,1);if(!gone)return;touchValidatorConfig(true);showToast("Tuile supprimée.",{label:"Annuler",run:()=>{groups[g].entries.splice(e,0,gone);touchValidatorConfig(true);}});}
-    else if(action==="vc-entry-add"){
-      const input=document.getElementById("vc-new-"+d.field+"-"+g),type=document.getElementById("vc-type-"+d.field+"-"+g),name=safeText(input&&input.value,30,"");
-      if(!groups[g]||!name){showToast("Écris le nom de la tuile.");return;}
-      if(groups[g].entries.length>=60){showToast("60 tuiles maximum par groupe.");return;}
-      groups[g].entries.push(type&&type.value==="pair"?{type:"pair",name:name,high:name+" High",low:name+" Low"}:{type:"chip",value:name});touchValidatorConfig(true);showToast("Tuile ajoutée.");
-    }
-    else if(action==="vc-copy"){
-      const other=d.field==="poi"?"dol":"poi";
-      confirmAction("Copier les tuiles "+d.field.toUpperCase()+" vers le "+other.toUpperCase()+" ?","Les tuiles actuelles du "+other.toUpperCase()+" sont remplacées.",()=>{cfg.chips[other]=clone(groups);touchValidatorConfig(true);showToast("Tuiles copiées.");},"Copier");
-    }
-    else if(action==="vc-chips-reset")confirmAction("Remettre les tuiles "+d.field.toUpperCase()+" par défaut ?","Tes tuiles ajoutées pour ce champ sont retirées.",()=>{cfg.chips[d.field]=defaultChipConfig()[d.field];touchValidatorConfig(true);},"Remettre");
-    else if(action==="vc-check-move"){const i=cfg.checks.findIndex(c=>c.id===d.id);if(i>=0&&moveItem(cfg.checks,i,Number(d.dir)))touchValidatorConfig(true);}
+    const cfg=app.validatorConfig;
+    if(action==="vc-check-move"){const i=cfg.checks.findIndex(c=>c.id===d.id);if(i>=0&&moveItem(cfg.checks,i,Number(d.dir)))touchValidatorConfig(true);}
     else if(action==="vc-check-del"){
       const i=cfg.checks.findIndex(c=>c.id===d.id);if(i<0||!isCustomCheck(d.id))return;
       confirmAction("Supprimer la case « "+checkLabel(cfg.checks[i])+" » ?","Elle disparaît du validateur.",()=>{cfg.checks.splice(i,1);touchValidatorConfig(true);},"Supprimer");
@@ -2272,13 +2170,6 @@
       else{item.label=text===defaultCheckLabel(item.id)?"":text;if(!text)control.value=defaultCheckLabel(item.id);}
       touchValidatorConfig(false);return;
     }
-    const groups=cfg.chips[d.field],group=groups&&groups[Number(d.g)];if(!group)return;
-    if(d.vc==="group-title"){group.title=safeText(value,40,"");touchValidatorConfig(false);return;}
-    const entry=group.entries[Number(d.e)];if(!entry)return;
-    const key={chip:"value","pair-name":"name","pair-high":"high","pair-low":"low"}[d.vc];if(!key)return;
-    const text=safeText(value,key==="name"?30:40,"");
-    if(!text){control.value=entry[key];showToast("Une tuile ne peut pas être vide.");return;}
-    entry[key]=text;touchValidatorConfig(false);
   }
   // Réglages du validateur et du journal, regroupés dans la feuille ⚙ (un seul endroit).
   function guardConfigGroup(){
@@ -2349,7 +2240,7 @@
     if(current&&current!==question.healthy)return; // Non déjà donné : session verrouillée, on ne revient pas sur Oui.
     const next=current===value?null:value;
     if(next&&next!==question.healthy){honestNo(question,setup);return;}
-    setup.traderState[id]=next;collapseExpressTiles();scheduleSave();render();haptic(next===null?6:8);
+    setup.traderState[id]=next;scheduleSave();render();haptic(next===null?6:8);
   }
   // Un « Non » honnête est la réussite anti-FOMO : session verrouillée (NO GO) mais comptée comme un trade évité (+1 pt).
   function honestNo(question,setup){
@@ -2357,7 +2248,7 @@
     setup.traderState[question.id]="no";
     const incident=triggerIncident(question.incidentType||"clarity","state");
     const entry=normalizeJournalEntry({id:uniqueId("j"),kind:"avoided",createdAt:isoNow(),updatedAt:isoNow(),date:ymd(p),time:hm(p.hour*60+p.minute),sessionId:setup.sessionId,reason:"identity"},0);
-    app.journal.push(entry);collapseExpressTiles();saveNow();render();haptic([10,40,10]);
+    app.journal.push(entry);saveNow();render();haptic([10,40,10]);
     const feedback=disciplineFeedback(before,beforeBadges);
     showToast("Tu l’as vu à temps"+(feedback?" · "+feedback:""),{label:"Annuler",run:()=>{
       setup.traderState[question.id]=null;incident.status="input_error";incident.resolvedAt=isoNow();
@@ -2369,11 +2260,11 @@
     const allowed=["yes","no"];
     if(!allowed.includes(value))return;
     const setup=setupFor(),next=setup.criterionStates[id]===value?null:value;
-    setup.criterionStates[id]=next;collapseExpressTiles();scheduleSave();render();haptic(next===null?6:next==="no"?[15,22,15]:8);
+    setup.criterionStates[id]=next;scheduleSave();render();haptic(next===null?6:next==="no"?[15,22,15]:8);
   }
   function toggleCriterion(id){
     const criterion=app.criteria.find(c=>c.id===id);if(!criterion||setupFor().noSetup)return;
-    setupFor().criterionStates[id]=setupFor().criterionStates[id]?0:1;collapseExpressTiles();scheduleSave();render();haptic(8);
+    setupFor().criterionStates[id]=setupFor().criterionStates[id]?0:1;scheduleSave();render();haptic(8);
   }
   function chooseNoSetup(){
     const setup=setupFor();
@@ -2388,12 +2279,6 @@
     const before=disciplineStats(),beforeBadges=earnedBadgeIds();
     app.journal.push(normalizeJournalEntry({id:uniqueId("j"),kind:"no_trade",createdAt:isoNow(),date:ymd(p),time:hm(p.hour*60+p.minute),sessionId:setup.sessionId,summary:parts?parts.text:"Aucun contexte écrit."},0));
     saveNow();render();haptic([12,30,12]);const feedback=disciplineFeedback(before,beforeBadges);showToast("Pas de setup : bonne décision"+(feedback?" · "+feedback:"."));
-  }
-  function applyContextChip(fieldId,value){
-    const setup=setupFor();if(setup.noSetup||!CONTEXT_FIELDS.some(field=>field.id===fieldId)||!value)return;
-    const parts=setup.context[fieldId].split(" + ").map(v=>v.trim()).filter(Boolean);
-    const next=parts.includes(value)?parts.filter(v=>v!==value):parts.concat(value);
-    setup.context[fieldId]=next.join(" + ").slice(0,300);scheduleSave();render();haptic(6);
   }
   function setToiOverride(value){
     const setup=setupFor();if(setup.noSetup||!["yes","no"].includes(value))return;
@@ -2443,7 +2328,7 @@
   }
   // Sections de ⚙ repliables (critique v1.22.0) : validateur, garde-fous et journal ouverts, le reste replié.
   const cfgOpen={};
-  const CFG_OPEN_DEFAULT=["Tuiles POI","Tuiles DOL","Cases « Avant d’entrer »","Garde-fous","Journal"];
+  const CFG_OPEN_DEFAULT=["Cases « Avant d’entrer »","Garde-fous","Journal"];
   function foldConfigGroups(root){
     [...root.querySelectorAll("section.cfg-group")].forEach(section=>{
       const heading=section.querySelector(":scope > .cfg-heading");if(!heading)return;
@@ -2722,7 +2607,7 @@
   function resetCurrentSetup(){
     const old=setupFor();
     app.incidents=app.incidents.filter(incident=>incident.sessionId!==old.sessionId);
-    const fresh=blankSetup("");app.setups[app.currentId]=fresh;collapseExpressTiles();saveNow();render();
+    const fresh=blankSetup("");app.setups[app.currentId]=fresh;saveNow();render();
     if(activeSheet==="config")renderConfig();showToast("Nouvelle session prête.");haptic([14,30,14]);
   }
   function requestResetCurrent(){
@@ -2758,7 +2643,6 @@
     else if(action==="criterion-toggle")toggleCriterion(id);
     else if(action==="no-setup")chooseNoSetup();
     else if(action==="reset-current")requestResetCurrent();
-    else if(action==="context-chip"){expressTilesOpen[id]=true;applyContextChip(id,value);}
     else if(action==="toi-override")setToiOverride(value);
     else if(action==="toi-zone"&&["paris","ny"].includes(id)){app.settings.toiTimelineZone=id;saveNow();const box=document.getElementById("toi-timeline");if(box)fillToiTimeline(box);const b=document.querySelector('.tl-zone-btn[aria-pressed="true"]');if(b)b.focus({preventScroll:true});haptic(6);}
     else if(action==="toggle-flag")toggleSetupFlag("flags",id,"setup");

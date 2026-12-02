@@ -50,7 +50,7 @@ Ce n'est pas un journal de trading générique. C'est un garde-fou personnel, ca
   - hors TOI et « NQ fermé » sont des avertissements, jamais un blocage ;
   - pas de niveaux dans la gamification ;
   - pas d'import des trades de l'ancien Excel.
-- **Réglages synchronisés** : les tuiles POI / DOL et les cases « Avant d'entrer » se règlent dans l'appli. Les cases de la formation se renomment mais ne se suppriment pas.
+- **Réglages synchronisés** : les cases « Avant d'entrer » se règlent dans l'appli. POI et DOL sont des champs texte libres (plus de tuiles d'aide depuis le 02/12/2026, pour un validateur plus léger). Les cases de la formation se renomment mais ne se suppriment pas.
 - **Données** : localStorage (`ptv_v8`) avec migrations, et sauvegarde JSON importable.
 - **Export** : fichier `.xlsx` écrit à la main, et copie TSV pour Google Sheets.
 - **Mises à jour** : elles n'arrivent sur les appareils qu'après un push sur `main`. Une version par push.
