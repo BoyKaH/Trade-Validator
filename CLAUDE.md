@@ -4,6 +4,7 @@
 
 Outil **anti-FOMO** pour rester dans la stratégie de la formation ICT **Trade Legacy** (fiche *Time & Price* : HTF IOF → DOL → POI → TOI → CSD, SMT facultatif).
 L'appli ne sert **pas** à gérer l'exécution : pas d'entrée, de stop, de target ni de calcul de taille. Ce choix est volontaire, ne pas les ajouter.
+**Seule exception voulue par Pierre (03/12/2026) : « 1R de la séance »**, un montant en $ fixé avant la séance (voir plus bas). Pas de stop ni de nombre de contrats saisis.
 Objectif affiché : « 100 % de trades conformes — pas le payout ».
 
 Le validateur sert **avant** le trade, le journal **après**. Pierre entre souvent au marché : aucun clic n'est attendu au moment de l'entrée.
@@ -25,13 +26,14 @@ Le validateur sert **avant** le trade, le journal **après**. Pierre entre souve
 - `app.journalFields` : champs personnalisés (`text`, `number`, `yesno`, `choice`).
 - `app.verdictLog` : historique horodaté des verdicts avec un `snap` du contexte. Maximum 3000 entrées et 150 jours. Battement toutes les 30 min si l'appli est visible.
 - `app.settings` : `lossPauseMinutes` (10), `dailyTargetR` (0 = désactivé), `csvFormat` (`fr` | `std`), `nextTradeNum` (plus affiché depuis 1.12.5), plus les réglages TOI et Android.
+- `app.risk` (v1.26.0) : `profiles` (`id`, `name`, `dd` = DD max $, `target` = objectif $ ; un profil par **type** de compte, il pré-remplit seulement ces deux valeurs), `survivalPts` (seuil « mode survie », 20 pts MNQ par défaut), `session` (`profileId`, `name`, `dd` restant, `target` restant, `n`, `day` = jour NY, `at`), `updatedAt`. 1R est recalculé depuis `session` (`riskCalc`), jamais stocké.
 - `app.tombstones` (`journal`, `fields` : id → ms) : suppressions mémorisées 400 jours pour la synchro. Supprimer une entrée du journal via `removeJournalEntries()`, jamais par un simple `filter`.
 
 ## Synchronisation (v1.7.0)
 
 - Fichier `journal.json` dans un dépôt GitHub **privé** de Pierre (`BoyKaH/Trade-Validator-data` par défaut), via l'API Contents (`readRemote` / `writeRemote`). Jeton fine-grained limité à ce dépôt, Contents read/write.
 - Réglages de synchro et jeton dans la clé `ptv_sync`, **hors de `app`** : jamais dans les sauvegardes JSON ni dans le fichier synchronisé.
-- Synchronisés : `journal`, `journalFields`, `tombstones`, `verdictLog`, `nextTradeNum`, `validatorConfig` (v1.21.0, le plus récent `updatedAt` gagne en bloc). Non synchronisés : session en cours, incidents, réglages d'appareil.
+- Synchronisés : `journal`, `journalFields`, `tombstones`, `verdictLog`, `nextTradeNum`, `validatorConfig` (v1.21.0) et `risk` (v1.26.0) ; pour ces deux blocs, le plus récent `updatedAt` gagne en bloc. Non synchronisés : session en cours, incidents, réglages d'appareil.
 - `mergeSyncData()` : fusion par id, `updatedAt` le plus récent gagne ; `exported` et `lossAt` sont conservés d'un côté ou de l'autre. Pas d'écriture si l'empreinte (`canonicalSyncSig`) est identique. Conflit de sha (409/422) → relecture et nouvel essai (3 fois).
 - Déclencheurs : ouverture de l'appli, retour au premier plan ou focus (au plus toutes les 20 s), 3 s après un changement du journal, passage en arrière-plan, retour du réseau, **relecture toutes les 2 min quand l'appli est visible**, et toutes les 10 min pour l'historique des verdicts. Dans l'APK, le retour au premier plan passe aussi par l'événement `android-notification-permission-changed` (envoyé par `onResume`) : la WebView ne déclenche pas toujours `visibilitychange` (bug vu en 1.12.0 : une suppression faite sur le PC restait visible sur le téléphone).
 - Après une fusion qui change le journal, l'écran est re-rendu (aussi le validateur), sauf si une feuille est ouverte ou un champ en cours de saisie.
@@ -66,6 +68,15 @@ Le validateur sert **avant** le trade, le journal **après**. Pierre entre souve
 - TOI unique (`TOI_CHECK`, `currentToi()`) : `REFERENCE_WINDOWS` (XX:45 → XX:15) + ouverture RTH 09:30 → 09:45 NY. **Hors TOI = avertissement dans `verdict.warnings`, jamais bloquant** (Pierre : une entrée à XX:40 peut arriver). Correction manuelle valable 60 min. Plus de champ TOI texte : la phrase et le journal reprennent la fenêtre détectée. Plus de choix « Modèle » : Time & Price est le processus, le First Presented FVG est un type de CSD coché à l'étape 4.
 - Narrative HTF retirée de l'écran à la demande de Pierre (souvent floue en live). La fiche garde l'étape HTF IOF : c'est un choix de Pierre, pas une règle de la formation.
 - Les champs de contexte tapés ne déclenchent pas `render()` (perte du focus) : on passe par `refreshLive()`. `updateTiming()` tourne chaque seconde et re-rend si la signature du verdict change.
+
+## 1R de la séance (v1.26.0, demande de Pierre, 03/12/2026)
+
+- Source : document de Pierre « Gestion du risque en prop firm ». **Garde-fou de Pierre, pas une règle de la formation.** Pierre l'a voulu **simple** : ni stop ni contrats en saisie.
+- Bandeau `renderRiskStrip()` en haut du validateur (pleine largeur) : « À fixer avant de trader » ou « 1R 80 $ · Stop du jour · max N pts pour 1 MNQ · profil ». Un tap ouvre la feuille `risk` (`openRiskSheet`, `renderRiskSheet`, brouillon `riskDraft` en mémoire).
+- Saisie : profil (pré-remplit DD et objectif, ou saisie libre), **DD restant**, **profit restant**, **N** (10 par défaut, modifiable à chaque calcul). « Fixer ce 1R pour la séance » enregistre `app.risk.session` pour le jour NY ; le lendemain, le bandeau redemande. Modifiable à tout moment (pas de verrou ni de délai), avec un rappel « ne pas l'augmenter pour te refaire ».
+- `riskCalc` : 1R = DD restant ÷ N, **plafonné** à profit restant ÷ 2 (un gain à 2R suffit pour finir), arrondi au dollar inférieur. Affiche : stop du jour = `DAILY_SL_LIMIT` × 1R (≤ DD), stop max pour 1 MNQ = 1R ÷ 2 $ (au quart de point inférieur), pertes d'affilée avant de cramer = ⌊DD ÷ 1R⌋, gains à 2R pour valider = ⌈profit ÷ 2R⌉. Avertissements : N < 10, **mode survie** (stop max < `survivalPts`).
+- Rappel « 1R = 80 $ » ajouté à `#sticky-sub` quand le verdict est CONFORME (ou + SMT). Rien à cliquer au moment de l'entrée.
+- ⚙ › « Profils de compte (risque) » (`riskConfigGroup`, actions `rk-…`, champs `data-rk`) : ajout, modification, suppression des profils, seuil du mode survie. Pas de duplication de profil (refusé par Pierre : un profil 25k sert pour tous les 25k).
 
 ## Journal
 

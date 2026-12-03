@@ -338,6 +338,19 @@
     @media (min-width:1050px){.criteria-list{grid-template-columns:1fr}.gate-meta{align-items:flex-start}}
     @media (max-width:370px){.objective{font-size:12px}.sticky-inner{gap:5px;padding-left:7px;padding-right:7px}.icon-btn.reset{min-width:70px;font-size:12px}.icon-btn.fomo{min-width:54px}.progress-label{font-size:12px}.timing-market{max-width:118px}}
     @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    /* Risque de la séance (v1.26.0) */
+    .risk-strip{margin:0}.risk-open{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--gray-2c);border-radius:14px;background:var(--panel);color:var(--gray-ed);text-align:left;cursor:pointer}
+    .risk-open.survival{border-color:var(--amber-10)}
+    .risk-main{display:inline-flex;align-items:baseline;gap:8px}.risk-label{font-size:12.5px;font-weight:700;color:var(--gray-9a)}.risk-value{font-size:22px;font-weight:800;color:var(--gray-ff);font-variant-numeric:tabular-nums;line-height:1.1}
+    .risk-meta{font-size:12.5px;color:var(--gray-aa)}.risk-empty{font-size:13px;color:var(--gray-c5);font-weight:650}
+    .risk-warn{flex-basis:100%;font-size:12.5px;font-weight:700;color:var(--amber-19)}
+    .risk-result{border:1px solid var(--gray-2c);border-radius:12px;background:var(--gray-12);padding:12px;margin:4px 0 12px}
+    .risk-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.risk-list li{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--gray-bb)}.risk-list strong{color:var(--gray-ed);font-variant-numeric:tabular-nums}
+    .risk-note{margin-top:8px;font-size:12.5px;color:var(--gray-aa)}.risk-r-warn{margin-top:8px;font-size:13px;font-weight:700;color:var(--amber-19)}.risk-r-empty{font-size:13px;color:var(--gray-9a)}
+    .risk-manage{padding:0;margin-top:4px}
+    .rk-row{flex-wrap:wrap;align-items:flex-end;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--gray-24)}.rk-row.rk-add{border-bottom:0;margin-bottom:0;padding-bottom:0}
+    .vc-row.rk-row .rk-name{flex:1 1 100%}.rk-field{display:flex;flex-direction:column;gap:3px;flex:1 1 90px;min-width:0}.rk-cap{font-size:11.5px;font-weight:650;color:var(--gray-9a);margin-left:2px}
+    .primary-btn:disabled{opacity:.45;cursor:default}
   </style>
 </head>
 <body>
@@ -483,6 +496,55 @@
     const c=DEFAULT_CRITERIA.find(item=>item.id===id);return c?c.shortTitle:"";
   }
   function checkLabel(item){return item.label||defaultCheckLabel(item.id);}
+  // Risque de la séance (v1.26.0, demande de Pierre, 03/12/2026) : montant de 1R en $ selon le drawdown restant et le profit à faire.
+  // Exception voulue à « pas de calcul de taille » : ni stop ni contrats saisis, un seul montant fixé avant la séance (jour NY).
+  // Garde-fou de Pierre (document « Gestion du risque en prop firm »), pas une règle de la formation.
+  const RISK_RR = 2;               // un gain = 2R : plafond de fin d’objectif et nombre de gains restants
+  const RISK_DEFAULT_N = 10;       // pertes d’affilée avant de cramer, modifiable à chaque calcul
+  const RISK_MNQ_POINT = 2;        // $ par point MNQ (stop max pour 1 contrat)
+  const RISK_SURVIVAL_DEFAULT = 20;// seuil « mode survie » en points MNQ, réglable dans ⚙
+  function defaultRisk(){return {profiles:[],survivalPts:RISK_SURVIVAL_DEFAULT,session:null,updatedAt:""};}
+  function riskAmount(value,max){
+    if(value===null||value===undefined)return null;
+    const n=Number(typeof value==="string"?value.replace(/[\s\u00a0\u202f$]/g,"").replace(",","."):value);
+    return Number.isFinite(n)&&n>=0?Math.min(max||1e7,Math.round(n*100)/100):null;
+  }
+  function normalizeRisk(raw){
+    const out=defaultRisk();if(!isPlainObject(raw))return out;
+    const seen=new Set();
+    out.profiles=(Array.isArray(raw.profiles)?raw.profiles:[]).filter(isPlainObject).slice(0,30).map((p,i)=>({
+      id:safeId(p.id,"rp",i),name:safeText(p.name,60,"Compte "+(i+1)),dd:riskAmount(p.dd)||0,target:riskAmount(p.target)||0
+    })).filter(p=>{if(seen.has(p.id))return false;seen.add(p.id);return true;});
+    const sv=Number(raw.survivalPts);out.survivalPts=Number.isFinite(sv)&&sv>=0&&sv<=500?sv:RISK_SURVIVAL_DEFAULT;
+    const ss=raw.session;
+    if(isPlainObject(ss)&&/^\d{4}-\d{2}-\d{2}$/.test(ss.day)&&riskAmount(ss.dd)>0){
+      const n=Number(ss.n);
+      out.session={profileId:safeText(ss.profileId,100,""),name:safeText(ss.name,60,""),dd:riskAmount(ss.dd),target:riskAmount(ss.target)||0,
+        n:Number.isInteger(n)&&n>=1&&n<=100?n:RISK_DEFAULT_N,day:ss.day,at:Number.isFinite(Number(ss.at))?Number(ss.at):0};
+    }
+    out.updatedAt=safeText(raw.updatedAt,40,"");
+    return out;
+  }
+  // 1R = DD restant ÷ N, plafonné pour qu’un seul gain à 2R suffise à finir l’objectif ; arrondi au dollar inférieur.
+  function riskCalc(dd,target,n){
+    dd=Number(dd);target=Number(target)||0;n=Number(n);
+    if(!(dd>0)||!Number.isInteger(n)||n<1||n>100)return null;
+    let raw=dd/n,capped=false;
+    if(target>0&&target/RISK_RR<raw){raw=target/RISK_RR;capped=true;}
+    const r=Math.floor(raw);
+    if(r<1)return {r:0,dd:dd,target:target,n:n};
+    const stopPts=Math.floor(r/RISK_MNQ_POINT*4)/4;
+    return {r:r,dd:dd,target:target,n:n,capped:capped,stopPts:stopPts,losses:Math.floor(dd/r),
+      wins:target>0?Math.ceil(target/(RISK_RR*r)):0,dailyStop:Math.min(dd,DAILY_SL_LIMIT*r),
+      survival:stopPts<app.risk.survivalPts,lowN:n<10};
+  }
+  function riskToday(){
+    const s=app&&app.risk&&app.risk.session;if(!s||s.day!==todayNyKey())return null;
+    const c=riskCalc(s.dd,s.target,s.n);return c&&c.r>0?Object.assign({session:s},c):null;
+  }
+  function riskUsd(v){return Math.round(Number(v)||0).toLocaleString("fr-FR")+" $";}
+  function riskPts(v){return String(v).replace(".",",")+" pts";}
+  function riskInputValue(v){return v?String(v).replace(".",","):"";}
   function checkLabelById(id){const item=validatorChecks().find(c=>c.id===id);return item?checkLabel(item):defaultCheckLabel(id);}
   const WARNING_FLAGS = [
     {id:"smtBoth",text:"SMT aux highs ET aux lows, ou HTF contre l’orderflow intraday",hint:"Risque de ping-pong entre liquidités (live du 19/11)."},
@@ -703,7 +765,7 @@
     const id="i_0_nq";
     const data={
       version:8,nextId:1000,instruments:[{id:id,name:"NQ"}],currentId:id,journal:[],journalFields:[],verdictLog:[],
-      criteria:clone(DEFAULT_CRITERIA),validatorConfig:defaultValidatorConfig(),
+      criteria:clone(DEFAULT_CRITERIA),validatorConfig:defaultValidatorConfig(),risk:defaultRisk(),
       settings:clone(DEFAULT_SETTINGS),setups:{},incidents:[],tombstones:{journal:{},fields:{}}
     };
     data.setups[id]=blankSetup("");
@@ -794,6 +856,7 @@
     data.verdictLog=normalizeVerdictLog(raw&&raw.verdictLog);
     data.tombstones=normalizeTombstones(raw&&raw.tombstones);
     data.validatorConfig=normalizeValidatorConfig(raw&&raw.validatorConfig);
+    data.risk=normalizeRisk(raw&&raw.risk);
     data.version=8;
     return data;
   }
@@ -953,7 +1016,7 @@
   }
   function saveSyncConfig(cfg){try{if(cfg)localStorage.setItem(SYNC_KEY,JSON.stringify(cfg));else localStorage.removeItem(SYNC_KEY);}catch(error){console.warn("Réglages de synchro non enregistrés",error);}}
   function textHash(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+":"+text.length;}
-  function journalSignature(){return textHash(JSON.stringify([app.journal,app.journalFields,app.tombstones,app.settings.nextTradeNum,app.validatorConfig]));}
+  function journalSignature(){return textHash(JSON.stringify([app.journal,app.journalFields,app.tombstones,app.settings.nextTradeNum,app.validatorConfig,app.risk]));}
   function lastLogAt(){return app.verdictLog.length?app.verdictLog[app.verdictLog.length-1].at:0;}
   function utf8ToBase64(text){const bytes=new TextEncoder().encode(text);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(bin);}
   function base64ToUtf8(b64){const bin=atob(String(b64).replace(/\s/g,"")),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes);}
@@ -1017,14 +1080,17 @@
     // Réglages du validateur : la version modifiée en dernier gagne (un fichier sans réglages garde ceux de l’appareil).
     const lc=normalizeValidatorConfig(local.validatorConfig),rc=normalizeValidatorConfig(remote&&remote.validatorConfig);
     const validatorConfig=rc.updatedAt>lc.updatedAt?rc:lc;
-    return {journal:journal,journalFields:fields,tombstones:tombstones,verdictLog:verdictLog,nextTradeNum:nextTradeNum,validatorConfig:validatorConfig};
+    // Risque (profils, seuil, 1R de la séance) : même règle, le bloc modifié en dernier gagne (v1.26.0).
+    const lr=normalizeRisk(local.risk),rr=normalizeRisk(remote&&remote.risk);
+    const risk=rr.updatedAt>lr.updatedAt?rr:lr;
+    return {journal:journal,journalFields:fields,tombstones:tombstones,verdictLog:verdictLog,nextTradeNum:nextTradeNum,validatorConfig:validatorConfig,risk:risk};
   }
   // Empreinte indépendante de l’ordre : évite un commit GitHub quand rien n’a changé.
   function canonicalSyncSig(data){
     const byId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0,sortKeys=obj=>Object.keys(obj).sort().map(k=>k+"="+obj[k]).join(",");
     const journal=(Array.isArray(data.journal)?data.journal:[]).map(normalizeJournalEntry).sort(byId);
     const fields=normalizeJournalFields(data.journalFields).sort(byId),t=normalizeTombstones(data.tombstones);
-    return textHash(JSON.stringify([journal,fields,sortKeys(t.journal),sortKeys(t.fields),normalizeVerdictLog(data.verdictLog),Number(data.nextTradeNum)||1,normalizeValidatorConfig(data.validatorConfig)]));
+    return textHash(JSON.stringify([journal,fields,sortKeys(t.journal),sortKeys(t.fields),normalizeVerdictLog(data.verdictLog),Number(data.nextTradeNum)||1,normalizeValidatorConfig(data.validatorConfig),normalizeRisk(data.risk)]));
   }
   function syncPayload(merged){return Object.assign({format:SYNC_FORMAT,version:1,savedAt:isoNow(),appVersion:APP_VERSION},merged);}
   async function syncNow(manual){
@@ -1036,8 +1102,8 @@
     try{
       for(let attempt=0;attempt<3;attempt++){
         const remote=await readRemote(cfg);
-        const merged=mergeSyncData({journal:app.journal,journalFields:app.journalFields,tombstones:app.tombstones,verdictLog:app.verdictLog,nextTradeNum:app.settings.nextTradeNum,validatorConfig:app.validatorConfig},remote.data);
-        app.journal=merged.journal;app.journalFields=merged.journalFields;app.tombstones=merged.tombstones;app.verdictLog=merged.verdictLog;app.settings.nextTradeNum=merged.nextTradeNum;app.validatorConfig=merged.validatorConfig;
+        const merged=mergeSyncData({journal:app.journal,journalFields:app.journalFields,tombstones:app.tombstones,verdictLog:app.verdictLog,nextTradeNum:app.settings.nextTradeNum,validatorConfig:app.validatorConfig,risk:app.risk},remote.data);
+        app.journal=merged.journal;app.journalFields=merged.journalFields;app.tombstones=merged.tombstones;app.verdictLog=merged.verdictLog;app.settings.nextTradeNum=merged.nextTradeNum;app.validatorConfig=merged.validatorConfig;app.risk=merged.risk;
         try{localStorage.setItem(STORAGE_KEY,JSON.stringify(app));}catch(error){console.warn("Sauvegarde locale après synchro impossible",error);}
         const remoteSig=remote.data?canonicalSyncSig(remote.data):"",mergedSig=canonicalSyncSig(merged);
         if(remote.exists&&remoteSig===mergedSig){cfg.lastSha=remote.sha;ok=true;break;}
@@ -1490,10 +1556,24 @@
     else status=node("div","x-status good",(v.type==="premium"?"Conforme + SMT":"Conforme")+" — processus respecté, résultat non prédit.");
     card.append(status);return card;
   }
+  // Rappel du 1R fixé pour la séance (v1.26.0), en haut du validateur. Un tap ouvre le calcul.
+  function renderRiskStrip(){
+    const box=node("section","risk-strip"),c=riskToday();
+    if(!c){
+      const b=setAction(makeButton("risk-open","","Fixer mon 1R pour la séance"),"open-risk");
+      b.append(node("span","risk-label","1R de la séance"),node("span","risk-empty","À fixer avant de trader →"));
+      box.append(b);return box;
+    }
+    const b=setAction(makeButton("risk-open"+(c.survival?" survival":""),"","1R de la séance : "+riskUsd(c.r)+". Toucher pour modifier."),"open-risk");
+    const main=node("span","risk-main");main.append(node("span","risk-label","1R"),node("span","risk-value",riskUsd(c.r)));
+    b.append(main,node("span","risk-meta","Stop du jour "+riskUsd(c.dailyStop)+" · max "+riskPts(c.stopPts)+" pour 1 MNQ"+(c.session.name?" · "+c.session.name:"")));
+    if(c.survival)b.append(node("span","risk-warn","Mode survie : stop max sous "+riskPts(app.risk.survivalPts)+". Pause ou stops serrés uniquement."));
+    box.append(b);return box;
+  }
   function renderValidator(frag,setup){
     const layout=node("div","express-view");
     if(renderStateBanner(layout,setup))layout.classList.add("locked");
-    renderDayNotices(layout);layout.append(renderToiTimeline());
+    renderDayNotices(layout);layout.append(renderRiskStrip(),renderToiTimeline());
     const ctx=node("section","process-card htf x-card x-context");ctx.append(node("h2","section-title","Contexte HTF"));
     CONTEXT_FIELDS.filter(f=>f.required).forEach(field=>ctx.append(renderExpressField(field,setup)));
     layout.append(ctx,renderExpressChecks(setup));
@@ -1529,6 +1609,8 @@
       const others=new Set(verdict.missing||[]).size-1;
       sub=others>0?"+ "+others+" autre"+(others>1?"s":"")+" point"+(others>1?"s":"")+" · touche pour le détail":verdict.type==="nogo"?"Touche pour le détail":"Dernière condition manquante";
     }else sub=verdict.message;
+    // Rappel discret du 1R de la séance quand le verdict autorise l’entrée (v1.26.0).
+    if(!journalMode&&(verdict.type==="conforme"||verdict.type==="premium")){const rc=riskToday();if(rc)sub=(sub?sub+" · ":"")+"1R = "+riskUsd(rc.r);}
     document.getElementById("sticky-sub").textContent=sub;
   }
   function render(){
@@ -2315,16 +2397,124 @@
     setInert(["app","sticky"],true);
     layerOpened();
     activeSheet=mode;document.getElementById("sheet-overlay").classList.add("open");document.getElementById("sheet").classList.add("open");document.body.style.overflow="hidden";
-    if(mode==="schedule")renderSchedule();else if(mode==="verdict")renderVerdictDetails();else if(mode==="journal-form")renderJournalForm();else if(mode==="copy")renderCopySheet();else if(mode==="avoided")renderAvoidedSheet();else if(mode==="export")renderExportSheet();else renderConfig();
+    if(mode==="schedule")renderSchedule();else if(mode==="verdict")renderVerdictDetails();else if(mode==="journal-form")renderJournalForm();else if(mode==="copy")renderCopySheet();else if(mode==="avoided")renderAvoidedSheet();else if(mode==="export")renderExportSheet();else if(mode==="risk")renderRiskSheet();else renderConfig();
     setTimeout(()=>document.getElementById("sheet-close").focus(),30);
   }
   function closeSheet(){
-    const refresh=activeSheet==="config"||String(activeSheet).startsWith("journal")||activeSheet==="copy"||activeSheet==="avoided";activeSheet=null;journalDraft=null;copyPayload=null;avoidedId=null;
+    const refresh=activeSheet==="config"||String(activeSheet).startsWith("journal")||activeSheet==="copy"||activeSheet==="avoided"||activeSheet==="risk";activeSheet=null;journalDraft=null;riskDraft=null;copyPayload=null;avoidedId=null;
     document.getElementById("sheet-overlay").classList.remove("open");document.getElementById("sheet").classList.remove("open");document.body.style.overflow="";
     setInert(["app","sticky"],false);
     if(refresh)render();
     layerClosed();
     const back=sheetOpener;sheetOpener=null;if(back&&document.contains(back))back.focus({preventScroll:true});
+  }
+  // Feuille « Risque de la séance » (v1.26.0).
+  let riskDraft=null;
+  function openRiskSheet(){
+    const s=app.risk.session,p0=app.risk.profiles[0];
+    if(s)riskDraft={profileId:app.risk.profiles.some(p=>p.id===s.profileId)?s.profileId:"",dd:riskInputValue(s.dd),target:riskInputValue(s.target),n:String(s.n)};
+    else riskDraft={profileId:p0?p0.id:"",dd:p0?riskInputValue(p0.dd):"",target:p0?riskInputValue(p0.target):"",n:String(RISK_DEFAULT_N)};
+    openSheet("risk");
+  }
+  function riskDraftCalc(){
+    if(!riskDraft)return null;const n=String(riskDraft.n).trim();
+    return /^\d{1,3}$/.test(n)?riskCalc(riskAmount(riskDraft.dd),riskAmount(riskDraft.target)||0,Number(n)):null;
+  }
+  function renderRiskSheet(){
+    document.getElementById("sheet-title").textContent="Risque de la séance";
+    const body=document.getElementById("sheet-body"),frag=document.createDocumentFragment(),d=riskDraft;
+    frag.append(node("p","cfg-help","1R = drawdown restant ÷ N, plafonné pour qu’un gain à 2R suffise à finir l’objectif. Fixé pour la séance (jour NY). Garde-fou, pas une règle de la formation."));
+    const prof=node("div","field");prof.append(node("div","field-label","Profil de compte"));
+    const sel=settingSelect([["","Saisie libre"]].concat(app.risk.profiles.map(p=>[p.id,p.name])),d.profileId);sel.className="select-input";sel.dataset.risk="profile";sel.setAttribute("aria-label","Profil de compte");
+    prof.append(sel,setAction(makeButton("x-edit risk-manage",app.risk.profiles.length?"Gérer les profils":"Créer un profil (ex. Lucid Flex 25k)"),"risk-profiles"));frag.append(prof);
+    [["dd","Drawdown restant ($)","ex. 800"],["target","Profit restant à faire ($)","ex. 1000 · vide = pas d’objectif"],["n","N · pertes d’affilée avant de cramer","10"]].forEach(([key,label,ph])=>{
+      const f=node("label","field");f.append(node("span","field-label",label));
+      const i=node("input","text-input");i.type="text";i.inputMode=key==="n"?"numeric":"decimal";i.value=d[key];i.placeholder=ph;i.autocomplete="off";i.dataset.risk=key;
+      f.append(i);frag.append(f);
+    });
+    const res=node("div","risk-result");res.id="risk-result";res.setAttribute("aria-live","polite");fillRiskResult(res);frag.append(res);
+    const save=setAction(makeButton("primary-btn","Fixer ce 1R pour la séance"),"risk-save");save.id="risk-save";frag.append(save);
+    const s=app.risk.session;
+    if(s&&s.day===todayNyKey())frag.append(node("p","cfg-help","1R déjà fixé aujourd’hui à "+PARIS_TIME_FORMATTER.format(new Date(s.at))+" (Paris). Rappel : ne pas l’augmenter pour te refaire ou finir l’objectif."));
+    body.replaceChildren(frag);updateRiskSave();
+  }
+  function fillRiskResult(box){
+    box.textContent="";const c=riskDraftCalc();
+    if(!c){box.append(node("div","risk-r-empty","Entre le drawdown restant et N (nombre entier)."));return;}
+    if(!c.r){box.append(node("div","risk-r-warn","Moins de 1 $ par trade : pas de trade possible avec ce drawdown."));return;}
+    const top=node("div","risk-main");top.append(node("span","risk-label","1R"),node("span","risk-value",riskUsd(c.r)));box.append(top);
+    const ul=node("ul","risk-list");
+    [["Stop du jour ("+DAILY_SL_LIMIT+"R)",riskUsd(c.dailyStop)],["Stop max pour 1 MNQ",riskPts(c.stopPts)],["Pertes d’affilée avant de cramer",String(c.losses)],["Gains à 2R pour valider",c.target?String(c.wins):"—"]]
+      .forEach(([k,v])=>{const li=node("li");li.append(node("span","",k),node("strong","",v));ul.append(li);});
+    box.append(ul);
+    if(c.capped)box.append(node("div","risk-note","Plafonné : un seul gain à 2R suffit pour finir l’objectif."));
+    if(c.lowN)box.append(node("div","risk-r-warn","Moins de 10 pertes pour cramer : une série normale peut suffire."));
+    if(c.survival)box.append(node("div","risk-r-warn","Mode survie : stop max sous "+riskPts(app.risk.survivalPts)+". Tes setups habituels ne rentrent plus : pause ou stops serrés uniquement."));
+  }
+  function updateRiskSave(){const b=document.getElementById("risk-save"),c=riskDraftCalc();if(b)b.disabled=!(c&&c.r>0);}
+  function touchRisk(){app.risk.updatedAt=isoNow();saveNow();}
+  function saveRiskSession(){
+    const c=riskDraftCalc();if(!c||!c.r)return;
+    const p=app.risk.profiles.find(x=>x.id===riskDraft.profileId);
+    app.risk.session={profileId:p?p.id:"",name:p?p.name:"",dd:c.dd,target:c.target,n:c.n,day:todayNyKey(),at:Date.now()};
+    touchRisk();closeSheet();showToast("1R fixé pour la séance : "+riskUsd(c.r)+".");haptic(10);
+  }
+  // Profils de compte dans ⚙ : un profil par type de compte, il pré-remplit seulement le DD max et l’objectif.
+  function rkInput(value,data,placeholder,cls){
+    const i=node("input","text-input vc-input "+cls);i.type="text";if(cls==="rk-num")i.inputMode="decimal";
+    i.value=value;i.placeholder=placeholder;i.maxLength=60;Object.assign(i.dataset,data);i.setAttribute("aria-label",placeholder);return i;
+  }
+  function rkField(caption,input){const f=node("label","rk-field");f.append(node("span","rk-cap",caption),input);return f;}
+  function riskConfigGroup(){
+    const section=node("section","cfg-group");section.id="risk-group";
+    section.append(cfgHeading("Profils de compte (risque)","Un profil par type de compte (ex. Lucid Flex 25k) : il pré-remplit le drawdown max et l’objectif dans « 1R de la séance ». Synchronisés."));
+    const card=node("div","utility-card");
+    if(!app.risk.profiles.length)card.append(node("p","cfg-help","Aucun profil pour l’instant."));
+    app.risk.profiles.forEach(p=>{
+      const row=node("div","vc-row rk-row");
+      row.append(rkInput(p.name,{rk:"name",id:p.id},"Nom du profil","rk-name"),rkField("DD max ($)",rkInput(riskInputValue(p.dd),{rk:"dd",id:p.id},"DD max $","rk-num")),
+        rkField("Objectif ($)",rkInput(riskInputValue(p.target),{rk:"target",id:p.id},"Objectif $","rk-num")),vcButton("✕","rk-del",{id:p.id},"Supprimer le profil"));
+      card.append(row);
+    });
+    const add=node("div","vc-row rk-row rk-add"),name=rkInput("",{},"Nom (ex. Lucid Flex 25k)","rk-name"),dd=rkInput("",{},"DD max $","rk-num"),tg=rkInput("",{},"Objectif $","rk-num");
+    name.id="rk-new-name";dd.id="rk-new-dd";tg.id="rk-new-target";add.append(name,rkField("DD max ($)",dd),rkField("Objectif ($)",tg),vcButton("Ajouter","rk-add",{}));card.append(add);section.append(card);
+    const row=node("label","setting-row"),copy=node("div","setting-copy"),input=node("input","setting-select");
+    copy.append(node("div","setting-title","Seuil « mode survie » (pts MNQ)"),node("div","setting-sub","Alerte quand le stop max pour 1 MNQ passe sous ce nombre de points."));
+    input.type="text";input.inputMode="decimal";input.value=riskInputValue(app.risk.survivalPts)||"0";input.dataset.rk="survival";input.setAttribute("aria-label","Seuil mode survie en points");
+    row.append(copy,input);section.append(row);
+    return section;
+  }
+  function touchRiskConfig(){touchRisk();const body=document.getElementById("sheet-body"),top=body?body.scrollTop:0;renderConfig();if(body)body.scrollTop=top;render();}
+  function riskConfigAction(action,d){
+    if(action==="rk-add"){
+      const name=safeText(document.getElementById("rk-new-name").value,60,""),dd=riskAmount(document.getElementById("rk-new-dd").value),tg=riskAmount(document.getElementById("rk-new-target").value);
+      if(!name){showToast("Donne un nom au profil.");return;}
+      if(!(dd>0)){showToast("Indique le drawdown max en $.");return;}
+      if(app.risk.profiles.length>=30){showToast("30 profils maximum.");return;}
+      app.risk.profiles.push({id:uniqueId("rp"),name:name,dd:dd,target:tg||0});touchRiskConfig();showToast("Profil ajouté.");
+    }else if(action==="rk-del"){
+      const p=app.risk.profiles.find(x=>x.id===d.id);if(!p)return;
+      confirmAction("Supprimer le profil « "+p.name+" » ?","Le 1R déjà fixé pour la séance reste valable.",()=>{app.risk.profiles=app.risk.profiles.filter(x=>x.id!==p.id);touchRiskConfig();},"Supprimer");
+    }
+  }
+  function riskConfigChange(control){
+    const d=control.dataset;
+    if(d.rk==="survival"){
+      const v=riskAmount(control.value,500);if(v===null){control.value=riskInputValue(app.risk.survivalPts)||"0";showToast("Nombre de points invalide.");return;}
+      app.risk.survivalPts=v;touchRisk();render();return;
+    }
+    const p=app.risk.profiles.find(x=>x.id===d.id);if(!p)return;
+    if(d.rk==="name"){const t=safeText(control.value,60,"");if(!t){control.value=p.name;return;}p.name=t;}
+    else if(d.rk==="dd"||d.rk==="target"){
+      const v=riskAmount(control.value);
+      if(v===null||d.rk==="dd"&&!(v>0)){control.value=riskInputValue(p[d.rk]);showToast("Montant invalide.");return;}
+      p[d.rk]=v;
+    }else return;
+    touchRisk();
+  }
+  function focusCfgGroup(targetId){
+    openSheet("config");const g0=document.getElementById(targetId);if(g0&&g0.tagName==="DETAILS")g0.open=true;
+    setTimeout(()=>{const g=document.getElementById(targetId),body=document.getElementById("sheet-body");if(g&&body)body.scrollTop+=g.getBoundingClientRect().top-body.getBoundingClientRect().top-8;},350);
   }
   // Sections de ⚙ repliables (critique v1.22.0) : validateur, garde-fous et journal ouverts, le reste replié.
   const cfgOpen={};
@@ -2562,7 +2752,7 @@
     }else{
       const unavailable=node("div","utility-card");unavailable.append(node("div","utility-title","Fonction disponible dans l’APK Android"),node("div","utility-copy","La version installée depuis le navigateur ne peut pas garantir une alerte lorsque l’application est fermée."));notificationGroup.append(unavailable);
     }
-    frag.append(validatorConfigGroups(),guardConfigGroup(),journalConfigGroup(),notificationGroup);
+    frag.append(validatorConfigGroups(),riskConfigGroup(),guardConfigGroup(),journalConfigGroup(),notificationGroup);
 
     frag.append(renderSyncGroup());
     const simpleBackup=node("section","cfg-group");simpleBackup.append(cfgHeading("Sauvegarde & transfert","Le fichier contient les réglages, la session en cours, le journal et l’historique des verdicts (jamais le jeton GitHub)."));
@@ -2654,6 +2844,7 @@
     else if(action==="journal-copy")void copyNewTrades();
     else if(action==="journal-export")openSheet("export");
     else if(action==="open-config")openSheet("config");
+    else if(action==="open-risk")openRiskSheet();
     else if(action==="open-sync"||action==="open-vcfg"){const targetId=action==="open-sync"?"sync-group":id;openSheet("config");const g0=document.getElementById(targetId);if(g0&&g0.tagName==="DETAILS")g0.open=true;setTimeout(()=>{const g=document.getElementById(targetId),body=document.getElementById("sheet-body");if(g&&body)body.scrollTop+=g.getBoundingClientRect().top-body.getBoundingClientRect().top-8;},350);}
     else if(action==="journal-tab"){journalTab=id==="dash"?"dash":"list";render();haptic(6);}
     else if(action==="dash-reset"){dashState.from="";dashState.to="";render();}
@@ -2722,6 +2913,9 @@
     else if(action==="jseg"&&journalDraft){const key=target.dataset.id;journalDraft.values[key]=journalDraft.values[key]===target.dataset.value?"":target.dataset.value;journalDraft.touched.add(key);renderJournalForm();haptic(6);}
     else if(action==="journal-delete"){if(journalDraft&&journalDraft.id)requestDeleteJournal(journalDraft.id);}
     else if(action.startsWith("vc-"))validatorConfigAction(action,target.dataset);
+    else if(action.startsWith("rk-"))riskConfigAction(action,target.dataset);
+    else if(action==="risk-save")saveRiskSession();
+    else if(action==="risk-profiles"){riskDraft=null;focusCfgGroup("risk-group");}
     else if(action==="jf-add")addJournalField();
     else if(action==="jf-delete")requestDeleteJournalField(target.dataset.id);
     else if(action==="copy-mark")markCopied();
@@ -2743,6 +2937,12 @@
     if(journalDraft&&jfield==="plan"){journalDraft.values.plan=event.target.value;journalDraft.touched.add("plan");renderJournalForm();return;}
     if(event.target.dataset.jsetting){applyJournalSetting(event.target);return;}
     if(event.target.dataset.vc){validatorConfigChange(event.target);return;}
+    if(event.target.dataset.rk){riskConfigChange(event.target);return;}
+    if(event.target.dataset.risk==="profile"&&riskDraft){
+      const p=app.risk.profiles.find(x=>x.id===event.target.value);riskDraft.profileId=p?p.id:"";
+      if(p){riskDraft.dd=riskInputValue(p.dd);riskDraft.target=riskInputValue(p.target);}
+      renderRiskSheet();return;
+    }
     const field=event.target.dataset.cfgField,key=event.target.dataset.setting;
     if(field==="setting-check"&&key==="haptics"){
       app.settings.haptics=event.target.checked;saveNow();render();return;
@@ -2768,6 +2968,9 @@
         else if(!iso)journalDraft.values.date="";
         return;
       }
+    }
+    if(riskDraft&&target.dataset.risk&&target.dataset.risk!=="profile"){
+      riskDraft[target.dataset.risk]=target.value;const box=document.getElementById("risk-result");if(box)fillRiskResult(box);updateRiskSave();return;
     }
     if(!journalDraft)return;
     if(target.dataset.jfield&&!["date","time","plan"].includes(target.dataset.jfield)){journalDraft.values[target.dataset.jfield]=target.value;journalDraft.touched.add(target.dataset.jfield);}
