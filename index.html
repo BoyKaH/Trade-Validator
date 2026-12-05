@@ -387,7 +387,6 @@
     .stat-tile.bad{border-color:var(--red-4)}.stat-tile.bad .stat-tile-value{color:var(--red-10)}
     .stat-tile.none .stat-tile-value{color:var(--gray-d0)}
     .journal-summary{font-size:13.5px;color:var(--gray-9a);line-height:1.45;margin:0 2px 10px}
-    .journal-actions{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-bottom:8px}.journal-actions .primary-btn{margin:0}.journal-actions .secondary-btn{margin:0;min-height:52px}
     .primary-btn{width:100%;min-height:52px;border:1px solid var(--gray-ff);border-radius:11px;background:var(--gray-dd);color:var(--gray-12);font-size:14.5px;font-weight:750;cursor:pointer;margin-bottom:8px}
     .journal-list{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:6px}
     .journal-item{display:block;width:100%;min-width:0;text-align:left;border:1px solid var(--gray-2c);border-radius:11px;background:var(--gray-14);padding:10px 11px;cursor:pointer;color:inherit}
@@ -473,8 +472,6 @@
     .lookup-title{font-size:14.5px;font-weight:750;color:var(--gray-ed);margin-bottom:3px}
     .form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}
     .empty-copy{font-size:13px;color:var(--gray-8f);line-height:1.5;text-align:center;padding:18px 8px}
-    .field-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--gray-2c);font-size:13px;color:var(--gray-dd)}
-    .field-row span{flex:1;min-width:0}
     .mini-btn{min-height:40px;border:1px solid var(--gray-44);border-radius:8px;background:var(--gray-19);color:var(--gray-bb);padding:0 10px;font-size:13px;font-weight:750;cursor:pointer}
     .mini-btn.danger{border-color:var(--red-4);color:var(--red-10)}
     .verdict-warn-title{margin-top:14px;font-size:13.5px;font-weight:750;color:var(--amber-15)}
@@ -2148,9 +2145,11 @@ o.value=id;o.selected=id===prop;select.append(o);});
     const box=node("section","dash-card offplan"),head=node("div","dash-card-head"),[tb,tp]=tipParts("Trades où tu as déclaré « Plan respecté : Non ». On compare leur résultat et leur win rate à ceux des trades « Oui », et on montre ce que donnerait la période sans eux.");
     head.append(node("div","dash-card-title","Hors plan (« Plan respecté : Non »)"),tb);box.append(head,tp);
     if(!o.n){box.append(node("p","offplan-text","Aucun trade hors plan sur la période."+(o.blank?" "+o.blank+" trade"+(o.blank>1?"s":"")+" sans « Plan respecté » renseigné.":"")));return box;}
-    const verb=o.sum<0?"ont coûté":o.sum>0?"ont rapporté":"n’ont rien changé :";
+    // Accord avec le nombre de trades ; le montant est donné sans signe (« ont coûté 1 R », pas « -1 R »).
+    const pl=o.n>1,amount=fmtR(Math.abs(o.sum)).replace(/^\+/,"");
+    const verb=o.sum<0?(pl?"ont coûté ":"a coûté ")+amount:o.sum>0?(pl?"ont rapporté ":"a rapporté ")+amount:(pl?"n’ont":"n’a")+" rien changé (0 R)";
     const lines=node("div","offplan-lines");
-    lines.append(node("div","",o.n+" trade"+(o.n>1?"s":"")+" hors plan ("+fmtPct(o.share)+" des trades) "+verb+" "+fmtR(o.sum).replace(/^\+/,"")+"."));
+    lines.append(node("div","",o.n+" trade"+(pl?"s":"")+" hors plan ("+fmtPct(o.share)+" des trades) "+verb+"."));
     lines.append(node("div","","Win rate hors plan "+fmtPct(o.winrate)+" contre "+fmtPct(o.inWinrate)+" dans le plan ("+o.inN+" trade"+(o.inN>1?"s":"")+")."));
     const without=node("div","");without.append(document.createTextNode("Résultat sans eux : "),node("strong",toneOf(o.without),fmtR(o.without)));lines.append(without);
     box.append(lines);
@@ -2454,10 +2453,12 @@ o.value=id;o.selected=id===prop;select.append(o);});
     const tfoot=node("tfoot"),fr=node("tr"),ftd=node("td");ftd.colSpan=cols.length;
     const sum=node("div","jt-sum");
     sum.append(node("span","",rows.length+" trade"+(rows.length>1?"s":"")),node("span","","WR "+fmtPct(s.winrate)+" hors BE"),node("span","jt-r"+(s.sum>0?" pos":s.sum<0?" neg":""),"Σ "+(s.n?fmtR(s.sum):"0 R")));
-    if(missing)sum.append(node("span","jt-dim",missing+" sans R"));
+    // Un trade compté à part n’a pas de R, ou a un R mais pas de date (comme le Dashboard).
+    if(missing){const noR=rows.filter(e=>e.r===null).length,noDate=missing-noR;
+      if(noR)sum.append(node("span","jt-dim",noR+" sans R"));if(noDate)sum.append(node("span","jt-dim",noDate+" sans date"));}
     ftd.append(sum);fr.append(ftd);tfoot.append(fr);table.append(tfoot);
     scroller.append(table);section.append(scroller);
-    if(desktop&&rows.length)section.append(node("p","jt-hint","Clique sur R, Sens, Plan respecté ou SMT pour modifier · Ctrl+Z / Ctrl+Y pour annuler ou rétablir."));
+    if(desktop&&rows.length)section.append(node("p","jt-hint","Clique sur "+[["r","R"],["sens","Sens"],["plan","Plan respecté"]].map(([k,l])=>colLabel(k,l)).join(", ")+" ou "+colLabel("smt","SMT")+" pour modifier · Ctrl+Z / Ctrl+Y pour annuler ou rétablir."));
     return section;
   }
   // ——— Édition dans la cellule (ordi) + Annuler / Rétablir ———
