@@ -320,7 +320,16 @@
     .jv-label input{width:20px;height:20px;accent-color:var(--gray-dd)}
     .jv-move{min-width:42px;font-size:16px}
     @media (min-width:600px){.score-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rby-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media (max-width:719px){.jt-cols{display:none}}
+    .jv-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .jv-tag{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--gray-9a);border:1px solid var(--gray-33);border-radius:6px;padding:1px 6px;white-space:nowrap}
+    .jv-edit{min-width:42px;min-height:40px;justify-content:center}
+    .jv-label input:disabled{opacity:.45}
+    .jv-editor{display:grid;gap:6px;padding:10px;margin:6px 0 10px;border:1px solid var(--gray-2c);border-radius:10px;background:var(--gray-14)}
+    .jv-editor .field{margin:0}
+    .jv-btns{display:flex;flex-wrap:wrap;gap:6px}.jv-btns .secondary-btn,.jv-btns .danger-btn{width:auto;padding:0 14px;margin:0}
+    .jv-edit .ico{margin-right:0}
+    .jv-add{margin-bottom:8px}
+
     @media (min-width:720px){.jt .jt-off{display:none}}
     .recent-list{display:grid;gap:4px}
     .recent-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"num date sens r" "num badge badge r";align-items:center;gap:4px 8px;width:100%;min-height:48px;text-align:left;border:1px solid var(--gray-24);border-radius:9px;background:var(--gray-12);color:inherit;padding:6px 10px;cursor:pointer;font-size:13.5px}
@@ -448,7 +457,7 @@
     @media (max-width:719px){
       .jt .jt-x,.jt-hint{display:none}
       .jt td{padding:0 7px}.jt th{padding:8px 7px}
-      .jt-tools .jt-export{padding:0 12px}
+      .jt-head{flex-wrap:wrap}.jt-tools{flex:1 1 100%}.jt-tools .secondary-btn{flex:1 1 auto;white-space:nowrap;padding:0 10px}
     }
     @media (min-width:720px){
       .jt-new-top{display:none}
@@ -709,7 +718,6 @@
     {id:"breaker",label:"Breaker / Mitigation Block"},
     {id:"fpfvg",label:"First Presented FVG"}
   ];
-  const JOURNAL_COLUMNS = ["ID","Screenshot HTF","Screenshot LTF","Date","Jour","Heure","Sens","Biais HTF","Contexte HTF et Liq","SMT","Confirmation LTF","Résultat en R","Comportement / Psycho","Plan respecté (Oui / Non)"];
   const CONFIRMATION_OPTIONS = ["CSD","MSS","IFVG","Aucune","1st presented FVG inversé","1st presented FVG"];
   const DAY_NAMES = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
   const FIELD_TYPE_LABELS = {text:"Texte",number:"Nombre",yesno:"Oui / Non",choice:"Liste"};
@@ -880,14 +888,16 @@
   function isPlainObject(value){return value!==null&&typeof value==="object"&&!Array.isArray(value);}
   // Affichage du journal (v1.29.0) : ordre et visibilité des colonnes du tableau, propriétés des 4 panneaux « R par … ».
   // Synchronisé comme validatorConfig : le bloc modifié en dernier (updatedAt) gagne.
-  const JV_COL_RE=/^(num|date|jour|time|sens|r|verdict|plan|biais|contexte|smt|confirmation|psycho|shots|custom:[\w-]{1,100})$/;
+  // labels : noms renommés des colonnes de base (la clé interne ne change pas) ; une colonne perso se renomme dans journalFields.
+  const JV_COL_RE=/^(num|date|jour|time|sens|r|verdict|plan|biais|contexte|smt|confirmation|psycho|shots|remarques|review|custom:[\w-]{1,100})$/;
   const RBY_DEFAULT=["dow","sens","verdict","plan"],RBY_RE=/^(dow|sens|verdict|plan|smt|hour|custom:[\w-]{1,100})$/;
-  function defaultJournalView(){return {columns:[],panels:RBY_DEFAULT.slice(),updatedAt:""};}
+  function defaultJournalView(){return {columns:[],panels:RBY_DEFAULT.slice(),labels:{},updatedAt:""};}
   function normalizeJournalView(raw){
     const out=defaultJournalView();if(!isPlainObject(raw))return out;
     const seen=new Set();
     (Array.isArray(raw.columns)?raw.columns:[]).slice(0,80).forEach(c=>{const id=isPlainObject(c)&&typeof c.id==="string"?c.id:"";if(JV_COL_RE.test(id)&&!seen.has(id)){seen.add(id);out.columns.push({id:id,show:c.show!==false});}});
     const p=Array.isArray(raw.panels)?raw.panels:[];out.panels=RBY_DEFAULT.map((d,i)=>typeof p[i]==="string"&&RBY_RE.test(p[i])?p[i]:d);
+    if(isPlainObject(raw.labels))Object.keys(raw.labels).slice(0,40).forEach(k=>{if(JV_COL_RE.test(k)&&!k.startsWith("custom:")){const v=safeText(raw.labels[k],60,"");if(v)out.labels[k]=v;}});
     out.updatedAt=typeof raw.updatedAt==="string"&&!isNaN(Date.parse(raw.updatedAt))?raw.updatedAt.slice(0,40):"";
     return out;
   }
@@ -1043,7 +1053,9 @@
     return (Array.isArray(raw)?raw:[]).slice(0,40).map((field,index)=>({
       id:safeId(field&&field.id,"jf",index),label:safeText(field&&field.label,60,"Champ "+(index+1)),
       type:FIELD_TYPE_LABELS[field&&field.type]?field.type:"text",
-      options:Array.isArray(field&&field.options)?field.options.map(o=>safeText(o,60,"")).filter(Boolean).slice(0,30):[]
+      options:Array.isArray(field&&field.options)?field.options.map(o=>safeText(o,60,"")).filter(Boolean).slice(0,30):[],
+      // v1.29.0 : date de la dernière modification (nom, options), pour que la synchro garde la plus récente.
+      updatedAt:field&&typeof field.updatedAt==="string"&&!isNaN(Date.parse(field.updatedAt))?field.updatedAt.slice(0,40):""
     })).filter((field,index,array)=>array.findIndex(v=>v.id===field.id)===index);
   }
   function normalizeLookup(raw){
@@ -1238,7 +1250,10 @@
       byId.set(entry.id,winner);
     });
     const journal=[...byId.values()].filter(entry=>{const dead=tombstones.journal[entry.id];return !dead||Date.parse(entryStamp(entry))>dead;});
-    const fields=normalizeJournalFields(local.journalFields.concat(normalizeJournalFields(remote&&remote.journalFields))).filter(field=>!tombstones.fields[field.id]);
+    // Champs perso : par id, la version modifiée en dernier gagne (nom, options) ; l’ordre local est gardé.
+    const fieldMap=new Map();normalizeJournalFields(local.journalFields).forEach(f=>fieldMap.set(f.id,f));
+    normalizeJournalFields(remote&&remote.journalFields).forEach(f=>{const mine=fieldMap.get(f.id);if(!mine||f.updatedAt>mine.updatedAt)fieldMap.set(f.id,f);});
+    const fields=normalizeJournalFields([...fieldMap.values()].filter(field=>!tombstones.fields[field.id]));
     const seen=new Set(),log=[];
     local.verdictLog.concat(normalizeVerdictLog(remote&&remote.verdictLog)).forEach(e=>{const key=e.at+"|"+e.sessionId+"|"+e.type+"|"+e.sig;if(seen.has(key))return;seen.add(key);log.push(e);});
     const verdictLog=normalizeVerdictLog(log.sort((a,b)=>a.at-b.at).slice(-VERDICT_LOG_MAX));
@@ -1334,7 +1349,7 @@
     if(cfg){
       card.append(node("div","utility-title",cfg.owner+"/"+cfg.repo));
       card.append(node("div","utility-status "+(cfg.lastError?"warn":"ready"),cfg.lastError?"● "+cfg.lastError:cfg.lastSyncAt?"● Synchronisé à "+PARIS_TIME_FORMATTER.format(new Date(cfg.lastSyncAt)):"● En attente de la première synchro"));
-      card.append(node("div","utility-copy","Synchronisé : journal, champs personnalisés, historique des verdicts. Restent sur l’appareil : session en cours, notifications, vibrations."));
+      card.append(node("div","utility-copy","Synchronisé : journal, colonnes du journal, réglages du validateur et du 1R, historique des verdicts. Restent sur l’appareil : session en cours, notifications, vibrations."));
       const now=setAction(makeButton("secondary-btn",syncState.running?"Synchro en cours…":"Synchroniser maintenant"),"sync-now");now.disabled=syncState.running;
       card.append(now,setAction(makeButton("secondary-btn","Déconnecter cet appareil"),"sync-disconnect"));
     }else{
@@ -1817,13 +1832,34 @@
     return category!=="none"&&!!entry.plan&&(category==="ok")!==(entry.plan==="Oui");
   }
   function categoryLabel(category){return category==="ok"?"Conforme":category==="bad"?"Hors process":"Sans validation";}
-  function journalRows(trades){
-    const fr=app.settings.csvFormat==="fr";
-    return trades.map(entry=>{
-      const parts=entry.date.split("-"),day=parts.length===3?DAY_NAMES[new Date(Date.UTC(+parts[0],+parts[1]-1,+parts[2])).getUTCDay()]:"";
-      const r=entry.r===null?"":fr?String(entry.r).replace(".",","):String(entry.r);
-      return [tradeNum(entry),entry.shotHtf,entry.shotLtf,parts.length===3?parts[2]+"/"+parts[1]+"/"+parts[0]:"",day,entry.time,entry.sens,entry.biais,entry.contexte,entry.smt,entry.confirmation,r,entry.psycho,entry.plan];
+  // Export (v1.29.0) : colonnes du tableau (ordre, noms, cases cochées de la feuille « Colonnes »), sans « Fiche » ni « # »
+  // (le numéro est dans ID). Screenshots = deux colonnes HTF / LTF.
+  function exportColumns(){
+    const out=[];
+    journalColumns().slice(1).filter(c=>!c.hidden&&c.id!=="num").forEach(c=>{
+      if(c.id==="shots"){const base=c.label===c.baseLabel?"Screenshot":c.label;out.push({id:"shotHtf",label:base+" HTF",width:22},{id:"shotLtf",label:base+" LTF",width:22});return;}
+      const width={date:11,jour:10,time:9,sens:7,r:7,verdict:15,plan:12,smt:6}[c.id]||(c.wide?40:c.custom&&c.type!=="text"?12:18);
+      out.push({id:c.id,label:c.label,custom:c.custom,type:c.type,width:width});
     });
+    return out;
+  }
+  // xlsx = vraies valeurs Excel ({date}, {time}, {r}, nombres) ; sinon texte pour la copie (date JJ/MM/AAAA, R au format choisi).
+  function exportValue(col,e,xlsx){
+    if(col.id==="date")return e.date?(xlsx?{date:e.date}:frDateText(e.date)):"";
+    if(col.id==="jour"){const d=tradeDow(e);return d<0?"":DAY_NAMES[d];}
+    if(col.id==="time")return e.time?(xlsx?{time:e.time}:e.time):"";
+    if(col.id==="r"){if(e.r===null)return "";if(xlsx)return {r:e.r};return app.settings.csvFormat==="fr"?String(e.r).replace(".",","):String(e.r);}
+    if(col.id==="verdict")return categoryLabel(tradeCategory(e));
+    if(col.custom){
+      const v=e.custom[col.custom]===undefined||e.custom[col.custom]===null?"":String(e.custom[col.custom]).trim();
+      if(xlsx&&col.type==="number"&&v!==""){const n=Number(v.replace(",","."));if(Number.isFinite(n))return n;}
+      return v;
+    }
+    return e[col.id]===undefined||e[col.id]===null?"":String(e[col.id]);
+  }
+  function journalRows(trades){
+    const cols=exportColumns();
+    return trades.map(entry=>[tradeNum(entry)].concat(cols.map(col=>exportValue(col,entry,false))));
   }
   // ——— Dashboard (reprend les statistiques de l’onglet Dashboard de l’Excel) ———
   function fmtNum(value,digits){if(value===null||!Number.isFinite(value))return "—";return value.toFixed(digits===undefined?2:digits).replace(".",",");}
@@ -1975,7 +2011,7 @@
   }
   // Panneaux « R par … » (v1.29.0) : R total, win rate et nombre de trades par valeur d’une propriété. Choix synchronisés (journalView.panels).
   const RBY_BASE=[["dow","Jour de la semaine"],["sens","Sens"],["verdict","Verdict"],["plan","Plan respecté"],["smt","SMT"],["hour","Tranche horaire (NY)"]];
-  function rByOptions(){return RBY_BASE.concat(app.journalFields.filter(f=>f.type==="choice"||f.type==="yesno").map(f=>["custom:"+f.id,f.label]));}
+  function rByOptions(){return RBY_BASE.map(([k,l])=>[k,["sens","verdict","plan","smt"].includes(k)?colLabel(k,l):l]).concat(app.journalFields.filter(f=>f.type==="choice"||f.type==="yesno").map(f=>["custom:"+f.id,f.label]));}
   function rByValue(prop,e){
     const empty={key:"",label:"Non renseigné",order:99};
     if(prop==="dow"){const d=tradeDow(e);return d<0?empty:{key:String(d),label:DAY_NAMES[d],order:(d+6)%7};}
@@ -2294,21 +2330,27 @@ o.value=id;o.selected=id===prop;select.append(o);});
   // hidden = masquée sur ordi ; une colonne du téléphone reste visible sur téléphone même masquée.
   function journalColumns(){
     const base=journalColumnDefs().slice(1),byId=new Map(base.map(c=>[c.id,c])),out=[];
-    app.journalView.columns.forEach(p=>{const c=byId.get(p.id);if(c){c.hidden=!p.show;out.push(c);byId.delete(p.id);}});
-    byId.forEach(c=>out.push(c));
+    app.journalView.columns.forEach(p=>{const c=byId.get(p.id);if(c){c.hidden=!c.locked&&!p.show;out.push(c);byId.delete(p.id);}});
+    byId.forEach(c=>{c.hidden=!!c.defHidden;out.push(c);});
     return [{id:"open",label:"Fiche"}].concat(out);
   }
   function journalColumnDefs(){
     const cols=[
-      {id:"open",label:"Fiche"},{id:"num",label:"#"},{id:"date",label:"Date",sort:"date",mobile:true},{id:"jour",label:"Jour",sort:"jour"},
-      {id:"time",label:"Heure (NY)",mobile:true},{id:"sens",label:"Sens",sort:"sens",mobile:true,edit:["Long","Short"]},{id:"r",label:"R",sort:"r",mobile:true,edit:"r"},
-      {id:"verdict",label:"Verdict",sort:"verdict"},{id:"plan",label:"Plan respecté",edit:["Oui","Non"]},{id:"biais",label:"Biais HTF",text:true},
+      {id:"open",label:"Fiche"},{id:"num",label:"#"},{id:"date",label:"Date",sort:"date",mobile:true,locked:true},{id:"jour",label:"Jour",sort:"jour"},
+      {id:"time",label:"Heure (NY)",mobile:true,locked:true},{id:"sens",label:"Sens",sort:"sens",mobile:true,locked:true,edit:["Long","Short"]},{id:"r",label:"R",sort:"r",mobile:true,locked:true,edit:"r"},
+      {id:"verdict",label:"Verdict",sort:"verdict",locked:true},{id:"plan",label:"Plan respecté",locked:true,edit:["Oui","Non"]},{id:"biais",label:"Biais HTF",text:true},
       {id:"contexte",label:"Contexte HTF et Liq",text:true,wide:true},{id:"smt",label:"SMT",edit:["Oui","Non"]},{id:"confirmation",label:"Confirmation LTF",text:true},
-      {id:"psycho",label:"Comportement / Psycho",text:true,wide:true},{id:"shots",label:"Screenshots"}
+      {id:"psycho",label:"Comportement / Psycho",text:true,wide:true},{id:"shots",label:"Screenshots"},
+      {id:"remarques",label:"Remarques",text:true,wide:true,defHidden:true},{id:"review",label:"Trade review",text:true,wide:true,defHidden:true}
     ];
-    app.journalFields.forEach(field=>cols.push({id:"custom:"+field.id,label:field.label,custom:field.id,text:true}));
+    // locked = toujours affichée (Dashboard, tuiles, téléphone) ; defHidden = masquée tant qu’on ne la coche pas.
+    const names=app.journalView.labels||{};
+    cols.forEach(c=>{c.baseLabel=c.label;if(names[c.id])c.label=names[c.id];});
+    app.journalFields.forEach(field=>cols.push({id:"custom:"+field.id,label:field.label,custom:field.id,type:field.type,text:true}));
     return cols;
   }
+  // Nom affiché d’une colonne (renommée ou non), repris par le formulaire et les panneaux « R par … ».
+  function colLabel(id,fallback){const names=app.journalView.labels||{};return names[id]||fallback;}
   function isDesktopTable(){return !!(window.matchMedia&&window.matchMedia("(min-width:720px)").matches);}
   function rText(r){return r===null?"R ?":r===0?"BE":fmtR(r);}
   function renderCellValue(col,entry){
@@ -2475,32 +2517,107 @@ o.value=id;o.selected=id===prop;select.append(o);});
     journalHistory.undo.push(op);cellEdit=null;saveNow();render();showToast("Rétabli : "+op.text+".");
   }
   // Feuille « Colonnes du tableau » (v1.29.0) : afficher / masquer, monter / descendre. Synchronisé avec app.journalView.
+  // Feuille « Colonnes du journal » (v1.29.0) : afficher / masquer, ordre, renommer, ajouter, supprimer.
+  // Le tableau sur ordi et l’export (Excel et copie) suivent ce réglage. Colonnes de base : renommées (journalView.labels)
+  // ou retirées (masquées, données gardées) ; colonnes perso (journalFields) : renommées, options modifiées, supprimées.
+  let jvEdit="",jvAdding=false;
   function renderColumnsSheet(){
     const body=document.getElementById("sheet-body"),frag=document.createDocumentFragment(),cols=journalColumns().slice(1);
-    document.getElementById("sheet-title").textContent="Colonnes du tableau";
-    frag.append(node("p","journal-summary","Coche les colonnes à afficher sur ordi et change leur ordre. Sur téléphone, le tableau garde Date, Heure, Sens et R. Réglage synchronisé entre tes appareils."));
+    document.getElementById("sheet-title").textContent="Colonnes du journal";
+    frag.append(node("p","journal-summary","Le tableau sur ordi et l’export (Excel et copie) suivent ces colonnes. Coche celles à garder, range-les, renomme-les ou ajoute les tiennes. Sur téléphone, le tableau garde Date, Heure, Sens et R. Synchronisé entre tes appareils."));
     const list=node("div","jv-list");
     cols.forEach((col,i)=>{
       const row=node("div","jv-row"),label=node("label","jv-label"),box=node("input");box.type="checkbox";box.checked=!col.hidden;box.dataset.jvCol=col.id;box.id="jv-"+col.id.replace(/[^\w-]/g,"_");
-      label.htmlFor=box.id;label.append(box,document.createTextNode(" "+col.label));
+      if(col.locked){box.disabled=true;label.title="Toujours affichée : le Dashboard et le téléphone s’en servent.";}
+      const name=node("span","jv-name",col.label);label.append(box,name);
+      if(col.custom)label.append(node("span","jv-tag",FIELD_TYPE_LABELS[col.type]||"Texte"));
+      else if(col.label!==col.baseLabel)label.append(node("span","jv-tag","ex-"+col.baseLabel));
+      if(col.locked)label.append(node("span","jv-tag","fixe"));
+      const edit=setAction(editButton(""),"jv-edit",col.id);edit.classList.add("jv-edit");edit.setAttribute("aria-label","Modifier la colonne "+col.label);edit.setAttribute("aria-expanded",String(jvEdit===col.id));
       const up=setAction(makeButton("mini-btn jv-move","↑","Monter "+col.label),"jv-move",col.id),down=setAction(makeButton("mini-btn jv-move","↓","Descendre "+col.label),"jv-move",col.id);
       up.dataset.dir="-1";down.dataset.dir="1";up.disabled=i===0;down.disabled=i===cols.length-1;
-      row.append(label,up,down);list.append(row);
+      row.append(label,edit,up,down);list.append(row);
+      if(jvEdit===col.id)list.append(columnEditor(col));
     });
-    frag.append(list,setAction(makeButton("secondary-btn","Revenir à l’ordre d’origine"),"jv-reset"));
+    frag.append(list);
+    if(jvAdding){
+      const add=node("div","jv-editor");add.append(node("div","utility-title","Nouvelle colonne"));
+      const labelInput=node("input","text-input");labelInput.id="jv-new-label";labelInput.placeholder="Nom de la colonne (ex. Session)";labelInput.maxLength=60;labelInput.setAttribute("aria-label","Nom de la nouvelle colonne");
+      const typeSelect=settingSelect(Object.entries(FIELD_TYPE_LABELS),"text");typeSelect.id="jv-new-type";typeSelect.className="select-input";typeSelect.removeAttribute("data-jsetting");typeSelect.setAttribute("aria-label","Type de la colonne");
+      const optionsInput=node("input","text-input");optionsInput.id="jv-new-options";optionsInput.placeholder="Options séparées par des virgules (type Liste)";optionsInput.setAttribute("aria-label","Options de la liste");
+      [labelInput,typeSelect,optionsInput].forEach(control=>{const wrap=node("div","field");wrap.append(control);add.append(wrap);});
+      const btns=node("div","jv-btns");btns.append(setAction(makeButton("secondary-btn","Ajouter"),"jv-add-save"),setAction(makeButton("secondary-btn","Annuler"),"jv-add-cancel"));add.append(btns);
+      add.addEventListener("keydown",event=>{if(event.target.tagName==="INPUT"&&event.key==="Enter"){event.preventDefault();journalViewAction("jv-add-save",{});}});
+      frag.append(add);
+    }else frag.append(setAction(makeButton("secondary-btn jv-add","+ Ajouter une colonne"),"jv-add"));
+    frag.append(setAction(makeButton("secondary-btn","Revenir à l’ordre et à l’affichage d’origine"),"jv-reset"));
     body.replaceChildren(frag);
+  }
+  function columnEditor(col){
+    const box=node("div","jv-editor"),field=col.custom?app.journalFields.find(f=>f.id===col.custom):null;
+    const name=node("input","text-input");name.id="jv-name";name.maxLength=60;name.value=col.label;name.setAttribute("aria-label","Nom de la colonne");
+    const w=node("div","field");w.append(name);box.append(w);
+    if(field&&field.type==="choice"){
+      const opts=node("input","text-input");opts.id="jv-options";opts.value=field.options.join(", ");opts.placeholder="Options séparées par des virgules";opts.setAttribute("aria-label","Options de la liste");
+      const w2=node("div","field");w2.append(opts);box.append(w2);
+    }
+    if(!col.custom)box.append(node("p","cfg-help",col.locked?"Nom affiché seulement (tableau, fiche, export). Cette colonne reste toujours affichée.":"Nom affiché seulement (tableau, fiche, export). Pour la retirer, décoche-la : les valeurs restent dans tes trades."));
+    const btns=node("div","jv-btns");
+    btns.append(setAction(makeButton("secondary-btn","Enregistrer"),"jv-save",col.id),setAction(makeButton("secondary-btn","Annuler"),"jv-cancel"));
+    if(!col.custom&&col.label!==col.baseLabel)btns.append(setAction(makeButton("secondary-btn","Nom d’origine ("+col.baseLabel+")"),"jv-rename-reset",col.id));
+    if(col.custom)btns.append(setAction(makeButton("danger-btn","Supprimer la colonne"),"jv-delete",col.id));
+    box.append(btns);
+    // Entrée dans un champ = Enregistrer, Échap = Annuler.
+    box.addEventListener("keydown",event=>{if(event.target.tagName!=="INPUT")return;if(event.key==="Enter"){event.preventDefault();journalViewAction("jv-save",{id:col.id});}else if(event.key==="Escape"){event.preventDefault();event.stopPropagation();journalViewAction("jv-cancel",{});}});
+    return box;
   }
   function saveJournalColumns(cols){
     app.journalView.columns=cols.map(c=>({id:c.id,show:!c.hidden}));app.journalView.updatedAt=isoNow();saveNow();renderColumnsSheet();
   }
+  function focusSheet(selector){const el=document.querySelector("#sheet-body "+selector);if(el)el.focus({preventScroll:false});}
   function journalViewAction(action,d){
-    const cols=journalColumns().slice(1);
+    const cols=journalColumns().slice(1),col=cols.find(c=>c.id===d.id);
     if(action==="jv-move"){
       const i=cols.findIndex(c=>c.id===d.id),j=i+(Number(d.dir)||0);if(i<0||j<0||j>=cols.length)return;
       const tmp=cols[i];cols[i]=cols[j];cols[j]=tmp;saveJournalColumns(cols);
       const again=document.querySelector('#sheet-body .jv-move[data-id="'+CSS.escape(d.id)+'"][data-dir="'+d.dir+'"]:not(:disabled)')||document.querySelector('#sheet-body .jv-move[data-id="'+CSS.escape(d.id)+'"]:not(:disabled)');
       if(again)again.focus({preventScroll:true});
-    }else if(action==="jv-reset"){app.journalView.columns=[];app.journalView.updatedAt=isoNow();saveNow();renderColumnsSheet();}
+    }else if(action==="jv-reset"){app.journalView.columns=[];app.journalView.updatedAt=isoNow();saveNow();renderColumnsSheet();showToast("Ordre et affichage d’origine. Les noms et tes colonnes sont gardés.");}
+    else if(action==="jv-edit"){jvEdit=jvEdit===d.id?"":d.id;jvAdding=false;renderColumnsSheet();focusSheet(jvEdit?"#jv-name":'.jv-edit[data-id="'+CSS.escape(d.id)+'"]');}
+    else if(action==="jv-cancel"){const id=jvEdit;jvEdit="";renderColumnsSheet();focusSheet('.jv-edit[data-id="'+CSS.escape(id)+'"]');}
+    else if(action==="jv-add"){jvAdding=true;jvEdit="";renderColumnsSheet();focusSheet("#jv-new-label");}
+    else if(action==="jv-add-cancel"){jvAdding=false;renderColumnsSheet();focusSheet(".jv-add");}
+    else if(action==="jv-add-save"){
+      const label=safeText(document.getElementById("jv-new-label").value,60,""),type=document.getElementById("jv-new-type").value;
+      const options=document.getElementById("jv-new-options").value.split(",").map(v=>safeText(v,60,"")).filter(Boolean).slice(0,30);
+      if(!label){showToast("Donne un nom à la colonne.");return;}
+      if(!FIELD_TYPE_LABELS[type])return;
+      if(type==="choice"&&!options.length){showToast("Ajoute au moins une option, séparée par des virgules.");return;}
+      if(app.journalFields.length>=40){showToast("40 colonnes personnelles maximum.");return;}
+      app.journalFields.push({id:uniqueId("jf"),label:label,type:type,options:type==="choice"?options:[],updatedAt:isoNow()});
+      jvAdding=false;saveNow();renderColumnsSheet();showToast("Colonne « "+label+" » ajoutée à la fin du tableau.");
+    }
+    else if(action==="jv-save"&&col){
+      const name=safeText(document.getElementById("jv-name").value,60,"");if(!name){showToast("Donne un nom à la colonne.");return;}
+      if(col.custom){
+        const field=app.journalFields.find(f=>f.id===col.custom);if(!field)return;
+        const optsInput=document.getElementById("jv-options");
+        if(optsInput){const options=optsInput.value.split(",").map(v=>safeText(v,60,"")).filter(Boolean).slice(0,30);if(!options.length){showToast("Garde au moins une option.");return;}field.options=options;}
+        field.label=name;field.updatedAt=isoNow();
+      }else{
+        if(name===col.baseLabel)delete app.journalView.labels[col.id];else app.journalView.labels[col.id]=name;
+        app.journalView.updatedAt=isoNow();
+      }
+      jvEdit="";saveNow();renderColumnsSheet();focusSheet('.jv-edit[data-id="'+CSS.escape(col.id)+'"]');showToast("Colonne modifiée.");
+    }
+    else if(action==="jv-rename-reset"&&col){delete app.journalView.labels[col.id];app.journalView.updatedAt=isoNow();jvEdit="";saveNow();renderColumnsSheet();focusSheet('.jv-edit[data-id="'+CSS.escape(col.id)+'"]');}
+    else if(action==="jv-delete"&&col&&col.custom){
+      const id=col.custom,used=app.journal.filter(e=>e.kind==="trade"&&e.custom[id]!==undefined&&e.custom[id]!==null&&String(e.custom[id]).trim()).length;
+      confirmAction("Supprimer la colonne « "+col.label+" » ?",(used?used+" trade"+(used>1?"s ont":" a")+" une valeur dans cette colonne. ":"")+"Elle disparaîtra du tableau, de la fiche, de l’export et des panneaux « R par … ». Les valeurs déjà saisies restent dans la sauvegarde.",()=>{
+        app.journalFields=app.journalFields.filter(f=>f.id!==id);app.tombstones.fields[id]=Date.now();jvEdit="";saveNow();
+        if(activeSheet==="columns")renderColumnsSheet();showToast("Colonne supprimée.");
+      },"Supprimer");
+    }
     haptic(6);
   }
   // Trades évités et sessions sans trade : hors du tableau, ouverts depuis les compteurs de la carte Discipline.
@@ -2588,9 +2705,9 @@ o.value=id;o.selected=id===prop;select.append(o);});
     document.getElementById("sheet-title").textContent=draft.id?"Fiche du trade"+(editedNum?" #"+editedNum:""):"Nouveau trade";
     frag.append(renderLookupBox(draft.lookup));
     const g1=node("div","form-grid");g1.append(formInput("date","Date (NY)","date-fr",v.date),formInput("time","Heure d’entrée (NY)","time",v.time));frag.append(g1);
-    const g2=node("div","form-grid");g2.append(formSegment("sens","Sens",v.sens,["Long","Short"]),formInput("r","Résultat en R","text",v.r,{inputmode:"decimal",placeholder:"ex. 2,56 ou -1"}));frag.append(g2);
+    const g2=node("div","form-grid");g2.append(formSegment("sens",colLabel("sens","Sens"),v.sens,["Long","Short"]),formInput("r",colLabel("r","Résultat en R"),"text",v.r,{inputmode:"decimal",placeholder:"ex. 2,56 ou -1"}));frag.append(g2);
     // L’essentiel en haut (il compte pour les points) ; le reste est replié (v1.15.0), jamais pré-rempli.
-    frag.append(formSegment("plan","Plan respecté",v.plan,["Oui","Non"]));
+    frag.append(formSegment("plan",colLabel("plan","Plan respecté"),v.plan,["Oui","Non"]));
     const lookup=draft.lookup;
     if(lookup&&lookup.category!=="none"&&v.plan&&(lookup.category==="ok")!==(v.plan==="Oui")){
       const n=node("div","notice orange");n.append(node("strong","","Écart avec le verdict"),document.createTextNode("Tu déclares le plan "+(v.plan==="Oui"?"respecté":"non respecté")+" alors que le verdict à "+nyTime(lookup.at)+" NY était "+verdictName(lookup.type)+". L’écart restera visible dans le journal."));frag.append(n);
@@ -2599,10 +2716,10 @@ o.value=id;o.selected=id===prop;select.append(o);});
     const filled=detailKeys.filter(k=>String(v[k]||"").trim()).length+app.journalFields.filter(f=>v.custom[f.id]!==undefined&&v.custom[f.id]!==null&&String(v.custom[f.id]).trim()).length;
     const more=node("details","form-more");more.open=!!draft.moreOpen;more.addEventListener("toggle",()=>{if(journalDraft)journalDraft.moreOpen=more.open;});
     const summary=node("summary","","Détails");summary.append(node("span","form-more-count",filled?filled+" rempli"+(filled>1?"s":""):"facultatif"));more.append(summary);
-    more.append(formInput("contexte","Contexte HTF et Liq","area",v.contexte));
-    const g3=node("div","form-grid");g3.append(formSegment("smt","SMT",v.smt,["Oui","Non"]),formInput("confirmation","Confirmation LTF","text",v.confirmation,{list:"confirmation-options"}));more.append(g3);
+    more.append(formInput("contexte",colLabel("contexte","Contexte HTF et Liq"),"area",v.contexte));
+    const g3=node("div","form-grid");g3.append(formSegment("smt",colLabel("smt","SMT"),v.smt,["Oui","Non"]),formInput("confirmation",colLabel("confirmation","Confirmation LTF"),"text",v.confirmation,{list:"confirmation-options"}));more.append(g3);
     const datalist=node("datalist");datalist.id="confirmation-options";CONFIRMATION_OPTIONS.forEach(option=>{const item=node("option");item.value=option;datalist.append(item);});more.append(datalist);
-    more.append(formInput("psycho","Comportement / Psycho","area",v.psycho),formInput("biais","Biais HTF","text",v.biais));
+    more.append(formInput("psycho",colLabel("psycho","Comportement / Psycho"),"area",v.psycho),formInput("biais",colLabel("biais","Biais HTF"),"text",v.biais));
     more.append(formInput("shotHtf","Screenshot HTF (lien)","url",v.shotHtf,{placeholder:"https://www.tradingview.com/x/…"}),formInput("shotLtf","Screenshot LTF (lien)","url",v.shotLtf,{placeholder:"https://www.tradingview.com/x/…"}));
     app.journalFields.forEach(field=>{
       const value=v.custom[field.id]===undefined||v.custom[field.id]===null?"":String(v.custom[field.id]);
@@ -2611,7 +2728,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
       else if(field.type==="number")more.append(formInput(field.id,field.label,"text",value,{inputmode:"decimal",custom:true}));
       else more.append(formInput(field.id,field.label,"text",value,{custom:true}));
     });
-    more.append(formInput("remarques","Remarques","area",v.remarques),formInput("review","Trade review","area",v.review,{placeholder:"Ce que j’ai bien fait, ce que je corrige…"}));
+    more.append(formInput("remarques",colLabel("remarques","Remarques"),"area",v.remarques),formInput("review",colLabel("review","Trade review"),"area",v.review,{placeholder:"Ce que j’ai bien fait, ce que je corrige…"}));
     frag.append(more);
     frag.append(setAction(makeButton("primary-btn","Enregistrer"),"journal-save"));
     if(draft.id)frag.append(setAction(makeButton("danger-btn","Supprimer ce trade"),"journal-delete"));
@@ -2795,8 +2912,6 @@ o.value=id;o.selected=id===prop;select.append(o);});
     try{downloadBackupBlob(blob,filename);return true;}catch(error){console.warn("Téléchargement impossible",error);showToast("Export impossible.");return false;}
   }
   // ——— Export Excel (.xlsx écrit à la main : ZIP sans compression + SpreadsheetML minimal) ———
-  const XLSX_COLUMNS = ["ID","Type"].concat(JOURNAL_COLUMNS.slice(1));
-  const XLSX_WIDTHS = [6,12,22,22,11,10,7,7,16,36,6,18,10,44,12];
   let crcTable=null;
   function crc32(bytes){
     if(!crcTable){crcTable=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcTable[n]=c>>>0;}}
@@ -2821,35 +2936,36 @@ o.value=id;o.selected=id===prop;select.append(o);});
   function excelDate(key){const p=key.split("-").map(Number);return (Date.UTC(p[0],p[1]-1,p[2])-Date.UTC(1899,11,30))/86400000;}
   function excelTime(time){const p=time.split(":").map(Number);return (p[0]*60+p[1])/1440;}
   function colName(i){let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
-  // Une ligne par trade et par FOMO évité, dans l’ordre chronologique. Colonne « Type » juste après l’ID.
+  // Une ligne par trade et par trade évité, dans l’ordre chronologique. ID et Type en tête, puis les colonnes du tableau.
+  // La raison d’un trade évité va dans « Comportement / Psycho » si la colonne est exportée, sinon dans Type.
   function xlsxJournalRows(){
-    const entries=app.journal.filter(e=>(e.kind==="trade"||e.kind==="avoided")&&e.date)
-      .slice().sort(tradeOrder);
-    return entries.map(e=>{
-      const p=e.date.split("-"),day=DAY_NAMES[new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()];
-      const date={date:e.date},time=e.time?{time:e.time}:"";
+    const cols=exportColumns(),psycho=cols.some(c=>c.id==="psycho");
+    const entries=app.journal.filter(e=>(e.kind==="trade"||e.kind==="avoided")&&e.date).slice().sort(tradeOrder);
+    const rows=entries.map(e=>{
       if(e.kind==="avoided"){
-        const reason=AVOID_REASONS.find(r=>r.id===e.reason);
-        return ["","Trade évité","","",date,day,time,"","","","","","",reason?"Retenu · "+reason.label:"Retenu",""];
+        const reason=AVOID_REASONS.find(r=>r.id===e.reason),why=reason?"Retenu · "+reason.label:"Retenu";
+        return ["",psycho||!reason?"Trade évité":"Trade évité · "+reason.label].concat(cols.map(c=>["date","jour","time"].includes(c.id)?exportValue(c,e,true):c.id==="psycho"?why:""));
       }
-      return [tradeNum(e),"Trade",e.shotHtf,e.shotLtf,date,day,time,e.sens,e.biais,e.contexte,e.smt,e.confirmation,e.r===null?"":e.r,e.psycho,e.plan];
+      return [tradeNum(e),"Trade"].concat(cols.map(c=>exportValue(c,e,true)));
     });
+    return {header:["ID","Type"].concat(cols.map(c=>c.label)),widths:[6,12].concat(cols.map(c=>c.width)),rows:rows};
   }
-  function buildJournalXlsx(rows){
+  function buildJournalXlsx(header,rows,widths){
     const cell=(value,r,c,header)=>{
       const ref=colName(c)+r;
       if(value===""||value===null||value===undefined)return "";
       if(header)return '<c r="'+ref+'" s="1" t="inlineStr"><is><t>'+xmlEsc(value)+'</t></is></c>';
       if(value&&value.date)return '<c r="'+ref+'" s="2"><v>'+excelDate(value.date)+'</v></c>';
       if(value&&value.time)return '<c r="'+ref+'" s="3"><v>'+excelTime(value.time)+'</v></c>';
-      if(typeof value==="number")return '<c r="'+ref+'"'+(c===12?' s="4"':'')+'><v>'+value+'</v></c>';
+      if(value&&value.r!==undefined)return '<c r="'+ref+'" s="4"><v>'+value.r+'</v></c>';
+      if(typeof value==="number")return '<c r="'+ref+'"><v>'+value+'</v></c>';
       return '<c r="'+ref+'" s="5" t="inlineStr"><is><t xml:space="preserve">'+xmlEsc(value)+'</t></is></c>';
     };
-    const all=[XLSX_COLUMNS].concat(rows),last=colName(XLSX_COLUMNS.length-1)+all.length;
+    const all=[header].concat(rows),last=colName(header.length-1)+all.length;
     const sheetRows=all.map((row,i)=>'<row r="'+(i+1)+'">'+row.map((v,c)=>cell(v,i+1,c,i===0)).join("")+'</row>').join("");
     const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
       '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'+
-      '<cols>'+XLSX_WIDTHS.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join("")+'</cols>'+
+      '<cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join("")+'</cols>'+
       '<sheetData>'+sheetRows+'</sheetData><autoFilter ref="A1:'+last+'"/></worksheet>';
     const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
       '<numFmts count="3"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="hh:mm"/><numFmt numFmtId="166" formatCode="0.00"/></numFmts>'+
@@ -2864,7 +2980,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
     return zipStore([
       {name:"[Content_Types].xml",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
       {name:"_rels/.rels",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
-      {name:"xl/workbook.xml",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Journal" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Journal!$A$1:$'+colName(XLSX_COLUMNS.length-1)+'$'+all.length+'</definedName></definedNames></workbook>'},
+      {name:"xl/workbook.xml",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Journal" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Journal!$A$1:$'+colName(header.length-1)+'$'+all.length+'</definedName></definedNames></workbook>'},
       {name:"xl/_rels/workbook.xml.rels",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
       {name:"xl/worksheets/sheet1.xml",text:sheet},
       {name:"xl/styles.xml",text:styles}
@@ -2874,14 +2990,14 @@ o.value=id;o.selected=id===prop;select.append(o);});
     document.getElementById("sheet-title").textContent="Exporter le journal";
     const body=document.getElementById("sheet-body"),frag=document.createDocumentFragment();
     const pending=app.journal.filter(entry=>entry.kind==="trade"&&!entry.exported).length;
-    frag.append(node("p","cfg-help","Fichier Excel : tous les trades pris et les trades évités (colonne « Type »). Copie Google Sheets : seulement les nouveaux trades, dans les 14 colonnes de ton tableau."));
+    frag.append(node("p","cfg-help","Les deux exports reprennent les colonnes du tableau (bouton « Colonnes ») : "+(exportColumns().length+1)+" colonnes, ID compris. Fichier Excel : tous les trades pris et les trades évités (colonne « Type »). Copie Google Sheets : seulement les nouveaux trades."));
     frag.append(setAction(makeButton("primary-btn","Fichier Excel (.xlsx)"),"journal-xlsx"),setAction(makeButton("secondary-btn","Copier les nouveaux trades pour Google Sheets ("+pending+")"),"journal-copy"));
     body.replaceChildren(frag);
   }
   async function exportJournalXlsx(){
-    const rows=xlsxJournalRows();if(!rows.length){showToast("Rien à exporter.");return;}
+    const x=xlsxJournalRows(),rows=x.rows;if(!rows.length){showToast("Rien à exporter.");return;}
     const trades=rows.filter(r=>r[1]==="Trade").length,avoided=rows.length-trades;
-    const ok=await shareOrDownload(buildJournalXlsx(rows),"journal-trade-legacy-"+todayNyKey()+".xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","Journal Trade Legacy");
+    const ok=await shareOrDownload(buildJournalXlsx(x.header,rows,x.widths),"journal-trade-legacy-"+todayNyKey()+".xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","Journal Trade Legacy");
     if(ok)showToast("Excel exporté : "+trades+" trade"+(trades>1?"s":"")+" · "+avoided+" trade"+(avoided>1?"s":"")+" évité"+(avoided>1?"s":"")+".");
   }
   async function copyNewTrades(){
@@ -2995,33 +3111,11 @@ o.value=id;o.selected=id===prop;select.append(o);});
     const settings=node("section","cfg-group");settings.append(cfgHeading("Journal"));
     settings.append(journalSetting("Format de la copie Google Sheets","Virgule décimale (Français) ou point (Standard) pour les R collés.","csv",settingSelect([["fr","Français"],["std","Standard"]],app.settings.csvFormat)));
     frag.append(settings);
-    const fields=node("section","cfg-group");fields.append(cfgHeading("Champs personnalisés du journal","Ils s’ajoutent au formulaire et à la sauvegarde, pas à l’export Excel."));
-    if(!app.journalFields.length)fields.append(node("p","cfg-help","Aucun champ personnalisé pour l’instant."));
-    app.journalFields.forEach(field=>{
-      const row=node("div","field-row");
-      row.append(node("span","",field.label+" · "+FIELD_TYPE_LABELS[field.type]+(field.type==="choice"&&field.options.length?" ("+field.options.join(", ")+")":"")),setAction(makeButton("mini-btn danger","Supprimer"),"jf-delete",field.id));
-      fields.append(row);
-    });
-    const add=node("div","utility-card");add.append(node("div","utility-title","Ajouter un champ"));
-    const labelInput=node("input","text-input");labelInput.id="jf-new-label";labelInput.placeholder="Nom du champ (ex. Session)";labelInput.maxLength=60;
-    const typeSelect=settingSelect(Object.entries(FIELD_TYPE_LABELS),"text");typeSelect.id="jf-new-type";typeSelect.className="select-input";
-    const optionsInput=node("input","text-input");optionsInput.id="jf-new-options";optionsInput.placeholder="Options séparées par des virgules (type Liste)";
-    [labelInput,typeSelect,optionsInput].forEach(control=>{const wrap=node("div","field");wrap.append(control);add.append(wrap);});
-    add.append(setAction(makeButton("secondary-btn","Ajouter le champ"),"jf-add"));fields.append(add);frag.append(fields);
+    // Colonnes du journal (ex-« Champs personnalisés ») : gérées dans la feuille « Colonnes » depuis 1.29.0.
+    const fields=node("section","cfg-group");fields.append(cfgHeading("Colonnes du journal","Ajoute, renomme, range ou retire les colonnes du tableau et de l’export."));
+    const n=app.journalFields.length;fields.append(node("p","cfg-help",n?n+" colonne"+(n>1?"s":"")+" à toi : "+app.journalFields.map(f=>f.label).join(", ")+".":"Aucune colonne à toi pour l’instant."));
+    fields.append(setAction(makeButton("secondary-btn","Gérer les colonnes"),"open-columns"));frag.append(fields);
     return frag;
-  }
-  function addJournalField(){
-    const label=safeText(document.getElementById("jf-new-label").value,60,""),type=document.getElementById("jf-new-type").value;
-    const options=document.getElementById("jf-new-options").value.split(",").map(v=>safeText(v,60,"")).filter(Boolean).slice(0,30);
-    if(!label){showToast("Donne un nom au champ.");return;}
-    if(!FIELD_TYPE_LABELS[type])return;
-    if(type==="choice"&&!options.length){showToast("Ajoute au moins une option, séparée par des virgules.");return;}
-    if(app.journalFields.length>=40){showToast("40 champs maximum.");return;}
-    app.journalFields.push({id:uniqueId("jf"),label:label,type:type,options:type==="choice"?options:[]});saveNow();renderConfig();showToast("Champ ajouté.");
-  }
-  function requestDeleteJournalField(id){
-    const field=app.journalFields.find(item=>item.id===id);if(!field)return;
-    confirmAction("Supprimer le champ « "+field.label+" » ?","Il disparaîtra du formulaire. Les valeurs déjà saisies restent dans la sauvegarde.",()=>{app.journalFields=app.journalFields.filter(item=>item.id!==id);app.tombstones.fields[id]=Date.now();saveNow();renderConfig();showToast("Champ supprimé.");},"Supprimer");
   }
   function applyJournalSetting(control){
     const key=control.dataset.jsetting,raw=String(control.value).trim().replace(",",".");
@@ -3584,7 +3678,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
     else if(action==="jt-filters-reset"){Object.keys(journalFilters).forEach(k=>journalFilters[k]="");render();}
     else if(action==="jcell"){if(isDesktopTable())startCellEdit(id,target.dataset.field);else openJournalForm(id);}
     else if(action==="jcell-set"){const entry=app.journal.find(e=>e.id===id);cellEdit=null;if(entry){const field=target.dataset.field;setTradeField(id,field,entry[field]===value?"":value);}}
-    else if(action==="open-columns")openSheet("columns");
+    else if(action==="open-columns"){jvEdit="";jvAdding=false;openSheet("columns");}
     else if(action==="entries-open"){entriesKind=id==="no_trade"?"no_trade":"avoided";openSheet("entries");}
     else if(action==="dash-month"){
       // Période « Mois » : les flèches du calendrier déplacent aussi la période.
@@ -3664,7 +3758,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
     else if(action==="avoided-close"){if(entriesReturn){entriesReturn=false;avoidedId=null;openSheet("entries");}else closeSheet();}
     else if(action==="avoided-open"){avoidedId=target.dataset.id;entriesReturn=activeSheet==="entries";openSheet("avoided");}
     else if(action==="journal-skip")requestDeleteJournal(target.dataset.id);
-    else if(action==="jv-move"||action==="jv-reset")journalViewAction(action,target.dataset);
+    else if(action.startsWith("jv-"))journalViewAction(action,target.dataset);
     else if(action==="avoided-delete"){if(avoidedId)requestDeleteJournal(avoidedId);}
     else if(action==="journal-xlsx"){closeSheet();void exportJournalXlsx();}
     else if(action==="journal-copy"){closeSheet();void copyNewTrades();}
@@ -3675,8 +3769,6 @@ o.value=id;o.selected=id===prop;select.append(o);});
     else if(action.startsWith("rk-"))riskConfigAction(action,target.dataset);
     else if(action==="risk-save")saveRiskSession();
     else if(action==="risk-profiles"){riskDraft=null;focusCfgGroup("risk-group");}
-    else if(action==="jf-add")addJournalField();
-    else if(action==="jf-delete")requestDeleteJournalField(target.dataset.id);
     else if(action==="copy-mark")markCopied();
     else if(action==="copy-select"){const area=document.getElementById("copy-area");if(area){area.focus();area.select();}}
     else if(action==="reset-current")requestResetCurrent();
