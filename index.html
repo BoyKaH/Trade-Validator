@@ -252,11 +252,53 @@
     .sync-steps{margin:6px 0 10px;padding-left:20px;font-size:13.5px;line-height:1.45;color:var(--gray-bb)}
     .sync-steps li{margin-bottom:5px}
     .sync-field{margin:8px 0}
-    .dash-filters{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;margin-bottom:8px}
-    .dash-filter{display:grid;gap:4px;min-width:0}.dash-filter .text-input{min-width:0;width:100%}
-    .dash-reset{width:auto;padding:0 12px;min-height:44px}
-    .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-    @media (min-width:600px){.dash-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    /* Dashboard (v1.28.0) : cartes KPI, statistiques en groupes, encart hors plan, calendrier avec semaines, trades récents. */
+    .kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
+    .kpi{border:1px solid var(--gray-2c);border-radius:12px;background:var(--gray-14);padding:10px;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+    .kpi:first-child{grid-column:1/-1}
+    .kpi-label{font-size:12px;font-weight:750;color:var(--gray-9a);line-height:1.3}
+    .kpi-value{font-size:21px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--gray-ed)}
+    .kpi-value.pos{color:var(--green-20)}.kpi-value.neg{color:var(--red-10)}
+    .kpi-sub{font-size:12.5px;color:var(--gray-9a);margin-top:3px;line-height:1.35;font-variant-numeric:tabular-nums}
+    .kpi-gauge{width:92px;height:auto;margin-top:6px;display:block}
+    .kpi-ring{width:46px;height:46px;margin-top:6px;display:block}
+    .kpi-track,.kpi-fill{fill:none;stroke-width:8;stroke-linecap:butt}.kpi-ring .kpi-track,.kpi-ring .kpi-fill{stroke-width:6}
+    .kpi-track{stroke:var(--gray-24)}.kpi-track.loss{stroke:var(--red-4)}.kpi-fill.win{stroke:var(--green-16)}
+    .kpi-bar{display:flex;width:100%;max-width:150px;height:8px;border-radius:4px;overflow:hidden;background:var(--gray-24);margin-top:10px;gap:2px}
+    .kpi-bar-win{background:var(--green-16)}.kpi-bar-loss{background:var(--red-7)}
+    .stat-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:10px 0}
+    .stat-group{border:1px solid var(--gray-2c);border-radius:12px;background:var(--gray-14);padding:10px 12px}
+    .stat-group-title{font-size:13px;font-weight:750;color:var(--gray-bb);margin-bottom:4px}
+    .stat-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--gray-1c);font-size:13.5px}
+    .stat-row-label{color:var(--gray-aa)}.stat-row-value{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--gray-ed)}
+    .stat-row-value.pos,.offplan .pos{color:var(--green-20)}.stat-row-value.neg,.offplan .neg{color:var(--red-10)}
+    .offplan-lines{display:grid;gap:5px;font-size:13.5px;line-height:1.45;color:var(--gray-c5)}
+    .offplan-text{margin:0;font-size:13.5px;color:var(--gray-aa)}
+    .offplan-warn{margin:8px 0 0;font-size:13.5px;font-weight:700;color:var(--amber-19)}
+    .dash-charts{display:grid;grid-template-columns:minmax(0,1fr)}
+    .dash-area.green{fill:var(--green);opacity:.16}
+    .dash-cal-title{text-align:center;min-width:0}.dash-cal-title .dash-card-title{margin:0}
+    .dash-cal-total{font-size:12.5px;font-weight:700;color:var(--gray-9a);margin-top:2px;font-variant-numeric:tabular-nums}
+    .dash-cal-total.pos{color:var(--green-20)}.dash-cal-total.neg{color:var(--red-10)}.dash-cal-total.flat{color:var(--blue-21)}
+    .dash-cal-dow.week{color:var(--gray-bb)}
+    .dash-cal-week{min-height:56px;border-radius:7px;background:var(--gray-12);border:1px solid var(--gray-24);padding:4px 2px;text-align:center;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+    .dash-cal-week.pos .dash-cal-r{color:var(--green-20)}.dash-cal-week.neg .dash-cal-r{color:var(--red-10)}.dash-cal-week.flat .dash-cal-r{color:var(--blue-21)}
+    .dash-cal-wr{font-size:11.5px;color:var(--gray-9a);white-space:nowrap}
+    .recent-list{display:grid;gap:4px}
+    .recent-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"num date sens r" "num badge badge r";align-items:center;gap:4px 8px;width:100%;min-height:48px;text-align:left;border:1px solid var(--gray-24);border-radius:9px;background:var(--gray-12);color:inherit;padding:6px 10px;cursor:pointer;font-size:13.5px}
+    .recent-item:hover{border-color:var(--gray-3a)}
+    .recent-num{grid-area:num;color:var(--gray-9a);font-weight:700}.recent-date{grid-area:date;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .recent-item>.sens-tag,.recent-item>.jt-dim{grid-area:sens}.recent-item>.badge{grid-area:badge;justify-self:start}.recent-r{grid-area:r;text-align:right}
+    @media (min-width:600px){
+      .kpi-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.kpi:first-child{grid-column:auto}
+      .stat-groups{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .recent-item{grid-template-columns:44px 170px 90px minmax(0,1fr) auto;grid-template-areas:"num date sens badge r"}
+    }
+    @media (min-width:720px){
+      .journal-view.dash{max-width:980px}
+      .dash-charts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dash-charts .dash-card{margin:0}
+    }
+    @media (max-width:599px){.dash-cal-wr{display:none}.dash-cal{gap:2px}.dash-cal-cell,.dash-cal-week{padding:3px 1px}}
     .dash-card{border:1px solid var(--gray-2c);border-radius:12px;background:var(--gray-14);padding:12px;margin:10px 0}
     .dash-card-title{font-size:13px;font-weight:750;letter-spacing:.01em;color:var(--gray-bb);margin-bottom:8px}
     .dash-plot{position:relative}
@@ -273,11 +315,12 @@
     .dash-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
     .dash-cal-head .dash-card-title{margin:0;text-transform:capitalize}
     .dash-nav{min-width:44px;min-height:40px;border:1px solid var(--gray-33);border-radius:9px;background:var(--gray-1c);color:var(--text);font-size:20px;font-weight:800}
-    .dash-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:8px}
+    .dash-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.1fr);gap:3px;margin-top:8px}
     .dash-cal-dow{font-size:12px;font-weight:800;color:var(--gray-8f);text-align:center;padding:2px 0}
     .dash-cal-cell{min-height:56px;border-radius:7px;background:var(--gray-19);padding:4px 3px;text-align:center;min-width:0;overflow:hidden}
     .dash-cal-cell.empty{background:transparent}
-    .dash-cal-cell.pos{background:var(--green-bg)}.dash-cal-cell.neg{background:var(--red-bg)}.dash-cal-cell.flat{background:var(--gray-24)}
+    .dash-cal-cell.pos{background:var(--green-bg)}.dash-cal-cell.neg{background:var(--red-bg)}.dash-cal-cell.flat{background:var(--blue-3)}
+
     .dash-cal-cell.today{outline:1px solid var(--gray-66)}
     .dash-cal-day{font-size:12px;color:var(--gray-9a);font-weight:700}
     .dash-cal-r{font-size:12px;font-weight:750;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1397,7 +1440,7 @@
   let currentView = "validator";
   let journalDraft = null;
   let journalTab = "list";
-  const dashState = {from:"",to:"",month:""};
+  const dashState = {month:""};
   let copyPayload = null;
   let toiCache = {key:"",value:null};
   function pad2(n){return String(n).padStart(2,"0");}
@@ -1707,8 +1750,8 @@
     if(key!==tradeNumCache.key)tradeNumCache={key:key,map:new Map(trades.map((t,i)=>[t.id,i+1]))};
     return tradeNumCache.map.get(entry.id)||"";
   }
-  function journalStats(){
-    const trades=app.journal.filter(entry=>entry.kind==="trade"),groups={ok:{n:0,r:0,rn:0,w:0,l:0},bad:{n:0,r:0,rn:0,w:0,l:0},none:{n:0,r:0,rn:0,w:0,l:0}};
+  function journalStats(list){
+    const trades=list||app.journal.filter(entry=>entry.kind==="trade"),groups={ok:{n:0,r:0,rn:0,w:0,l:0},bad:{n:0,r:0,rn:0,w:0,l:0},none:{n:0,r:0,rn:0,w:0,l:0}};
     // Winrate par catégorie, comme le Dashboard : trades avec R et date seulement, 0 R exclus du winrate (v1.19.0).
     trades.forEach(entry=>{const category=entry.auto?entry.auto.category:"none",g=groups[category];g.n++;g.r+=entry.r||0;
       if(entry.r!==null&&entry.date){g.rn++;if(entry.r>0)g.w++;else if(entry.r<0)g.l++;}});
@@ -1734,13 +1777,17 @@
     const rs=trades.map(entry=>entry.r),n=rs.length,wins=rs.filter(r=>r>0),losses=rs.filter(r=>r<0);
     const sum=rs.reduce((a,b)=>a+b,0),mean=n?sum/n:null,sumWin=wins.reduce((a,b)=>a+b,0),sumLoss=losses.reduce((a,b)=>a+b,0);
     let sharpe=null;if(n>=2){const variance=rs.reduce((a,r)=>a+(r-mean)*(r-mean),0)/(n-1);if(variance>0)sharpe=mean/Math.sqrt(variance);}
-    let cum=0,peak=0,maxDd=0,streak=0,maxStreak=0;const curve=[];
+    let cum=0,peak=0,maxDd=0,streak=0,maxStreak=0,winStreak=0,maxWinStreak=0;const curve=[];
     trades.forEach(entry=>{
       cum+=entry.r;peak=Math.max(peak,cum);const dd=cum-peak;maxDd=Math.max(maxDd,-dd);
+      // Séries max : un BE remet les deux à zéro (comme l’Excel).
       streak=entry.r<0?streak+1:0;maxStreak=Math.max(maxStreak,streak);
+      winStreak=entry.r>0?winStreak+1:0;maxWinStreak=Math.max(maxWinStreak,winStreak);
       curve.push({entry:entry,cum:cum,dd:dd});
     });
     return {
+      w:wins.length,l:losses.length,be:n-wins.length-losses.length,sumWin:sumWin,sumLoss:sumLoss,maxWinStreak:maxWinStreak,
+      avgWin:wins.length?sumWin/wins.length:null,avgLoss:losses.length?sumLoss/losses.length:null,
       n:n,sum:sum,winrate:wins.length+losses.length?wins.length/(wins.length+losses.length):null,expectancy:mean,
       profitFactor:losses.length?sumWin/Math.abs(sumLoss):null,pfInfinite:!losses.length&&wins.length>0,sharpe:sharpe,
       rr:wins.length&&losses.length?(sumWin/wins.length)/(Math.abs(sumLoss)/losses.length):null,maxDd:maxDd,maxStreak:maxStreak,curve:curve
@@ -1752,8 +1799,10 @@
   const MONTH_NAMES=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   function monthLabel(key){const p=key.split("-");return MONTH_NAMES[Number(p[1])-1]+" "+p[0];}
   function svgEl(tag,attrs){const el=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.keys(attrs||{}).forEach(k=>el.setAttribute(k,attrs[k]));return el;}
-  function renderCurveChart(title,curve,key,tone,description){
-    const box=node("section","dash-card");box.append(node("div","dash-card-title",title));
+  let svgUid=0;
+  // opts (v1.28.0) : tip(point) = texte de l’infobulle, end = libellé de fin d’axe, split = aire verte au-dessus de 0, rouge en dessous.
+  function renderCurveChart(title,curve,key,tone,description,opts){
+    const o=opts||{},box=node("section","dash-card");box.append(node("div","dash-card-title",title));
     if(!curve.length){box.append(node("p","empty-copy","Aucun trade sur la période."));return box;}
     const values=[0].concat(curve.map(point=>point[key])),W=360,H=170,L=30,R=8,T=10,B=22;
     let min=Math.min(0,...values),max=Math.max(0,...values);if(max===min){max+=1;min-=key==="dd"?1:0;}
@@ -1766,10 +1815,17 @@
       const label=svgEl("text",{x:L-6,y:yy+4,class:"dash-axis","text-anchor":"end"});label.textContent=fmtNum(v,Math.abs(step)<1?1:0);svg.append(label);
     }
     const pts=values.map((v,i)=>x(i)+","+y(v)).join(" ");
-    if(key==="dd")svg.append(svgEl("polygon",{points:x(0)+","+y(0)+" "+pts+" "+x(values.length-1)+","+y(0),class:"dash-area "+tone}));
+    const areaPts=x(0)+","+y(0)+" "+pts+" "+x(values.length-1)+","+y(0);
+    if(key==="dd")svg.append(svgEl("polygon",{points:areaPts,class:"dash-area "+tone}));
+    if(o.split){
+      // Aire colorée : vert au-dessus de 0, rouge en dessous (deux découpes de la même aire).
+      const id="dc"+(++svgUid),defs=svgEl("defs"),up=svgEl("clipPath",{id:id+"u"}),down=svgEl("clipPath",{id:id+"d"});
+      up.append(svgEl("rect",{x:0,y:0,width:W,height:y(0)}));down.append(svgEl("rect",{x:0,y:y(0),width:W,height:H}));defs.append(up,down);svg.append(defs);
+      svg.append(svgEl("polygon",{points:areaPts,class:"dash-area green","clip-path":"url(#"+id+"u)"}),svgEl("polygon",{points:areaPts,class:"dash-area red","clip-path":"url(#"+id+"d)"}));
+    }
     svg.append(svgEl("polyline",{points:pts,class:"dash-line "+tone}));
     const lastLabel=svgEl("text",{x:x(0),y:H-6,class:"dash-axis"});lastLabel.textContent="Départ";svg.append(lastLabel);
-    const endLabel=svgEl("text",{x:W-R,y:H-6,class:"dash-axis","text-anchor":"end"});endLabel.textContent="Trade "+curve.length;svg.append(endLabel);
+    const endLabel=svgEl("text",{x:W-R,y:H-6,class:"dash-axis","text-anchor":"end"});endLabel.textContent=o.end?o.end(curve.length):"Trade "+curve.length;svg.append(endLabel);
     const cross=svgEl("line",{y1:T,y2:H-B,class:"dash-cross"}),dot=svgEl("circle",{r:5,class:"dash-dot "+tone});cross.style.display=dot.style.display="none";
     svg.append(cross,dot);
     const tip=node("div","dash-tip");tip.hidden=true;
@@ -1779,52 +1835,187 @@
       const i=Math.max(0,Math.min(values.length-1,Math.round((px-L)/((W-L-R)/Math.max(1,values.length-1)))));
       cross.setAttribute("x1",x(i));cross.setAttribute("x2",x(i));dot.setAttribute("cx",x(i));dot.setAttribute("cy",y(values[i]));cross.style.display=dot.style.display="";
       const point=i?curve[i-1]:null;
-      tip.textContent=point?"#"+(tradeNum(point.entry)||"–")+" · "+fmtDate(point.entry.date)+" · "+fmtR(point.entry.r)+" → "+(key==="dd"?"drawdown ":"cumul ")+fmtR(values[i]):"Départ · 0 R";
+      tip.textContent=point?(o.tip?o.tip(point):"#"+(tradeNum(point.entry)||"–")+" · "+fmtDate(point.entry.date)+" · "+fmtR(point.entry.r)+" → "+(key==="dd"?"drawdown ":"cumul ")+fmtR(values[i])):"Départ · 0 R";
       tip.hidden=false;tip.style.left=Math.min(Math.max(0,(x(i)/W)*rect.width-70),rect.width-150)+"px";
     });
     svg.addEventListener("pointerleave",hide);
     const plot=node("div","dash-plot");plot.append(svg,tip);box.append(plot);return box;
   }
   function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw||1))),f=raw/p;return (f<=1.5?1:f<=3?2:f<=7?5:10)*p;}
+  // ——— Dashboard (v1.28.0) : période commune avec le journal, tout en R ———
+  // Tous les chiffres viennent de dashboardStats() (fonction pure, vérifiable via PTV.dashStats()).
+  function groupByDay(trades){
+    const days=new Map();trades.forEach(e=>{const d=days.get(e.date)||{date:e.date,r:0,n:0,w:0,l:0};d.r+=e.r;d.n++;if(e.r>0)d.w++;else if(e.r<0)d.l++;days.set(e.date,d);});
+    return [...days.values()].sort((a,b)=>a.date.localeCompare(b.date));
+  }
+  function dashboardStats(rated,allRated){
+    const s=tradeStats(rated),days=groupByDay(rated);
+    // Courbe jour par jour : cumul et drawdown à la clôture de chaque jour tradé.
+    let cum=0,peak=0;const dayCurve=days.map(d=>{cum+=d.r;peak=Math.max(peak,cum);return {day:d,cum:cum,dd:cum-peak};});
+    // Mois de la sélection qui ont au moins un trade.
+    const months=new Map();rated.forEach(e=>{const k=monthKey(e.date),m=months.get(k)||{key:k,r:0,n:0,w:0,l:0};m.r+=e.r;m.n++;if(e.r>0)m.w++;else if(e.r<0)m.l++;months.set(k,m);});
+    const ml=[...months.values()],decided=ml.filter(m=>m.w+m.l);
+    const monthStats={count:ml.length,avgR:ml.length?ml.reduce((a,m)=>a+m.r,0)/ml.length:null,avgN:ml.length?ml.reduce((a,m)=>a+m.n,0)/ml.length:null,
+      losing:ml.filter(m=>m.r<0).length,under50:decided.filter(m=>m.w/(m.w+m.l)<0.5).length,decided:decided.length};
+    // Off plan = « Plan respecté : Non » ; dans le plan = « Oui » ; non renseigné = ni l’un ni l’autre.
+    const off=rated.filter(e=>e.plan==="Non"),inPlan=rated.filter(e=>e.plan==="Oui"),so=tradeStats(off),si=tradeStats(inPlan);
+    const offPlan={n:off.length,share:rated.length?off.length/rated.length:null,sum:so.sum,winrate:so.winrate,inN:inPlan.length,inWinrate:si.winrate,without:s.sum-so.sum,blank:rated.length-off.length-inPlan.length};
+    // Séries en cours, toujours sur tous les trades (pas la période) : trades sans perte (un BE ne casse pas), jours sans journée perdante.
+    const every=allRated||rated;let tradeRun=0;for(let i=every.length-1;i>=0&&every[i].r>=0;i--)tradeRun++;
+    const allDays=groupByDay(every);let dayRun=0;for(let i=allDays.length-1;i>=0&&allDays[i].r>=0;i--)dayRun++;
+    return {s:s,days:days,dayCurve:dayCurve,months:monthStats,offPlan:offPlan,current:{trades:tradeRun,days:dayRun}};
+  }
   function renderDashboard(wrap){
-    const all=ratedTrades(),from=dashState.from,to=dashState.to;
-    const filtered=all.filter(entry=>(!from||entry.date>=from)&&(!to||entry.date<=to)),s=tradeStats(filtered);
-    const filters=node("div","dash-filters");
-    [["from","Début analyse",from],["to","Fin analyse",to]].forEach(([key,label,value])=>{
-      const field=node("label","dash-filter");field.append(node("span","field-label",label));
-      const input=node("input","text-input");input.type="date";input.value=value;input.dataset.dash=key;field.append(input);filters.append(field);
+    wrap.classList.add("dash");
+    wrap.append(renderPeriodPicker("dash"));
+    // Carte Discipline et tuiles par verdict (déplacées depuis Journal › Trades en 1.28.0). La Discipline reste sur tout le journal.
+    renderDisciplineCard(wrap);
+    const range=periodRange(periodStates.dash),inRange=sortedTrades().filter(e=>inPeriod(e.date,range));
+    wrap.append(renderVerdictTiles(inRange));
+    const gaps=inRange.filter(hasPlanGap).length;
+    if(gaps)wrap.append(node("p","journal-summary",gaps+" écart"+(gaps>1?"s":"")+" entre plan déclaré et verdict."));
+    const rated=inRange.filter(e=>e.r!==null&&e.date),all=ratedTrades(),d=dashboardStats(rated,all),s=d.s;
+    const missing=inRange.length-rated.length;
+    if(missing)wrap.append(node("p","journal-summary",missing+" trade"+(missing>1?"s":"")+" sans résultat en R ou sans date : non compté"+(missing>1?"s":"")+" dans les statistiques."));
+    wrap.append(renderKpiCards(d),renderStatGroups(d),renderOffPlan(d.offPlan));
+    const charts=node("div","dash-charts");
+    charts.append(renderCurveChart("R cumulés, jour par jour",d.dayCurve,"cum","green","Courbe des R cumulés à la fin de chaque jour tradé",
+      {split:true,end:n=>n+" jour"+(n>1?"s":"")+" tradé"+(n>1?"s":""),tip:p=>frDateText(p.day.date)+" · "+p.day.n+" trade"+(p.day.n>1?"s":"")+" · "+fmtR(p.day.r)+" → cumul "+fmtR(p.cum)}));
+    charts.append(renderCurveChart("Drawdown (R), trade par trade",s.curve,"dd","red","Drawdown en R depuis le plus haut"));
+    wrap.append(charts,renderCalendar(all),renderMonthTable(all),renderRecentTrades());
+  }
+  function renderVerdictTiles(trades){
+    const stats=journalStats(trades),tiles=node("div","stat-tiles");
+    // Nombre de trades, part des trades, puis winrate et R de la catégorie (v1.19.0, demande de Pierre : voir l’impact du process).
+    [["ok","Conformes"],["bad","Hors process"],["none","Sans validation"]].forEach(([key,label])=>{
+      const group=stats.groups[key],tile=node("div","stat-tile "+key),decided=group.w+group.l;
+      const perf=node("div","stat-tile-perf");perf.append(node("span","","WR "+(decided?Math.round(group.w*100/decided)+" %":"—")));if(group.rn)perf.append(node("span","stat-tile-r"+(group.r>0?" pos":group.r<0?" neg":""),fmtR(group.r)));
+      tile.append(node("div","stat-tile-label",label),node("div","stat-tile-value",String(group.n)),node("div","stat-tile-sub",stats.total?Math.round(group.n*100/stats.total)+" % des trades":"—"),perf);tiles.append(tile);
     });
-    const reset=setAction(makeButton("secondary-btn dash-reset","Tout"),"dash-reset");reset.disabled=!from&&!to;filters.append(reset);
-    wrap.append(filters);
-    const missing=sortedTrades().length-all.length;
-    if(missing)wrap.append(node("p","journal-summary",missing+" trade"+(missing>1?"s":"")+" sans résultat en R ou sans date : non compté"+(missing>1?"s":"")+"."));
-    const kpis=node("div","stat-tiles dash-kpis");
-    [["Nombre de trades",String(s.n)],["Winrate",fmtPct(s.winrate)],["Expectancy",s.expectancy===null?"—":fmtR(s.expectancy)],["Profit factor",s.pfInfinite?"∞":fmtNum(s.profitFactor)],
-     ["Sharpe par trade",fmtNum(s.sharpe)],["RR moyen",fmtNum(s.rr)],["Drawdown max",s.n?fmtNum(s.maxDd)+" R":"—"],["Pertes consécutives max",String(s.maxStreak)]]
-      .forEach(([label,value])=>{const tile=node("div","stat-tile");tile.append(node("div","stat-tile-label",label),node("div","stat-tile-value",value));kpis.append(tile);});
-    wrap.append(kpis,node("p","journal-summary","Winrate hors 0 R. Sharpe non annualisé. RR moyen = gain moyen / perte moyenne. Total : "+(s.n?fmtR(s.sum):"0 R")+"."));
-    wrap.append(renderCurveChart("R cumulés",s.curve,"cum","green","Courbe des R cumulés, trade par trade"));
-    wrap.append(renderCurveChart("Drawdown (R)",s.curve,"dd","red","Drawdown en R depuis le plus haut"));
-    wrap.append(renderCalendar(all),renderMonthTable(all));
+    return tiles;
+  }
+  function kpiCard(label,value,tip,tone){
+    const card=node("section","kpi"+(tone?" "+tone:""));card.title=tip;
+    card.append(node("div","kpi-label",label),node("div","kpi-value",value));return card;
+  }
+  function toneOf(v){return v>0?"pos":v<0?"neg":"";}
+  function renderKpiCards(d){
+    const s=d.s,box=node("div","kpi-grid");
+    // 1. Net R
+    const net=kpiCard("Net R",s.n?fmtR(s.sum):"0 R","Somme des R de la période (trades avec R et date).");
+    net.querySelector(".kpi-value").className="kpi-value "+toneOf(s.sum);net.append(node("div","kpi-sub",s.n+" trade"+(s.n>1?"s":"")));box.append(net);
+    // 2. Win rate : jauge demi-cercle (part des gagnants parmi gagnants + perdants ; les BE ne comptent pas).
+    const wr=kpiCard("Win rate",fmtPct(s.winrate),"Trades gagnants ÷ (gagnants + perdants). Les BE (0 R) ne comptent pas.");
+    const g=svgEl("svg",{viewBox:"0 0 100 56",class:"kpi-gauge","aria-hidden":"true"}),arc="M10 50 A40 40 0 0 1 90 50";
+    g.append(svgEl("path",{d:arc,class:"kpi-track"+(s.w+s.l?" loss":""),pathLength:100}));
+    if(s.winrate)g.append(svgEl("path",{d:arc,class:"kpi-fill win",pathLength:100,"stroke-dasharray":(s.winrate*100).toFixed(1)+" 100"}));
+    wr.insertBefore(g,wr.querySelector(".kpi-value"));wr.append(node("div","kpi-sub",s.w+" W · "+s.l+" L · "+s.be+" BE"));box.append(wr);
+    // 3. Gain moyen / perte moyenne : ratio et barre vert / rouge.
+    const ratio=kpiCard("Gain moyen / perte moyenne",s.rr===null?"—":fmtNum(s.rr),"Gain moyen des trades gagnants ÷ perte moyenne des perdants (en valeur absolue). C’est le « RR moyen ».");
+    const bar=node("div","kpi-bar");bar.setAttribute("aria-hidden","true");
+    if(s.avgWin!==null||s.avgLoss!==null){const a=s.avgWin||0,b=Math.abs(s.avgLoss||0),t=a+b||1,gw=node("span","kpi-bar-win"),lw=node("span","kpi-bar-loss");gw.style.flexGrow=String(a/t);lw.style.flexGrow=String(b/t);bar.append(gw,lw);}
+    ratio.append(bar,node("div","kpi-sub",(s.avgWin===null?"—":fmtR(s.avgWin))+" · "+(s.avgLoss===null?"—":fmtR(s.avgLoss))));box.append(ratio);
+    // 4. Profit factor : anneau (part des gains dans gains + pertes) et drawdown max.
+    const pf=kpiCard("Profit factor",s.pfInfinite?"∞":fmtNum(s.profitFactor),"Somme des gains ÷ somme des pertes. Au-dessus de 1, le système gagne plus qu’il ne perd. Drawdown max : la plus forte baisse depuis un plus haut, en R.");
+    const ring=svgEl("svg",{viewBox:"0 0 40 40",class:"kpi-ring","aria-hidden":"true"}),total=s.sumWin+Math.abs(s.sumLoss);
+    ring.append(svgEl("circle",{cx:20,cy:20,r:15,class:"kpi-track"+(total?" loss":""),pathLength:100}));
+    if(total&&s.sumWin)ring.append(svgEl("circle",{cx:20,cy:20,r:15,class:"kpi-fill win",pathLength:100,"stroke-dasharray":(s.sumWin/total*100).toFixed(1)+" 100",transform:"rotate(-90 20 20)"}));
+    pf.insertBefore(ring,pf.querySelector(".kpi-value"));pf.append(node("div","kpi-sub","Drawdown max "+(s.n?fmtNum(s.maxDd)+" R":"—")));box.append(pf);
+    // 5. Série en cours (tous les trades).
+    const run=kpiCard("Série en cours",String(d.current.trades)+" trade"+(d.current.trades>1?"s":""),"Trades d’affilée sans perte jusqu’au dernier (un BE ne casse pas la série), et jours tradés d’affilée sans journée perdante. Sur tous les trades, pas seulement la période.");
+    run.append(node("div","kpi-sub","sans perte · "+d.current.days+" jour"+(d.current.days>1?"s":"")+" sans journée perdante"));box.append(run);
+    return box;
+  }
+  function renderStatGroups(d){
+    const s=d.s,m=d.months,box=node("div","stat-groups");
+    const group=(title,rows)=>{const g=node("section","stat-group");g.append(node("h3","stat-group-title",title));
+      rows.forEach(([label,value,tip,tone])=>{const r=node("div","stat-row");r.title=tip;r.append(node("span","stat-row-label",label),node("span","stat-row-value"+(tone?" "+tone:""),value));g.append(r);});return g;};
+    box.append(group("Performance",[
+      ["Expectancy",s.expectancy===null?"—":fmtR(s.expectancy),"R moyen par trade : ce que rapporte un trade en moyenne.",toneOf(s.expectancy||0)],
+      ["Profit factor",s.pfInfinite?"∞":fmtNum(s.profitFactor),"Somme des gains ÷ somme des pertes."],
+      ["Sharpe par trade",fmtNum(s.sharpe),"R moyen ÷ écart-type des R (non annualisé). Plus il est haut, plus les résultats sont réguliers."]
+    ]),group("Gagnants vs perdants",[
+      ["Gain moyen",s.avgWin===null?"—":fmtR(s.avgWin),"Moyenne des trades gagnants.","pos"],
+      ["Perte moyenne",s.avgLoss===null?"—":fmtR(s.avgLoss),"Moyenne des trades perdants.","neg"],
+      ["Série gagnante max",String(s.maxWinStreak),"Le plus de gains d’affilée (un BE remet à zéro)."],
+      ["Série perdante max",String(s.maxStreak),"Le plus de pertes d’affilée (un BE remet à zéro)."]
+    ]),group("Mois",[
+      ["R moyen par mois",m.avgR===null?"—":fmtR(m.avgR),"Somme des R ÷ nombre de mois avec au moins un trade.",toneOf(m.avgR||0)],
+      ["Trades moyens par mois",m.avgN===null?"—":fmtNum(m.avgN,1),"Nombre de trades ÷ nombre de mois avec au moins un trade."],
+      ["Mois perdants",m.losing+" / "+m.count,"Mois dont la somme des R est négative, sur les mois tradés."],
+      ["Mois sous 50 % de WR",m.under50+" / "+m.decided,"Mois dont le win rate (hors BE) est sous 50 %, sur les mois avec au moins un gain ou une perte."]
+    ]));
+    return box;
+  }
+  // Encart Off plan : trades « Plan respecté : Non ». Un gain hors plan reste hors plan.
+  function renderOffPlan(o){
+    const box=node("section","dash-card offplan");box.append(node("div","dash-card-title","Hors plan (« Plan respecté : Non »)"));
+    if(!o.n){box.append(node("p","offplan-text","Aucun trade hors plan sur la période."+(o.blank?" "+o.blank+" trade"+(o.blank>1?"s":"")+" sans « Plan respecté » renseigné.":"")));return box;}
+    const verb=o.sum<0?"ont coûté":o.sum>0?"ont rapporté":"n’ont rien changé :";
+    const lines=node("div","offplan-lines");
+    lines.append(node("div","",o.n+" trade"+(o.n>1?"s":"")+" hors plan ("+fmtPct(o.share)+" des trades) "+verb+" "+fmtR(o.sum).replace(/^\+/,"")+"."));
+    lines.append(node("div","","Win rate hors plan "+fmtPct(o.winrate)+" contre "+fmtPct(o.inWinrate)+" dans le plan ("+o.inN+" trade"+(o.inN>1?"s":"")+")."));
+    const without=node("div","");without.append(document.createTextNode("Résultat sans eux : "),node("strong",toneOf(o.without),fmtR(o.without)));lines.append(without);
+    box.append(lines);
+    if(o.sum>0)box.append(node("p","offplan-warn","Ça reste hors plan : ne t’y habitue pas. Un gain hors plan renforce la mauvaise habitude."));
+    if(o.blank)box.append(node("p","journal-summary",o.blank+" trade"+(o.blank>1?"s":"")+" sans « Plan respecté » renseigné, compté"+(o.blank>1?"s":"")+" nulle part ici."));
+    return box;
+  }
+  // Calendrier (tous les trades) : R, nombre et WR par jour, total par semaine à droite. Suit le mois choisi quand la période est « Mois ».
+  function calendarMonth(){
+    const st=periodStates.dash;
+    if(st.kind==="month")return periodRange(st).from.slice(0,7);
+    return dashState.month||monthKey(todayNyKey());
   }
   function renderCalendar(all){
-    const today=ymd(newYorkParts(new Date())),month=dashState.month||monthKey(today),box=node("section","dash-card");
-    const head=node("div","dash-cal-head");
-    head.append(setAction(makeButton("dash-nav","‹","Mois précédent"),"dash-month","-1"),node("div","dash-card-title",monthLabel(month)),setAction(makeButton("dash-nav","›","Mois suivant"),"dash-month","1"));
-    box.append(head);
-    const days={};all.filter(entry=>monthKey(entry.date)===month).forEach(entry=>{const d=days[entry.date]||(days[entry.date]={r:0,n:0});d.r+=entry.r;d.n++;});
-    const grid=node("div","dash-cal");["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].forEach(d=>grid.append(node("div","dash-cal-dow",d)));
+    const today=todayNyKey(),month=calendarMonth(),box=node("section","dash-card");
     const p=month.split("-").map(Number),first=new Date(Date.UTC(p[0],p[1]-1,1)),count=new Date(Date.UTC(p[0],p[1],0)).getUTCDate();
-    for(let i=0;i<(first.getUTCDay()+6)%7;i++)grid.append(node("div","dash-cal-cell empty"));
-    let monthR=0,monthN=0;
-    for(let day=1;day<=count;day++){
-      const key=month+"-"+String(day).padStart(2,"0"),d=days[key],cell=node("div","dash-cal-cell"+(d?(d.r>0?" pos":d.r<0?" neg":" flat"):"")+(key===today?" today":""));
-      cell.append(node("div","dash-cal-day",String(day)));
-      if(d){monthR+=d.r;monthN+=d.n;cell.append(node("div","dash-cal-r",fmtR(d.r)),node("div","dash-cal-n",d.n+" trade"+(d.n>1?"s":"")));cell.title=fmtR(d.r)+" · "+d.n+" trade"+(d.n>1?"s":"");}
-      grid.append(cell);
+    const days={};groupByDay(all.filter(entry=>monthKey(entry.date)===month)).forEach(d=>days[d.date]=d);
+    const traded=Object.values(days),monthR=traded.reduce((a,d)=>a+d.r,0),monthN=traded.reduce((a,d)=>a+d.n,0);
+    const head=node("div","dash-cal-head"),title=node("div","dash-cal-title");
+    title.append(node("div","dash-card-title",monthLabel(month)),node("div","dash-cal-total",(monthN?fmtR(monthR):"0 R")+" · "+traded.length+" jour"+(traded.length>1?"s":"")+" tradé"+(traded.length>1?"s":"")+" · "+monthN+" trade"+(monthN>1?"s":"")));
+    if(monthN)title.lastChild.classList.add(toneOf(monthR)||"flat");
+    head.append(setAction(makeButton("dash-nav","‹","Mois précédent"),"dash-month","-1"),title,setAction(makeButton("dash-nav","›","Mois suivant"),"dash-month","1"));
+    box.append(head);
+    const grid=node("div","dash-cal");["Lun","Mar","Mer","Jeu","Ven","Sam","Dim","Sem."].forEach((d,i)=>grid.append(node("div","dash-cal-dow"+(i===7?" week":""),d)));
+    const lead=(first.getUTCDay()+6)%7,cellsTotal=Math.ceil((lead+count)/7)*7;
+    let week={r:0,n:0};
+    const fmtShort=r=>{const v=Math.round(r*100)/100;return (v>0?"+":"")+String(v).replace(".",",");};
+    for(let i=0;i<cellsTotal;i++){
+      const day=i-lead+1;
+      if(day<1||day>count)grid.append(node("div","dash-cal-cell empty"));
+      else{
+        const key=month+"-"+pad2(day),d=days[key],cell=node("div","dash-cal-cell"+(d?(d.r>0?" pos":d.r<0?" neg":" flat"):"")+(key===today?" today":""));
+        cell.append(node("div","dash-cal-day",String(day)));
+        if(d){
+          const wr=d.w+d.l?Math.round(d.w*100/(d.w+d.l))+" %":"—";
+          week.r+=d.r;week.n+=d.n;
+          cell.append(node("div","dash-cal-r",fmtShort(d.r)),node("div","dash-cal-n",d.n+" tr."),node("div","dash-cal-wr","WR "+wr));
+          cell.title=frDateText(key)+" : "+fmtR(d.r)+" · "+d.n+" trade"+(d.n>1?"s":"")+" · WR "+wr+" (hors BE)";
+        }
+        grid.append(cell);
+      }
+      if(i%7===6){
+        const w=node("div","dash-cal-week"+(week.n?(week.r>0?" pos":week.r<0?" neg":" flat"):""));
+        if(week.n){w.append(node("div","dash-cal-r",fmtShort(week.r)),node("div","dash-cal-n",week.n+" tr."));w.title="Semaine : "+fmtR(week.r)+" · "+week.n+" trade"+(week.n>1?"s":"");}
+        grid.append(w);week={r:0,n:0};
+      }
     }
-    box.append(grid,node("p","journal-summary","Bilan du mois : "+fmtR(monthR)+" · "+monthN+" trade"+(monthN>1?"s":"")+". Calendrier sur tous les trades (sans filtre de dates)."));
+    box.append(grid,node("p","journal-summary","Vert = jour gagnant, rouge = jour perdant, bleu = jour à 0 R. Calendrier sur tous les trades (pas seulement la période)."));
     return box;
+  }
+  function renderRecentTrades(){
+    const box=node("section","dash-card"),list=node("div","recent-list"),recent=sortedTrades().slice(-8).reverse();
+    box.append(node("div","dash-card-title","Trades récents"));
+    if(!recent.length)list.append(node("p","empty-copy","Aucun trade."));
+    recent.forEach(entry=>{
+      const category=tradeCategory(entry),num=tradeNum(entry),b=setAction(makeButton("recent-item","","Ouvrir la fiche du trade #"+num),"journal-open",entry.id);
+      b.append(node("span","recent-num","#"+(num||"–")),node("span","recent-date",(entry.date?frDateText(entry.date):"—")+" · "+fmtAmPm(entry.time)),
+        entry.sens?node("span","sens-tag "+entry.sens.toLowerCase(),(entry.sens==="Long"?"▲ ":"▼ ")+entry.sens):node("span","jt-dim","—"),
+        node("span","badge "+category,categoryLabel(category)),node("span","jt-r recent-r"+(entry.r===null?" unknown":entry.r>0?" pos":entry.r<0?" neg":" be"),rText(entry.r)));
+      list.append(b);
+    });
+    box.append(list);return box;
   }
   function renderMonthTable(all){
     const box=node("section","dash-card");box.append(node("div","dash-card-title","Bilan mensuel · 12 derniers mois"));
@@ -1834,7 +2025,8 @@
     for(let i=0;i<12;i++){
       const key=shiftMonth(current,-i),s=tradeStats(all.filter(entry=>monthKey(entry.date)===key)),row=node("tr");
       const cells=[monthLabel(key),String(s.n),s.n?fmtR(s.sum):"—",fmtPct(s.winrate),s.expectancy===null?"—":fmtR(s.expectancy),s.n?fmtNum(s.maxDd)+" R":"—"];
-      cells.forEach((text,j)=>{const td=node("td",j===2&&s.n?(s.sum>0?"pos":s.sum<0?"neg":""):"",text);row.append(td);});
+      // WR sous 50 % en rouge (v1.28.0).
+      cells.forEach((text,j)=>{const td=node("td",j===2&&s.n?(s.sum>0?"pos":s.sum<0?"neg":""):j===3&&s.winrate!==null&&s.winrate<0.5?"neg":"",text);row.append(td);});
       if(!s.n)row.className="muted";tbody.append(row);
     }
     table.append(thead,tbody);const scroller=node("div","dash-table-wrap");scroller.append(table);box.append(scroller);return box;
@@ -1853,23 +2045,13 @@
       wrap.append(n);
     }
     if(journalTab==="dash"){renderDashboard(wrap);frag.append(wrap);return;}
-    renderDisciplineCard(wrap);
-    const stats=journalStats(),tiles=node("div","stat-tiles");
-    // Nombre de trades, part des trades, puis winrate et R de la catégorie (v1.19.0, demande de Pierre : voir l’impact du process).
-    [["ok","Conformes"],["bad","Hors process"],["none","Sans validation"]].forEach(([key,label])=>{
-      const group=stats.groups[key],tile=node("div","stat-tile "+key),decided=group.w+group.l;
-      const perf=node("div","stat-tile-perf");perf.append(node("span","","WR "+(decided?Math.round(group.w*100/decided)+" %":"—")));if(group.rn)perf.append(node("span","stat-tile-r"+(group.r>0?" pos":group.r<0?" neg":""),fmtR(group.r)));
-      tile.append(node("div","stat-tile-label",label),node("div","stat-tile-value",String(group.n)),node("div","stat-tile-sub",stats.total?Math.round(group.n*100/stats.total)+" % des trades":"—"),perf);tiles.append(tile);
-    });
-    wrap.append(tiles);
-    if(stats.gaps)wrap.append(node("p","journal-summary",stats.gaps+" écart"+(stats.gaps>1?"s":"")+" entre plan déclaré et verdict."));
-    // Tableau des trades pris (v1.27.0) : trades évités et sessions sans trade n’y figurent plus (compteurs dans la carte Discipline).
+    // Tableau des trades pris (v1.27.0). La carte Discipline et les tuiles par verdict sont dans le Dashboard depuis 1.28.0.
     wrap.classList.add("wide");wrap.append(renderJournalTable());frag.append(wrap);
   }
   // ——— Journal en tableau (v1.27.0) ———
   // Période réutilisable : le journal l’utilise ici, le Dashboard la reprendra en 1.28.0. En mémoire, comme dashState.
   const PERIOD_KINDS=[["day","Jour"],["week","Semaine"],["month","Mois"],["year","Année"],["all","Depuis le début"],["custom","Personnalisé"]];
-  const periodStates={journal:{kind:"all",offset:0,from:"",to:""}};
+  const periodStates={journal:{kind:"all",offset:0,from:"",to:""},dash:{kind:"all",offset:0,from:"",to:""}};
   function keyToUtc(key){const p=String(key).split("-").map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]));}
   function utcToKey(d){return d.getUTCFullYear()+"-"+pad2(d.getUTCMonth()+1)+"-"+pad2(d.getUTCDate());}
   function addDaysKey(key,n){const d=keyToUtc(key);d.setUTCDate(d.getUTCDate()+n);return utcToKey(d);}
@@ -3202,8 +3384,12 @@
     else if(action==="jcell"){if(isDesktopTable())startCellEdit(id,target.dataset.field);else openJournalForm(id);}
     else if(action==="jcell-set"){const entry=app.journal.find(e=>e.id===id);cellEdit=null;if(entry){const field=target.dataset.field;setTradeField(id,field,entry[field]===value?"":value);}}
     else if(action==="entries-open"){entriesKind=id==="no_trade"?"no_trade":"avoided";openSheet("entries");}
-    else if(action==="dash-reset"){dashState.from="";dashState.to="";render();}
-    else if(action==="dash-month"){dashState.month=shiftMonth(dashState.month||monthKey(ymd(newYorkParts(new Date()))),Number(id)||0);render();haptic(6);}
+    else if(action==="dash-month"){
+      // Période « Mois » : les flèches du calendrier déplacent aussi la période.
+      if(periodStates.dash.kind==="month")periodStates.dash.offset=(Number(periodStates.dash.offset)||0)+(Number(id)||0);
+      else dashState.month=shiftMonth(calendarMonth(),Number(id)||0);
+      render();haptic(6);
+    }
   });
   document.getElementById("main-content").addEventListener("input",event=>{
     // Période personnalisée : JJ/MM/AAAA, prise en compte dès que la date est complète et valide (ou effacée).
@@ -3221,8 +3407,7 @@
   document.getElementById("main-content").addEventListener("change",event=>{
     if(event.target.dataset&&event.target.dataset.contextField){const setup=setupFor();logVerdict(setup,getVerdict(setup),false);}
     if(event.target.dataset&&event.target.dataset.jfilter&&event.target.dataset.jfilter in journalFilters){journalFilters[event.target.dataset.jfilter]=String(event.target.value);const k=event.target.dataset.jfilter;render();const s=document.querySelector('[data-jfilter="'+k+'"]');if(s)s.focus({preventScroll:true});return;}
-    const dashKey=event.target.dataset&&event.target.dataset.dash;
-    if(dashKey==="from"||dashKey==="to"){const v=String(event.target.value||"");dashState[dashKey]=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:"";render();}
+    // Ancien filtre début / fin du Dashboard remplacé par la période commune (v1.28.0).
   });
   document.getElementById("main-content").addEventListener("keydown",event=>{
     if(event.key==="Enter"&&event.target.dataset&&event.target.dataset.contextField){event.preventDefault();event.target.blur();}
@@ -3400,7 +3585,8 @@
     migrateV4ToV5:migrateV4ToV5,
     makeBackup:()=>clone(makeBackupPayload()),validateBackup:raw=>clone(validateBackupRoot(raw)),exportBackup:exportBackup,isStandalone:isStandaloneMode,
     upcomingToiAlerts:()=>clone(upcomingToiAlerts()),syncAndroidToiNotifications:syncAndroidToiNotifications,
-    lookupVerdict:(date,time)=>clone(lookupVerdict(date,time)),journalStats:()=>clone(journalStats()),journalRows:()=>clone(journalRows(sortedTrades()))
+    lookupVerdict:(date,time)=>clone(lookupVerdict(date,time)),journalStats:()=>clone(journalStats()),journalRows:()=>clone(journalRows(sortedTrades())),
+    dashStats:()=>{const d=dashboardStats(ratedTrades(),ratedTrades());d.s.curve=d.s.curve.length;return clone(d);}
   };
   </script>
 </body>
