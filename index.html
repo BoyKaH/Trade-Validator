@@ -20,6 +20,7 @@
       --orange:#e3a33f;--orange-bg:#271b08;--green:#3ed29f;--green-bg:#08241a;
       --violet-bg:#17142b;--premium:#64d8ff;--premium-bg:#071f35;
       --sel-border:var(--gray-aa);--sel-bg:var(--gray-2c);--sel-text:var(--gray-ff);
+      --sens-long:var(--blue-21);--sens-long-bg:var(--blue-2);--sens-long-border:var(--blue-5);--sens-short:var(--violet-1);--sens-short-bg:var(--violet-bg);--sens-short-border:var(--blue-11);
       --safe-top:max(12px,env(safe-area-inset-top));--safe-bottom:max(12px,env(safe-area-inset-bottom));
       --gray-12:#121212;--gray-14:#141414;--gray-16:#161616;--gray-19:#191919;--gray-1c:#1c1c1c;--gray-24:#242424;--gray-2c:#2c2c2c;--gray-33:#333333;--gray-3a:#3a3a3a;--gray-44:#444444;--gray-55:#555555;--gray-66:#666666;--gray-7a:#7a7a7a;--gray-8f:#8f8f8f;--gray-9a:#9a9a9a;--gray-aa:#aaaaaa;--gray-bb:#bbbbbb;--gray-c5:#c5c5c5;--gray-d0:#d0d0d0;--gray-dd:#dddddd;--gray-ed:#ededed;--gray-ff:#ffffff;--blue-1:#0f1822;--blue-2:#0b1c29;--blue-3:#071f35;--blue-4:#14304d;--blue-5:#1d4a75;--blue-6:#24527f;--blue-7:#3b5566;--blue-8:#2d5578;--blue-9:#365f73;--blue-10:#2a6c8f;--blue-11:#52478e;--blue-12:#5b518f;--blue-13:#7f8c95;--blue-14:#8c9aa4;--blue-15:#9fb0bb;--blue-16:#64b4ff;--blue-17:#7fb5e6;--blue-18:#a79af4;--blue-19:#64d8ff;--blue-20:#91b9f2;--blue-21:#8cc4f5;--blue-22:#8ad8fa;--blue-23:#9fdcff;--blue-24:#b9dcf5;--blue-25:#cfe6ff;--green-1:#0a1c15;--green-2:#08251b;--green-3:#173f31;--green-4:#24352e;--green-5:#174e3b;--green-6:#176347;--green-7:#1e654c;--green-8:#25694f;--green-9:#267758;--green-10:#356a58;--green-11:#26785c;--green-12:#376f5c;--green-13:#298162;--green-14:#4d8e76;--green-15:#7d968c;--green-16:#3ed29f;--green-17:#8fa89e;--green-18:#66d3ac;--green-19:#8fb3a5;--green-20:#68d6af;--green-21:#70dbb3;--green-22:#b8c9c2;--green-23:#9fe3c8;--green-24:#c9f5e3;--green-25:#dff9ef;--green-26:#e8fff7;--amber-1:#1c1406;--amber-2:#271c08;--amber-3:#2a2110;--amber-4:#322207;--amber-5:#3a2a0a;--amber-6:#5a3d0c;--amber-7:#624417;--amber-8:#76501b;--amber-9:#79591e;--amber-10:#8a6420;--amber-11:#9a7127;--amber-12:#9a8a68;--amber-13:#c9a24a;--amber-14:#d7a04a;--amber-15:#e3a33f;--amber-16:#f0a73a;--amber-17:#e1a84e;--amber-18:#d1ae62;--amber-19:#f0c36a;--amber-20:#efc774;--amber-21:#f5cf7f;--amber-22:#f3d48a;--amber-23:#f3e3bf;--red-1:#1f0b0b;--red-2:#2a0e0e;--red-3:#6d2a2a;--red-4:#7b3030;--red-5:#8b3636;--red-6:#9a3939;--red-7:#ef6464;--red-8:#c98f8f;--red-9:#d28c8c;--red-10:#ef8080;--red-11:#f48a8a;--red-12:#ff9393;--red-13:#f29b9b;--red-14:#e0b5b5;--red-15:#ffb0b0;--violet-1:#d398e6;
     }
@@ -308,6 +309,75 @@
     .badge{display:inline-block;flex:0 0 auto;font-size:11.5px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;padding:3px 6px;border-radius:5px;background:var(--gray-2c);color:var(--gray-bb)}
     .badge.ok{background:var(--green-2);color:var(--green-20)}.badge.bad{background:var(--red-2);color:var(--red-10)}.badge.none{background:var(--gray-24);color:var(--gray-bb)}.badge.skip{background:var(--gray-24);color:var(--gray-dd)}.badge.gap{background:var(--amber-4);color:var(--amber-15);margin-right:6px}.badge.avoided{background:var(--green-2);color:var(--green-20)}
     .journal-item.avoided{border-color:var(--green-7)}.journal-item.alert{border-color:var(--amber-10);background:var(--amber-1)}
+    /* Journal en tableau (v1.27.0). Téléphone : Date, Heure, Sens, R ; le reste (.jt-x) sur ordi seulement. */
+    button.disc-stat.as-btn{border:0;background:none;color:inherit;cursor:pointer;border-radius:8px;min-height:44px;padding-top:2px;padding-bottom:4px}
+    button.disc-stat.as-btn:hover{background:var(--green-1)}
+    .disc-stat-link{font-size:12px;font-weight:700;color:var(--green-20);margin-top:3px}
+    .jt-section{margin-top:12px}
+    .jt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+    .jt-title{font-size:15px;font-weight:750;color:var(--gray-dd)}
+    .jt-tools{display:flex;gap:6px}.jt-tools .secondary-btn{width:auto;margin:0;min-height:42px;padding:0 14px}
+    .period{margin-bottom:8px}
+    .period-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+    .period-btn{min-height:40px;border:1px solid var(--gray-33);border-radius:9px;background:var(--gray-16);color:var(--gray-aa);font-size:13px;font-weight:700;padding:0 6px;cursor:pointer}
+    .period-btn[aria-pressed="true"]{border-color:var(--sel-border);background:var(--sel-bg);color:var(--sel-text)}
+    .period-line{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:40px}
+    .period-label{font-size:13.5px;font-weight:700;color:var(--gray-c5);text-transform:none}
+    .period-nav{min-width:44px;min-height:40px;border:1px solid var(--gray-33);border-radius:9px;background:var(--gray-1c);color:var(--text);font-size:19px;font-weight:800;cursor:pointer}
+    .period-now{min-height:40px;border:0;background:none;color:var(--gray-aa);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer}
+    .period-field{display:grid;gap:3px;flex:1 1 130px;min-width:0}.period-field .field-label{margin:0}
+    .jt-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:8px}
+    .jt-filter{min-height:40px;padding:6px 8px;font-size:13.5px;margin:0;min-width:0}.jt-filter.active{border-color:var(--sel-border);color:var(--sel-text)}
+    .jt-reset{grid-column:1/-1;min-height:40px;border:0;background:none;color:var(--gray-aa);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer}
+    .jt-wrap{border:1px solid var(--gray-2c);border-radius:11px;background:var(--gray-14)}
+    .jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;font-variant-numeric:tabular-nums}
+    .jt th{position:sticky;top:0;z-index:2;background:var(--gray-19);text-align:left;font-size:12px;font-weight:750;color:var(--gray-9a);padding:8px 8px;border-bottom:1px solid var(--gray-2c);white-space:nowrap}
+    .jt thead th:first-child{border-top-left-radius:11px}.jt thead th:last-child{border-top-right-radius:11px}
+    .jt td{padding:0 8px;height:44px;border-bottom:1px solid var(--gray-1c);white-space:nowrap;vertical-align:middle;color:var(--gray-dd)}
+    .jt-row{cursor:pointer}.jt-row:hover td{background:var(--gray-16)}
+    .jt-row.alert td{background:var(--amber-1)}.jt-row.alert:hover td{background:var(--amber-2)}
+    .jt-sort{border:0;background:none;color:inherit;font:inherit;padding:4px 0;min-height:32px;cursor:pointer;white-space:nowrap}.jt-sort:hover{color:var(--gray-dd)}
+    .jt th[aria-sort] .jt-sort{color:var(--gray-ed)}
+    .jt-link{border:0;background:none;color:inherit;font:inherit;padding:0;min-height:40px;cursor:pointer;text-align:left}
+    .jt-open-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid transparent;border-radius:8px;background:none;color:var(--gray-9a);cursor:pointer}.jt-open-btn:hover{border-color:var(--gray-3a);color:var(--gray-ed)}
+    .jt-c-num{color:var(--gray-9a)}
+    .jt-c-r,.jt th.jt-c-r{text-align:right}
+    .jt-r{font-weight:750}.jt-r.pos{color:var(--green-20)}.jt-r.neg{color:var(--red-10)}.jt-r.be{color:var(--gray-c5)}.jt-r.unknown{color:var(--gray-8f);font-weight:650}
+    .jt-dim{color:var(--gray-7a)}
+    .sens-tag{display:inline-block;font-size:12px;font-weight:750;padding:3px 7px;border-radius:6px;border:1px solid}
+    .sens-tag.long{color:var(--sens-long);background:var(--sens-long-bg);border-color:var(--sens-long-border)}
+    .sens-tag.short{color:var(--sens-short);background:var(--sens-short-bg);border-color:var(--sens-short-border)}
+    .jt-smt{color:var(--blue-21);font-weight:700}
+    .jt-gap{margin:0 0 0 6px}
+    .jt-trunc{display:inline-block;max-width:180px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}.jt-wide .jt-trunc{max-width:260px}
+    .jt-shot{display:inline-flex;align-items:center;gap:3px;min-height:36px;margin-right:8px;color:var(--gray-c5);font-size:12.5px;font-weight:700;text-decoration:none}.jt-shot:hover{color:var(--gray-ff)}.jt-shot .ico{width:15px;height:15px}
+    .jt-edit{cursor:pointer}
+    @media (min-width:720px){.jt-edit:hover{box-shadow:inset 0 0 0 1px var(--gray-44)}}
+    .jt-editing,.jt-row:hover .jt-editing{background:var(--gray-1c);box-shadow:inset 0 0 0 1px var(--sel-border)}
+    .jt-input{width:84px;min-height:34px;border:1px solid var(--gray-55);border-radius:7px;background:var(--gray-12);color:var(--gray-ff);padding:4px 7px;text-align:right}
+    .jt-seg{display:inline-flex;gap:4px}
+    .jt-seg-btn{min-height:32px;min-width:48px;border:1px solid var(--gray-3a);border-radius:7px;background:var(--gray-19);color:var(--gray-bb);font-size:12.5px;font-weight:750;cursor:pointer}
+    .jt-seg-btn[aria-pressed="true"]{border-color:var(--sel-border);background:var(--sel-bg);color:var(--sel-text)}
+    .jt-empty td{white-space:normal;height:auto;padding:18px 12px;text-align:center;color:var(--gray-8f);line-height:1.5}
+    .jt-add-row td{padding:4px 6px;height:auto;border-bottom:0}
+    .jt-add{width:100%;min-height:42px;border:1px dashed var(--gray-3a);border-radius:8px;background:none;color:var(--gray-aa);font-size:13.5px;font-weight:700;text-align:left;padding:0 10px;cursor:pointer}.jt-add:hover{color:var(--gray-ed);border-color:var(--gray-55)}
+    .jt tfoot td{height:auto;padding:9px 10px;background:var(--gray-19);border-top:1px solid var(--gray-2c);border-bottom:0;border-radius:0 0 11px 11px}
+    .jt-sum{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;font-weight:700;color:var(--gray-c5)}
+    .jt-hint{font-size:12.5px;color:var(--gray-8f);margin:6px 2px 0}
+    @media (max-width:719px){
+      .jt .jt-x,.jt-hint{display:none}
+      .jt td{padding:0 7px}.jt th{padding:8px 7px}
+      .jt-tools .jt-export{padding:0 12px}
+    }
+    @media (min-width:720px){
+      .jt-new-top{display:none}
+      .journal-view.wide{max-width:none}.journal-view.wide>:not(.jt-section){max-width:760px;margin-left:auto;margin-right:auto}
+      .period{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.period-kinds{display:flex;flex-wrap:wrap}.period-btn{padding:0 11px}.period-line{margin-top:0}
+      .jt-filters{grid-template-columns:repeat(4,minmax(0,200px)) auto;justify-content:start}.jt-reset{grid-column:auto}
+      .jt-wrap{max-height:calc(100vh - 190px);overflow:auto}
+      .jt tfoot td{position:sticky;bottom:0;z-index:2}
+      .jt-c-open{width:44px;padding-right:0!important}
+    }
     .lookup-box{border:1px solid var(--gray-3a);border-radius:11px;background:var(--gray-12);padding:10px 11px;margin-bottom:12px;font-size:13px;line-height:1.45;color:var(--gray-bb)}
     .lookup-box.ok{border-color:var(--green-7);background:var(--green-1)}.lookup-box.bad{border-color:var(--red-4);background:var(--red-1)}.lookup-box.none{border-color:var(--gray-55)}
     .lookup-title{font-size:14.5px;font-weight:750;color:var(--gray-ed);margin-bottom:3px}
@@ -904,6 +974,8 @@
       smt:["Oui","Non"].includes(raw&&raw.smt)?raw.smt:"",confirmation:safeText(raw&&raw.confirmation,80,""),r:r,
       psycho:safeText(raw&&raw.psycho,2000,""),plan:["Oui","Non"].includes(raw&&raw.plan)?raw.plan:"",
       shotHtf:safeText(raw&&raw.shotHtf,400,""),shotLtf:safeText(raw&&raw.shotLtf,400,""),exported:!!(raw&&raw.exported),
+      // Fiche du trade (v1.27.0) : remarques libres et revue d’après trade.
+      remarques:safeText(raw&&raw.remarques,4000,""),review:safeText(raw&&raw.review,4000,""),
       lossAt:Number.isFinite(Number(raw&&raw.lossAt))&&Number(raw.lossAt)>0?Number(raw.lossAt):null,
       auto:normalizeLookup(raw&&raw.auto),custom:{}
     });
@@ -1123,7 +1195,7 @@
       syncState.running=false;
       // Rafraîchit aussi le validateur (bandeau du jour, points), sauf pendant la saisie d’un champ.
       const typing=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-      if(journalSignature()!==before&&!activeSheet&&(currentView==="journal"||!typing))render();
+      if(journalSignature()!==before&&!activeSheet&&!cellEdit&&(currentView==="journal"||!typing))render();
       if(activeSheet==="config")renderConfig();
       if(syncState.again){syncState.again=false;scheduleSync(1500);}
     }
@@ -1791,51 +1863,316 @@
     });
     wrap.append(tiles);
     if(stats.gaps)wrap.append(node("p","journal-summary",stats.gaps+" écart"+(stats.gaps>1?"s":"")+" entre plan déclaré et verdict."));
-    const actions=node("div","journal-actions");
-    actions.append(setAction(makeButton("primary-btn","+ Ajouter un trade"),"journal-new"),setAction(makeButton("secondary-btn","Exporter"),"journal-export"));
-    wrap.append(actions);
-    const entries=app.journal.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)||String(b.createdAt).localeCompare(String(a.createdAt)));
-    const list=node("div","journal-list");
-    if(!entries.length)list.append(node("p","empty-copy","Aucune entrée. Touche « Trade évité » en bas quand tu te retiens d’entrer (FOMO, trade impulsif). Remplis le journal après chaque trade : l’appli retrouve le verdict affiché à ton heure d’entrée."));
-    entries.forEach(entry=>{
-      if(entry.kind==="no_trade"){
-        const item=setAction(makeButton("journal-item","","Session sans trade du "+fmtDate(entry.date)+" — toucher pour supprimer"),"journal-skip",entry.id),top=node("div","journal-item-top");
-        top.append(node("span","",fmtDate(entry.date)+" · "+entry.time+" NY"),node("span","badge skip","Pas de setup"),node("span","journal-item-r","0 trade"));
-        item.append(top,node("div","journal-item-sub","Bonne décision · "+(entry.summary||"")));list.append(item);return;
-      }
-      if(entry.kind==="avoided"){
-        const reason=AVOID_REASONS.find(r=>r.id===entry.reason);
-        const item=setAction(makeButton("journal-item avoided","","Trade évité du "+fmtDate(entry.date)+" — toucher pour modifier"),"avoided-open",entry.id),top=node("div","journal-item-top");
-        top.append(node("span","",fmtDate(entry.date)+" · "+entry.time+" NY"),node("span","badge avoided","Trade évité"),node("span","journal-item-r",reason?reason.label:""));
-        item.append(top,node("div","journal-item-sub","Retenu"));list.append(item);return;
-      }
-      const category=entry.auto?entry.auto.category:"none",item=setAction(makeButton("journal-item"+(category==="none"?" alert":""),"","Modifier le trade "+tradeNum(entry)),"journal-open",entry.id),top=node("div","journal-item-top");
-      top.append(node("span","","#"+(tradeNum(entry)||"–")+" · "+fmtDate(entry.date)+" "+entry.time+" NY"+(entry.sens?" · "+entry.sens:"")),node("span","badge "+category,categoryLabel(category)));
-      top.append(node("span","journal-item-r"+(entry.r>0?" pos":entry.r<0?" neg":""),entry.r===null?"R ?":fmtR(entry.r)));
-      const sub=node("div","journal-item-sub");
-      if(hasPlanGap(entry))sub.append(node("span","badge gap","Écart"));
-      sub.append(document.createTextNode(entry.biais||entry.contexte||entry.psycho||"—"));
-      item.append(top,sub);list.append(item);
+    // Tableau des trades pris (v1.27.0) : trades évités et sessions sans trade n’y figurent plus (compteurs dans la carte Discipline).
+    wrap.classList.add("wide");wrap.append(renderJournalTable());frag.append(wrap);
+  }
+  // ——— Journal en tableau (v1.27.0) ———
+  // Période réutilisable : le journal l’utilise ici, le Dashboard la reprendra en 1.28.0. En mémoire, comme dashState.
+  const PERIOD_KINDS=[["day","Jour"],["week","Semaine"],["month","Mois"],["year","Année"],["all","Depuis le début"],["custom","Personnalisé"]];
+  const periodStates={journal:{kind:"all",offset:0,from:"",to:""}};
+  function keyToUtc(key){const p=String(key).split("-").map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]));}
+  function utcToKey(d){return d.getUTCFullYear()+"-"+pad2(d.getUTCMonth()+1)+"-"+pad2(d.getUTCDate());}
+  function addDaysKey(key,n){const d=keyToUtc(key);d.setUTCDate(d.getUTCDate()+n);return utcToKey(d);}
+  // Bornes AAAA-MM-JJ (jour NY) de la période ; vides = sans limite. Semaine = lundi → dimanche.
+  function periodRange(st){
+    const today=todayNyKey(),off=Number(st.offset)||0;
+    if(st.kind==="day"){const k=addDaysKey(today,off);return {from:k,to:k,label:DAY_NAMES[keyToUtc(k).getUTCDay()]+" "+frDateText(k)};}
+    if(st.kind==="week"){const mon=addDaysKey(today,-((keyToUtc(today).getUTCDay()+6)%7)+7*off),sun=addDaysKey(mon,6);return {from:mon,to:sun,label:"Semaine du "+fmtDate(mon)+" au "+frDateText(sun)};}
+    if(st.kind==="month"){const m=shiftMonth(monthKey(today),off),last=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate();return {from:m+"-01",to:m+"-"+pad2(last),label:monthLabel(m)};}
+    if(st.kind==="year"){const y=Number(today.slice(0,4))+off;return {from:y+"-01-01",to:y+"-12-31",label:"Année "+y};}
+    if(st.kind==="custom")return {from:st.from,to:st.to,label:(st.from?"Du "+frDateText(st.from):"Depuis le début")+(st.to?" au "+frDateText(st.to):" à aujourd’hui")};
+    return {from:"",to:"",label:"Tous les trades"};
+  }
+  function inPeriod(date,range){return (!range.from||!!date&&date>=range.from)&&(!range.to||!!date&&date<=range.to);}
+  function renderPeriodPicker(scope){
+    const st=periodStates[scope],range=periodRange(st),box=node("div","period"),row=node("div","period-kinds");
+    row.setAttribute("role","group");row.setAttribute("aria-label","Période");
+    PERIOD_KINDS.forEach(([id,label])=>{const b=setAction(makeButton("period-btn",label),"period-kind",id);b.dataset.scope=scope;b.setAttribute("aria-pressed",String(st.kind===id));row.append(b);});
+    box.append(row);
+    const line=node("div","period-line");
+    if(["day","week","month","year"].includes(st.kind)){
+      const prev=setAction(makeButton("period-nav","‹","Période précédente"),"period-shift","-1"),next=setAction(makeButton("period-nav","›","Période suivante"),"period-shift","1");
+      prev.dataset.scope=next.dataset.scope=scope;line.append(prev,node("span","period-label",range.label),next);
+      if(st.offset){const back=setAction(makeButton("period-now","Revenir à aujourd’hui"),"period-shift","0");back.dataset.scope=scope;line.append(back);}
+    }else if(st.kind==="custom"){
+      [["from","Début"],["to","Fin"]].forEach(([key,label])=>{
+        const field=node("label","period-field"),input=node("input","text-input");field.append(node("span","field-label",label));
+        frDateInput(input,st[key]);input.id="period-"+scope+"-"+key;input.dataset.period=key;input.dataset.scope=scope;field.append(input);line.append(field);
+      });
+    }else line.append(node("span","period-label",range.label));
+    box.append(line);return box;
+  }
+  function periodAction(action,scope,id){
+    const st=periodStates[scope];if(!st)return;
+    if(action==="period-kind"){if(!PERIOD_KINDS.some(k=>k[0]===id))return;st.kind=id;st.offset=0;}
+    else if(action==="period-shift")st.offset=id==="0"?0:(Number(st.offset)||0)+(Number(id)||0);
+    render();haptic(6);
+  }
+  // Filtres, tri et édition : en mémoire seulement.
+  const journalFilters={sens:"",verdict:"",plan:"",dow:""};
+  const journalSort={key:"date",dir:"desc"};
+  let cellEdit=null;
+  const JOURNAL_FILTERS=[
+    ["sens","Sens",[["","Sens : tous"],["Long","Long"],["Short","Short"]]],
+    ["verdict","Verdict",[["","Verdict : tous"],["ok","Conforme"],["bad","Hors process"],["none","Sans validation"]]],
+    ["plan","Plan respecté",[["","Plan : tous"],["Oui","Plan respecté : Oui"],["Non","Plan respecté : Non"],["vide","Plan non renseigné"]]],
+    ["dow","Jour de la semaine",[["","Jour : tous"],["1","Lundi"],["2","Mardi"],["3","Mercredi"],["4","Jeudi"],["5","Vendredi"],["0","Dimanche"]]]
+  ];
+  function tradeDow(entry){return entry.date?keyToUtc(entry.date).getUTCDay():-1;}
+  function tradeCategory(entry){return entry.auto?entry.auto.category:"none";}
+  function journalTableRows(){
+    const range=periodRange(periodStates.journal),f=journalFilters;
+    return app.journal.filter(e=>e.kind==="trade"&&inPeriod(e.date,range)&&(!f.sens||e.sens===f.sens)&&(!f.verdict||tradeCategory(e)===f.verdict)
+      &&(!f.plan||(f.plan==="vide"?!e.plan:e.plan===f.plan))&&(f.dow===""||String(tradeDow(e))===f.dow));
+  }
+  const VERDICT_ORDER={ok:0,bad:1,none:2};
+  const JOURNAL_SORT_DEFAULT={date:"desc",r:"desc",sens:"asc",jour:"asc",verdict:"asc"};
+  function sortJournalRows(rows){
+    const dir=journalSort.dir==="asc"?1:-1;
+    const val={r:e=>e.r,sens:e=>e.sens?(e.sens==="Long"?0:1):null,jour:e=>{const d=tradeDow(e);return d<0?null:(d+6)%7;},verdict:e=>VERDICT_ORDER[tradeCategory(e)]}[journalSort.key];
+    return rows.slice().sort((a,b)=>{
+      if(!val)return dir*tradeOrder(a,b);
+      const va=val(a),vb=val(b);
+      // Valeur vide toujours en bas ; à égalité, le plus récent d’abord.
+      if(va===null||vb===null)return va===vb?-tradeOrder(a,b):va===null?1:-1;
+      return dir*(va-vb)||-tradeOrder(a,b);
     });
-    wrap.append(list);frag.append(wrap);
+  }
+  // Heure NY en AM / PM, comme dans le champ heure de Pierre.
+  function fmtAmPm(time){
+    const m=/^(\d{2}):(\d{2})$/.exec(String(time||""));if(!m)return "—";
+    const h=Number(m[1]);return ((h%12)||12)+":"+m[2]+" "+(h<12?"AM":"PM");
+  }
+  function safeUrl(url){return /^https?:\/\/\S+$/i.test(String(url||"").trim())?String(url).trim():"";}
+  const OPEN_ICON='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M8 13h8M8 17h5"/></svg>';
+  const LINK_ICON='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+  // Colonnes : mobile = visibles sur téléphone (Date, Heure, Sens, R) ; edit = modifiables dans la cellule sur ordi.
+  function journalColumns(){
+    const cols=[
+      {id:"open",label:"Fiche"},{id:"num",label:"#"},{id:"date",label:"Date",sort:"date",mobile:true},{id:"jour",label:"Jour",sort:"jour"},
+      {id:"time",label:"Heure (NY)",mobile:true},{id:"sens",label:"Sens",sort:"sens",mobile:true,edit:["Long","Short"]},{id:"r",label:"R",sort:"r",mobile:true,edit:"r"},
+      {id:"verdict",label:"Verdict",sort:"verdict"},{id:"plan",label:"Plan respecté",edit:["Oui","Non"]},{id:"biais",label:"Biais HTF",text:true},
+      {id:"contexte",label:"Contexte HTF et Liq",text:true,wide:true},{id:"smt",label:"SMT",edit:["Oui","Non"]},{id:"confirmation",label:"Confirmation LTF",text:true},
+      {id:"psycho",label:"Comportement / Psycho",text:true,wide:true},{id:"shots",label:"Screenshots"}
+    ];
+    app.journalFields.forEach(field=>cols.push({id:"custom:"+field.id,label:field.label,custom:field.id,text:true}));
+    return cols;
+  }
+  function isDesktopTable(){return !!(window.matchMedia&&window.matchMedia("(min-width:720px)").matches);}
+  function rText(r){return r===null?"R ?":r===0?"BE":fmtR(r);}
+  function renderCellValue(col,entry){
+    const span=(cls,text)=>node("span",cls,text);
+    if(col.id==="sens")return entry.sens?span("sens-tag "+entry.sens.toLowerCase(),(entry.sens==="Long"?"▲ ":"▼ ")+entry.sens):span("jt-dim","—");
+    if(col.id==="r")return span("jt-r"+(entry.r===null?" unknown":entry.r>0?" pos":entry.r<0?" neg":" be"),rText(entry.r));
+    if(col.id==="plan"){
+      const box=document.createDocumentFragment();box.append(entry.plan?span("",entry.plan):span("jt-dim","—"));
+      if(hasPlanGap(entry))box.append(span("badge gap jt-gap","Écart"));return box;
+    }
+    if(col.id==="smt")return entry.smt?span(entry.smt==="Oui"?"jt-smt":"",entry.smt):span("jt-dim","—");
+    return span("jt-dim","—");
+  }
+  function renderCellEditor(col,entry){
+    if(col.edit==="r"){
+      const input=node("input","jt-input");input.type="text";input.inputMode="decimal";input.autocomplete="off";input.setAttribute("aria-label","Résultat en R du trade #"+tradeNum(entry));
+      input.value=entry.r===null?"":String(entry.r).replace(".",",");input.placeholder="ex. 2 ou -1";
+      input.addEventListener("keydown",event=>{
+        if(event.key==="Enter"){event.preventDefault();commitRCell(entry.id,input.value);}
+        else if(event.key==="Escape"){event.preventDefault();event.stopPropagation();cancelCellEdit();}
+      });
+      input.addEventListener("blur",()=>commitRCell(entry.id,input.value));
+      return input;
+    }
+    const row=node("div","jt-seg");row.setAttribute("role","group");row.setAttribute("aria-label",col.label+" du trade #"+tradeNum(entry));
+    col.edit.forEach(option=>{const b=setAction(makeButton("jt-seg-btn",option),"jcell-set",entry.id);b.dataset.field=col.id;b.dataset.value=option;b.setAttribute("aria-pressed",String(entry[col.id]===option));row.append(b);});
+    return row;
+  }
+  function renderJournalTable(){
+    const section=node("section","jt-section"),head=node("div","jt-head"),tools=node("div","jt-tools");
+    head.append(node("h2","jt-title","Trades"));
+    tools.append(setAction(makeButton("secondary-btn jt-new-top","+ Nouveau trade"),"journal-new"),setAction(makeButton("secondary-btn jt-export","Exporter"),"journal-export"));
+    head.append(tools);section.append(head,renderPeriodPicker("journal"));
+    const filters=node("div","jt-filters");
+    JOURNAL_FILTERS.forEach(([key,label,options])=>{
+      const select=node("select","select-input jt-filter"+(journalFilters[key]?" active":""));select.dataset.jfilter=key;select.setAttribute("aria-label",label);
+      options.forEach(([value,text])=>{const o=node("option","",text);o.value=value;o.selected=journalFilters[key]===value;select.append(o);});
+      filters.append(select);
+    });
+    if(Object.values(journalFilters).some(Boolean))filters.append(setAction(makeButton("jt-reset","Retirer les filtres"),"jt-filters-reset"));
+    section.append(filters);
+    const total=app.journal.filter(e=>e.kind==="trade").length,rows=sortJournalRows(journalTableRows()),cols=journalColumns(),desktop=isDesktopTable();
+    const scroller=node("div","jt-wrap"),table=node("table","jt"),thead=node("thead"),hr=node("tr");
+    table.append(Object.assign(node("caption","sr-only"),{textContent:"Trades du journal, une ligne par trade"}));
+    cols.forEach(col=>{
+      const th=node("th","jt-c-"+col.id.replace(/[^\w-]/g,"_")+(col.mobile?"":" jt-x")+(col.wide?" jt-wide":""));th.scope="col";
+      if(col.sort){
+        const active=journalSort.key===col.sort,b=setAction(makeButton("jt-sort",col.label),"jt-sort",col.sort);
+        if(active){b.append(node("span","jt-arrow",journalSort.dir==="desc"?" ↓":" ↑"));th.setAttribute("aria-sort",journalSort.dir==="desc"?"descending":"ascending");}
+        b.setAttribute("aria-label","Trier par "+col.label.toLowerCase());th.append(b);
+      }else if(col.id==="open")th.append(node("span","sr-only","Fiche"));
+      else th.textContent=col.label;
+      hr.append(th);
+    });
+    thead.append(hr);table.append(thead);
+    const tbody=node("tbody");
+    if(!rows.length){
+      const tr=node("tr","jt-empty"),td=node("td","",total?"Aucun trade sur cette période ou avec ces filtres.":"Aucun trade. Remplis le journal après chaque trade : l’appli retrouve le verdict affiché à ton heure d’entrée. Les trades évités se comptent dans la carte Discipline.");
+      td.colSpan=cols.length;tr.append(td);tbody.append(tr);
+    }
+    rows.forEach(entry=>{
+      const category=tradeCategory(entry),num=tradeNum(entry),tr=setAction(node("tr","jt-row"+(category==="none"?" alert":"")),"journal-open",entry.id);
+      cols.forEach(col=>{
+        const td=node("td","jt-c-"+col.id.replace(/[^\w-]/g,"_")+(col.mobile?"":" jt-x")+(col.wide?" jt-wide":""));
+        if(col.id==="open"){const b=setAction(makeButton("jt-open-btn","","Ouvrir la fiche du trade #"+num),"journal-open",entry.id);b.innerHTML=OPEN_ICON;td.append(b);}
+        else if(col.id==="num")td.textContent=String(num||"–");
+        else if(col.id==="date")td.append(setAction(makeButton("jt-link",entry.date?frDateText(entry.date):"—","Ouvrir la fiche du trade #"+num+(entry.date?" du "+frDateText(entry.date):"")),"journal-open",entry.id));
+        else if(col.id==="jour"){const d=tradeDow(entry);td.textContent=d<0?"—":DAY_NAMES[d];}
+        else if(col.id==="time")td.textContent=fmtAmPm(entry.time);
+        else if(col.id==="verdict")td.append(node("span","badge "+category,categoryLabel(category)));
+        else if(col.id==="shots"){
+          [["HTF",entry.shotHtf],["LTF",entry.shotLtf]].forEach(([label,url])=>{
+            const href=safeUrl(url);if(!href)return;
+            const a=node("a","jt-shot");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.title="Screenshot "+label;a.setAttribute("aria-label","Ouvrir le screenshot "+label+" du trade #"+num);a.innerHTML=LINK_ICON;a.append(document.createTextNode(label));td.append(a);
+          });
+          if(!td.childNodes.length)td.append(node("span","jt-dim","—"));
+        }
+        else if(col.text){
+          const value=col.custom?String(entry.custom[col.custom]===undefined||entry.custom[col.custom]===null?"":entry.custom[col.custom]):String(entry[col.id]||"");
+          const s=node("span",value?"jt-trunc":"jt-dim",value||"—");if(value)s.title=value;td.append(s);
+        }
+        else if(col.edit){
+          td.classList.add("jt-edit");setAction(td,"jcell",entry.id);td.dataset.field=col.id;
+          if(desktop)td.title="Cliquer pour modifier";
+          if(cellEdit&&cellEdit.id===entry.id&&cellEdit.field===col.id){td.classList.add("jt-editing");td.append(renderCellEditor(col,entry));}
+          else td.append(renderCellValue(col,entry));
+        }
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    // Ligne « + Nouveau trade » en bas du tableau : ouvre le formulaire avec la date et l’heure du moment, rien d’autre.
+    const addRow=node("tr","jt-add-row"),addTd=node("td");addTd.colSpan=cols.length;
+    addTd.append(setAction(makeButton("jt-add","+ Nouveau trade"),"journal-new"));addRow.append(addTd);tbody.append(addRow);
+    table.append(tbody);
+    // Pied : sélection filtrée. Winrate hors BE et R sur les trades avec R et date, comme tradeStats / le Dashboard.
+    const rated=rows.filter(e=>e.r!==null&&e.date),s=tradeStats(rated.slice().sort(tradeOrder)),missing=rows.length-rated.length;
+    const tfoot=node("tfoot"),fr=node("tr"),ftd=node("td");ftd.colSpan=cols.length;
+    const sum=node("div","jt-sum");
+    sum.append(node("span","",rows.length+" trade"+(rows.length>1?"s":"")),node("span","","WR "+fmtPct(s.winrate)+" hors BE"),node("span","jt-r"+(s.sum>0?" pos":s.sum<0?" neg":""),"Σ "+(s.n?fmtR(s.sum):"0 R")));
+    if(missing)sum.append(node("span","jt-dim",missing+" sans R"));
+    ftd.append(sum);fr.append(ftd);tfoot.append(fr);table.append(tfoot);
+    scroller.append(table);section.append(scroller);
+    if(desktop&&rows.length)section.append(node("p","jt-hint","Clique sur R, Sens, Plan respecté ou SMT pour modifier · Ctrl+Z / Ctrl+Y pour annuler ou rétablir."));
+    return section;
+  }
+  // ——— Édition dans la cellule (ordi) + Annuler / Rétablir ———
+  function startCellEdit(id,field){
+    cellEdit={id:id,field:field};render();
+    const el=document.querySelector(".jt-editing input, .jt-editing .jt-seg-btn[aria-pressed=\"true\"], .jt-editing .jt-seg-btn");
+    if(el){el.focus({preventScroll:true});if(el.select)el.select();}
+  }
+  function cancelCellEdit(){if(!cellEdit)return;const was=cellEdit;cellEdit=null;render();focusCell(was);}
+  function focusCell(was){const td=document.querySelector('.jt-edit[data-id="'+CSS.escape(was.id)+'"][data-field="'+CSS.escape(was.field)+'"]');if(td){td.tabIndex=-1;td.focus({preventScroll:true});}}
+  function commitRCell(id,text){
+    if(!cellEdit||cellEdit.id!==id||cellEdit.field!=="r")return;
+    const clean=String(text||"").trim().replace(",",".");let r=null;
+    if(clean){r=Number(clean);if(!Number.isFinite(r)){cellEdit=null;render();showToast("Résultat en R invalide : rien n’a changé.");return;}}
+    cellEdit=null;setTradeField(id,"r",r);
+  }
+  const journalHistory={undo:[],redo:[]};
+  function pushJournalHistory(op){journalHistory.undo.push(op);if(journalHistory.undo.length>50)journalHistory.undo.shift();journalHistory.redo.length=0;}
+  const FIELD_NAMES={r:"R",sens:"sens",plan:"plan respecté",smt:"SMT"};
+  // Modifie un champ d’un trade depuis le tableau : updatedAt pour la synchro, même règle de perte que le formulaire.
+  function setTradeField(id,field,value){
+    const entry=app.journal.find(e=>e.id===id&&e.kind==="trade");if(!entry){render();return;}
+    const before=entry[field];if(before===value){render();return;}
+    const beforeStats=disciplineStats(),beforeBadges=earnedBadgeIds(),lossBefore=entry.lossAt;
+    entry[field]=value;entry.updatedAt=isoNow();
+    let pauseStarted=false;
+    if(field==="r"&&value!==null&&value<0&&!(before!==null&&before<0)&&isRecentEntry(entry.date,entry.time)){entry.lossAt=Date.now();pauseStarted=true;}
+    if(pauseStarted){const setup=setupFor();STATE_QUESTIONS.forEach(question=>setup.traderState[question.id]=null);}
+    const num=tradeNum(entry);
+    pushJournalHistory({type:"edit",id:id,field:field,before:before,after:value,lossBefore:lossBefore,lossAfter:entry.lossAt,text:FIELD_NAMES[field]+" du trade #"+num});
+    saveNow();render();focusCell({id:id,field:field});haptic(6);
+    const feedback=disciplineFeedback(beforeStats,beforeBadges);
+    showToast((pauseStarted?(app.settings.lossPauseMinutes?"Perte enregistrée : pause de "+app.settings.lossPauseMinutes+" min et question d’état à revalider.":"Perte enregistrée : question d’état à revalider."):"Trade #"+num+" : "+FIELD_NAMES[field]+" modifié.")+(feedback?" "+feedback.charAt(0).toUpperCase()+feedback.slice(1)+".":""));
+  }
+  function applyEditOp(op,back){
+    const entry=app.journal.find(e=>e.id===op.id&&e.kind==="trade");if(!entry)return false;
+    entry[op.field]=back?op.before:op.after;entry.lossAt=back?op.lossBefore:op.lossAfter;entry.updatedAt=isoNow();return true;
+  }
+  // Restaure une entrée supprimée : retire la pierre tombale et la date de maintenant pour que la synchro la garde.
+  function restoreDeleted(op){
+    if(app.journal.some(item=>item.id===op.id))return false;
+    if(op.tombBefore===undefined)delete app.tombstones.journal[op.id];else app.tombstones.journal[op.id]=op.tombBefore;
+    const copy=JSON.parse(JSON.stringify(op.copy));copy.updatedAt=isoNow();app.journal.push(normalizeJournalEntry(copy,app.journal.length));return true;
+  }
+  function undoJournal(){
+    const op=journalHistory.undo.pop();if(!op){showToast("Rien à annuler.");return;}
+    const ok=op.type==="edit"?applyEditOp(op,true):restoreDeleted(op);
+    if(!ok){showToast("Impossible d’annuler : l’entrée a changé entre-temps.");return;}
+    journalHistory.redo.push(op);cellEdit=null;saveNow();render();showToast("Annulé : "+op.text+".");
+  }
+  function redoJournal(){
+    const op=journalHistory.redo.pop();if(!op){showToast("Rien à rétablir.");return;}
+    let ok;
+    if(op.type==="edit")ok=applyEditOp(op,false);
+    else{ok=app.journal.some(item=>item.id===op.id);if(ok)removeJournalEntries(item=>item.id===op.id);}
+    if(!ok){showToast("Impossible de rétablir : l’entrée a changé entre-temps.");return;}
+    journalHistory.undo.push(op);cellEdit=null;saveNow();render();showToast("Rétabli : "+op.text+".");
+  }
+  // Trades évités et sessions sans trade : hors du tableau, ouverts depuis les compteurs de la carte Discipline.
+  let entriesKind="avoided",entriesReturn=false;
+  function renderEntriesSheet(){
+    const avoided=entriesKind==="avoided",body=document.getElementById("sheet-body"),frag=document.createDocumentFragment();
+    const entries=app.journal.filter(e=>e.kind===(avoided?"avoided":"no_trade")).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)||String(b.createdAt).localeCompare(String(a.createdAt)));
+    document.getElementById("sheet-title").textContent=avoided?"Trades évités ("+entries.length+")":"Sessions sans trade ("+entries.length+")";
+    frag.append(node("p","journal-summary",avoided?"Touche une entrée pour changer la raison ou l’heure, ou pour la supprimer.":"Touche une session pour la supprimer (« Annuler » possible pendant 6 s)."));
+    const list=node("div","journal-list");
+    if(!entries.length)list.append(node("p","empty-copy",avoided?"Aucun trade évité. Touche « Trade évité » en bas quand tu te retiens d’entrer.":"Aucune session sans trade. Le bouton « Pas de setup » du validateur en ajoute une."));
+    entries.forEach(entry=>{
+      const top=node("div","journal-item-top");let item;
+      if(avoided){
+        const reason=AVOID_REASONS.find(r=>r.id===entry.reason);
+        item=setAction(makeButton("journal-item avoided","","Trade évité du "+frDateText(entry.date)+" — toucher pour modifier"),"avoided-open",entry.id);
+        top.append(node("span","",frDateText(entry.date)+" · "+fmtAmPm(entry.time)+" NY"),node("span","journal-item-r",reason?reason.label:"Sans raison"));item.append(top);
+      }else{
+        item=setAction(makeButton("journal-item","","Session sans trade du "+frDateText(entry.date)+" — toucher pour supprimer"),"journal-skip",entry.id);
+        top.append(node("span","",frDateText(entry.date)+" · "+fmtAmPm(entry.time)+" NY"),node("span","badge skip","Pas de setup"));
+        item.append(top);if(entry.summary)item.append(node("div","journal-item-sub",entry.summary));
+      }
+      list.append(item);
+    });
+    frag.append(list);body.replaceChildren(frag);
   }
   function openJournalForm(id){
+
     const existing=id?app.journal.find(entry=>entry.id===id&&entry.kind==="trade"):null,p=newYorkParts(new Date());
-    const values=existing?{date:existing.date,time:existing.time,sens:existing.sens,biais:existing.biais,contexte:existing.contexte,smt:existing.smt,confirmation:existing.confirmation,r:existing.r===null?"":String(existing.r).replace(".",","),psycho:existing.psycho,plan:existing.plan,shotHtf:existing.shotHtf,shotLtf:existing.shotLtf,custom:clone(existing.custom)}
-      :{date:ymd(p),time:hm(p.hour*60+p.minute),sens:"",biais:"",contexte:"",smt:"",confirmation:"",r:"",psycho:"",plan:"",shotHtf:"",shotLtf:"",custom:{}};
-    journalDraft={id:existing?existing.id:null,values:values,touched:new Set(existing?Object.keys(values):[]),lookup:null};
+    const values=existing?{date:existing.date,time:existing.time,sens:existing.sens,biais:existing.biais,contexte:existing.contexte,smt:existing.smt,confirmation:existing.confirmation,r:existing.r===null?"":String(existing.r).replace(".",","),psycho:existing.psycho,plan:existing.plan,shotHtf:existing.shotHtf,shotLtf:existing.shotLtf,remarques:existing.remarques,review:existing.review,custom:clone(existing.custom)}
+      :{date:ymd(p),time:hm(p.hour*60+p.minute),sens:"",biais:"",contexte:"",smt:"",confirmation:"",r:"",psycho:"",plan:"",shotHtf:"",shotLtf:"",remarques:"",review:"",custom:{}};
+    // Fiche d’un trade existant : tout est déplié (v1.27.0) ; nouveau trade : « Détails » replié comme avant.
+    journalDraft={id:existing?existing.id:null,values:values,touched:new Set(existing?Object.keys(values):[]),lookup:null,moreOpen:!!existing};
     applyLookupPrefill();openSheet("journal-form");
+  }
+  // Verdict d’un trade : celui retrouvé à la minute d’entrée. Pour un trade déjà classé dont la date et l’heure n’ont pas bougé,
+  // on garde son verdict si l’historique n’en retrouve plus (historique limité à 150 jours) : ouvrir la fiche pour écrire
+  // une review ne doit pas le faire passer en « Sans validation » (v1.27.0).
+  function tradeLookup(old,date,time){
+    const lookup=lookupVerdict(date,time);
+    if(old&&old.auto&&old.auto.category!=="none"&&(!lookup||lookup.category==="none")&&old.date===date&&old.time===time)return Object.assign({},old.auto,{sessionId:old.sessionId});
+    return lookup;
   }
   function applyLookupPrefill(){
     const draft=journalDraft;if(!draft)return;
-    const lookup=lookupVerdict(draft.values.date,draft.values.time);draft.lookup=lookup;
+    draft.lookup=tradeLookup(draft.id?app.journal.find(entry=>entry.id===draft.id):null,draft.values.date,draft.values.time);
     if(draft.id)return;
     // Plus aucun pré-remplissage (demande de Pierre, 02/12/2026) : le verdict retrouvé sert seulement à la catégorie.
   }
   function renderLookupBox(lookup){
     const category=lookup?lookup.category:"none",box=node("div","lookup-box "+category);
     if(!lookup){box.append(node("div","lookup-title","Date et heure d’entrée (NY) à saisir"),node("div","","Le verdict affiché à ce moment sera retrouvé automatiquement."));return box;}
-    const title=category==="ok"?"Conforme — "+verdictName(lookup.type)+" à "+nyTime(lookup.at)+" NY":category==="bad"?"Hors process — "+verdictName(lookup.type)+" à "+nyTime(lookup.at)+" NY":"Sans validation";
+    const at=lookup.at?" à "+nyTime(lookup.at)+" NY":"";
+    const title=category==="ok"?"Conforme — "+verdictName(lookup.type)+at:category==="bad"?"Hors process — "+verdictName(lookup.type)+at:"Sans validation";
+
     box.append(node("div","lookup-title",title));
     if(category==="bad"&&lookup.cause)box.append(node("div","","Cause : "+lookup.cause));
     if(lookup.note)box.append(node("div","",lookup.note));
@@ -1844,7 +2181,7 @@
   function formInput(key,label,type,value,options){
     const opts=options||{},wrap=node("div","field"),inputId=(opts.custom?"jfc-":"jf-")+key,lab=node("label","field-label",label);lab.htmlFor=inputId;
     let input;
-    if(type==="area"){input=node("textarea","text-area");input.value=value||"";}
+    if(type==="area"){input=node("textarea","text-area");input.value=value||"";if(opts.placeholder)input.placeholder=opts.placeholder;}
     else if(type==="select"){
       input=node("select","select-input");
       (opts.options||[]).forEach(option=>{const item=node("option","",option||"—");item.value=option;item.selected=option===(value||"");input.append(item);});
@@ -1864,7 +2201,8 @@
   function renderJournalForm(){
     const draft=journalDraft;if(!draft)return;
     const v=draft.values,body=document.getElementById("sheet-body"),frag=document.createDocumentFragment();
-    document.getElementById("sheet-title").textContent=draft.id?"Modifier le trade":"Nouveau trade";
+    const editedNum=draft.id?tradeNum(app.journal.find(entry=>entry.id===draft.id)):"";
+    document.getElementById("sheet-title").textContent=draft.id?"Fiche du trade"+(editedNum?" #"+editedNum:""):"Nouveau trade";
     frag.append(renderLookupBox(draft.lookup));
     const g1=node("div","form-grid");g1.append(formInput("date","Date (NY)","date-fr",v.date),formInput("time","Heure d’entrée (NY)","time",v.time));frag.append(g1);
     const g2=node("div","form-grid");g2.append(formSegment("sens","Sens",v.sens,["Long","Short"]),formInput("r","Résultat en R","text",v.r,{inputmode:"decimal",placeholder:"ex. 2,56 ou -1"}));frag.append(g2);
@@ -1874,7 +2212,7 @@
     if(lookup&&lookup.category!=="none"&&v.plan&&(lookup.category==="ok")!==(v.plan==="Oui")){
       const n=node("div","notice orange");n.append(node("strong","","Écart avec le verdict"),document.createTextNode("Tu déclares le plan "+(v.plan==="Oui"?"respecté":"non respecté")+" alors que le verdict à "+nyTime(lookup.at)+" NY était "+verdictName(lookup.type)+". L’écart restera visible dans le journal."));frag.append(n);
     }
-    const detailKeys=["contexte","smt","confirmation","psycho","biais","shotHtf","shotLtf"];
+    const detailKeys=["contexte","smt","confirmation","psycho","biais","shotHtf","shotLtf","remarques","review"];
     const filled=detailKeys.filter(k=>String(v[k]||"").trim()).length+app.journalFields.filter(f=>v.custom[f.id]!==undefined&&v.custom[f.id]!==null&&String(v.custom[f.id]).trim()).length;
     const more=node("details","form-more");more.open=!!draft.moreOpen;more.addEventListener("toggle",()=>{if(journalDraft)journalDraft.moreOpen=more.open;});
     const summary=node("summary","","Détails");summary.append(node("span","form-more-count",filled?filled+" rempli"+(filled>1?"s":""):"facultatif"));more.append(summary);
@@ -1890,6 +2228,7 @@
       else if(field.type==="number")more.append(formInput(field.id,field.label,"text",value,{inputmode:"decimal",custom:true}));
       else more.append(formInput(field.id,field.label,"text",value,{custom:true}));
     });
+    more.append(formInput("remarques","Remarques","area",v.remarques),formInput("review","Trade review","area",v.review,{placeholder:"Ce que j’ai bien fait, ce que je corrige…"}));
     frag.append(more);
     frag.append(setAction(makeButton("primary-btn","Enregistrer"),"journal-save"));
     if(draft.id)frag.append(setAction(makeButton("danger-btn","Supprimer ce trade"),"journal-delete"));
@@ -1905,11 +2244,11 @@
     if(entryInstant(v.date,v.time)===null){showToast("Date et heure d’entrée (NY) obligatoires.");return;}
     const rText=String(v.r||"").trim().replace(",",".");let r=null;
     if(rText){r=Number(rText);if(!Number.isFinite(r)){showToast("Résultat en R invalide.");return;}}
-    const before=disciplineStats(),beforeBadges=earnedBadgeIds(),old=draft.id?app.journal.find(entry=>entry.id===draft.id):null,lookup=lookupVerdict(v.date,v.time);
+    const before=disciplineStats(),beforeBadges=earnedBadgeIds(),old=draft.id?app.journal.find(entry=>entry.id===draft.id):null,lookup=tradeLookup(old,v.date,v.time);
     const entry=normalizeJournalEntry({
       id:old?old.id:uniqueId("j"),kind:"trade",createdAt:old?old.createdAt:isoNow(),updatedAt:isoNow(),date:v.date,time:v.time,
       sessionId:lookup&&lookup.sessionId||"",num:old?old.num:app.settings.nextTradeNum,sens:v.sens,biais:v.biais,contexte:v.contexte,smt:v.smt,
-      confirmation:v.confirmation,r:r,psycho:v.psycho,plan:v.plan,shotHtf:v.shotHtf,shotLtf:v.shotLtf,exported:old?old.exported:false,
+      confirmation:v.confirmation,r:r,psycho:v.psycho,plan:v.plan,shotHtf:v.shotHtf,shotLtf:v.shotLtf,remarques:v.remarques,review:v.review,exported:old?old.exported:false,
       custom:v.custom,auto:lookup,lossAt:old?old.lossAt:null
     },0);
     let pauseStarted=false;
@@ -1991,10 +2330,14 @@
     card.append(head,node("div","disc-next","+"+s.todayPoints+" pt"+(s.todayPoints>1?"s":"")+" aujourd’hui"));
     const stats=node("div","disc-stats");
     // Sous chaque compteur : ce qui le fait bouger (v1.18.0, Pierre ne voyait pas l’effet de ses saisies).
-    [[flame(s.streak)+s.streak,"jour"+(s.streak>1?"s":"")+" clean d’affilée","remis à 0 par un trade hors plan · record "+s.bestStreak],
-     ["🛡 "+s.avoidedTotal,"trade"+(s.avoidedTotal>1?"s":"")+" évité"+(s.avoidedTotal>1?"s":""),"bouton Trade évité · +1 pt"],
-     ["🧘 "+s.skipTotal,"session"+(s.skipTotal>1?"s":"")+" sans trade","bouton Pas de setup · +1 pt"]].forEach(([value,label,sub])=>{
-      const t=node("div","disc-stat");t.append(node("div","disc-stat-value",value),node("div","disc-stat-label",label),node("div","disc-stat-sub",sub));stats.append(t);
+    // Les trades évités et les sessions sans trade ne sont plus dans le tableau (v1.27.0) : leur compteur ouvre leur liste.
+    [[flame(s.streak)+s.streak,"jour"+(s.streak>1?"s":"")+" clean d’affilée","remis à 0 par un trade hors plan · record "+s.bestStreak,""],
+     ["🛡 "+s.avoidedTotal,"trade"+(s.avoidedTotal>1?"s":"")+" évité"+(s.avoidedTotal>1?"s":""),"bouton Trade évité · +1 pt","avoided"],
+     ["🧘 "+s.skipTotal,"session"+(s.skipTotal>1?"s":"")+" sans trade","bouton Pas de setup · +1 pt","no_trade"]].forEach(([value,label,sub,kind])=>{
+      const t=kind?setAction(makeButton("disc-stat as-btn"),"entries-open",kind):node("div","disc-stat");
+      t.append(node("div","disc-stat-value",value),node("div","disc-stat-label",label),node("div","disc-stat-sub",sub));
+      if(kind){t.append(node("div","disc-stat-link","Voir la liste ›"));t.setAttribute("aria-label",value.replace(/^\S+ /,"")+" "+label+" — voir la liste");}
+      stats.append(t);
     });
     card.append(stats);
     const effect=lastDisciplineEffect();
@@ -2046,12 +2389,14 @@
     const text=entry.kind==="no_trade"?"Session sans trade supprimée.":entry.kind==="avoided"?"Trade évité supprimé.":"Trade #"+tradeNum(entry)+" du "+fmtDate(entry.date)+" supprimé.";
     // Suppression directe + « Annuler » pendant 6 s, au lieu d’une confirmation (v1.15.0).
     // L’annulation retire la pierre tombale et date l’entrée de maintenant : la synchro la garde (plus récente que la suppression).
-    const copy=JSON.parse(JSON.stringify(entry)),before=app.tombstones.journal[id];
-    removeJournalEntries(item=>item.id===id);saveNow();if(activeSheet)closeSheet();render();
+    // Même opération pour le toast et pour Ctrl+Z / Ctrl+Y (v1.27.0).
+    const op={type:"delete",id:id,copy:JSON.parse(JSON.stringify(entry)),tombBefore:app.tombstones.journal[id],text:text.replace(/ supprimée?\.$/,"").replace(/^./,c=>c.toLowerCase())+" supprimé"+(entry.kind==="no_trade"?"e":"")};
+    removeJournalEntries(item=>item.id===id);pushJournalHistory(op);cellEdit=null;saveNow();
+    if(activeSheet==="entries"){renderEntriesSheet();render();}else{if(activeSheet)closeSheet();render();}
     showToast(text,{label:"Annuler",run:()=>{
-      if(app.journal.some(item=>item.id===id))return;
-      if(before===undefined)delete app.tombstones.journal[id];else app.tombstones.journal[id]=before;
-      copy.updatedAt=isoNow();app.journal.push(normalizeJournalEntry(copy,app.journal.length));saveNow();render();showToast("Entrée restaurée.");
+      if(!restoreDeleted(op))return;
+      const i=journalHistory.undo.indexOf(op);if(i>=0)journalHistory.undo.splice(i,1);
+      saveNow();if(activeSheet==="entries")renderEntriesSheet();render();showToast("Entrée restaurée.");
     }});
   }
   async function shareOrDownload(blob,filename,mime,title){
@@ -2397,11 +2742,11 @@
     setInert(["app","sticky"],true);
     layerOpened();
     activeSheet=mode;document.getElementById("sheet-overlay").classList.add("open");document.getElementById("sheet").classList.add("open");document.body.style.overflow="hidden";
-    if(mode==="schedule")renderSchedule();else if(mode==="verdict")renderVerdictDetails();else if(mode==="journal-form")renderJournalForm();else if(mode==="copy")renderCopySheet();else if(mode==="avoided")renderAvoidedSheet();else if(mode==="export")renderExportSheet();else if(mode==="risk")renderRiskSheet();else renderConfig();
+    if(mode==="schedule")renderSchedule();else if(mode==="verdict")renderVerdictDetails();else if(mode==="journal-form")renderJournalForm();else if(mode==="copy")renderCopySheet();else if(mode==="avoided")renderAvoidedSheet();else if(mode==="export")renderExportSheet();else if(mode==="risk")renderRiskSheet();else if(mode==="entries")renderEntriesSheet();else renderConfig();
     setTimeout(()=>document.getElementById("sheet-close").focus(),30);
   }
   function closeSheet(){
-    const refresh=activeSheet==="config"||String(activeSheet).startsWith("journal")||activeSheet==="copy"||activeSheet==="avoided"||activeSheet==="risk";activeSheet=null;journalDraft=null;riskDraft=null;copyPayload=null;avoidedId=null;
+    const refresh=activeSheet==="config"||String(activeSheet).startsWith("journal")||activeSheet==="copy"||activeSheet==="avoided"||activeSheet==="risk"||activeSheet==="entries";activeSheet=null;journalDraft=null;riskDraft=null;copyPayload=null;avoidedId=null;entriesReturn=false;
     document.getElementById("sheet-overlay").classList.remove("open");document.getElementById("sheet").classList.remove("open");document.body.style.overflow="";
     setInert(["app","sticky"],false);
     if(refresh)render();
@@ -2825,6 +3170,10 @@
   }
 
   document.getElementById("main-content").addEventListener("click",event=>{
+    // Édition de cellule en cours (boutons) : un clic ailleurs l’abandonne.
+    if(cellEdit&&!event.target.closest(".jt-editing")){cellEdit=null;render();}
+    // Lien de screenshot : laisser le navigateur l’ouvrir, sans ouvrir la fiche.
+    if(event.target.closest("a[href]"))return;
     const target=event.target.closest("[data-action]");if(!target)return;
     const action=target.dataset.action,id=target.dataset.id,value=target.dataset.value;
     if(action==="context-set")setContextValue(id,value);
@@ -2846,11 +3195,24 @@
     else if(action==="open-config")openSheet("config");
     else if(action==="open-risk")openRiskSheet();
     else if(action==="open-sync"||action==="open-vcfg"){const targetId=action==="open-sync"?"sync-group":id;openSheet("config");const g0=document.getElementById(targetId);if(g0&&g0.tagName==="DETAILS")g0.open=true;setTimeout(()=>{const g=document.getElementById(targetId),body=document.getElementById("sheet-body");if(g&&body)body.scrollTop+=g.getBoundingClientRect().top-body.getBoundingClientRect().top-8;},350);}
-    else if(action==="journal-tab"){journalTab=id==="dash"?"dash":"list";render();haptic(6);}
+    else if(action==="journal-tab"){journalTab=id==="dash"?"dash":"list";cellEdit=null;render();haptic(6);}
+    else if(action==="period-kind"||action==="period-shift")periodAction(action,target.dataset.scope,id);
+    else if(action==="jt-sort"){if(journalSort.key===id)journalSort.dir=journalSort.dir==="desc"?"asc":"desc";else{journalSort.key=id;journalSort.dir=JOURNAL_SORT_DEFAULT[id]||"asc";}render();haptic(6);const b=document.querySelector('.jt-sort[data-id="'+id+'"]');if(b)b.focus({preventScroll:true});}
+    else if(action==="jt-filters-reset"){Object.keys(journalFilters).forEach(k=>journalFilters[k]="");render();}
+    else if(action==="jcell"){if(isDesktopTable())startCellEdit(id,target.dataset.field);else openJournalForm(id);}
+    else if(action==="jcell-set"){const entry=app.journal.find(e=>e.id===id);cellEdit=null;if(entry){const field=target.dataset.field;setTradeField(id,field,entry[field]===value?"":value);}}
+    else if(action==="entries-open"){entriesKind=id==="no_trade"?"no_trade":"avoided";openSheet("entries");}
     else if(action==="dash-reset"){dashState.from="";dashState.to="";render();}
     else if(action==="dash-month"){dashState.month=shiftMonth(dashState.month||monthKey(ymd(newYorkParts(new Date()))),Number(id)||0);render();haptic(6);}
   });
   document.getElementById("main-content").addEventListener("input",event=>{
+    // Période personnalisée : JJ/MM/AAAA, prise en compte dès que la date est complète et valide (ou effacée).
+    if(event.target.dataset&&event.target.dataset.period){
+      const t=event.target,st=periodStates[t.dataset.scope];if(!st)return;
+      formatFrDateTyping(t,event);const iso=parseFrDate(t.value);t.setAttribute("aria-invalid",String(t.value.length===10&&!iso));
+      if(iso&&iso!==st[t.dataset.period]||!t.value&&st[t.dataset.period]){st[t.dataset.period]=iso;render();refocusDate(t.id);}
+      return;
+    }
     const target=event.target,key=target.dataset&&target.dataset.contextField;if(!key)return;
     const setup=setupFor();if(setup.noSetup)return;
     setup.context[key]=String(target.value).slice(0,300);target.classList.toggle("filled",!!target.value.trim());
@@ -2858,15 +3220,17 @@
   });
   document.getElementById("main-content").addEventListener("change",event=>{
     if(event.target.dataset&&event.target.dataset.contextField){const setup=setupFor();logVerdict(setup,getVerdict(setup),false);}
+    if(event.target.dataset&&event.target.dataset.jfilter&&event.target.dataset.jfilter in journalFilters){journalFilters[event.target.dataset.jfilter]=String(event.target.value);const k=event.target.dataset.jfilter;render();const s=document.querySelector('[data-jfilter="'+k+'"]');if(s)s.focus({preventScroll:true});return;}
     const dashKey=event.target.dataset&&event.target.dataset.dash;
     if(dashKey==="from"||dashKey==="to"){const v=String(event.target.value||"");dashState[dashKey]=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:"";render();}
   });
   document.getElementById("main-content").addEventListener("keydown",event=>{
     if(event.key==="Enter"&&event.target.dataset&&event.target.dataset.contextField){event.preventDefault();event.target.blur();}
+    if(event.key==="Escape"&&cellEdit){event.preventDefault();event.stopPropagation();cancelCellEdit();}
   });
   document.getElementById("view-tabs").addEventListener("click",event=>{
     const button=event.target.closest("[data-view]");if(!button)return;
-    currentView=button.dataset.view==="journal"?"journal":"validator";render();window.scrollTo(0,0);haptic(6);
+    currentView=button.dataset.view==="journal"?"journal":"validator";cellEdit=null;render();window.scrollTo(0,0);haptic(6);
   });
   document.getElementById("config-open").addEventListener("click",()=>openSheet("config"));
   document.getElementById("fomo-avoided").addEventListener("click",logAvoided);
@@ -2905,7 +3269,9 @@
       saveNow();syncAndroidToiNotifications(true);renderConfig();
     }
     else if(action==="avoided-reason"){const entry=app.journal.find(item=>item.id===avoidedId);if(entry){updateAvoided({reason:entry.reason===target.dataset.id?"":target.dataset.id});haptic(6);}}
-    else if(action==="avoided-close")closeSheet();
+    else if(action==="avoided-close"){if(entriesReturn){entriesReturn=false;avoidedId=null;openSheet("entries");}else closeSheet();}
+    else if(action==="avoided-open"){avoidedId=target.dataset.id;entriesReturn=activeSheet==="entries";openSheet("avoided");}
+    else if(action==="journal-skip")requestDeleteJournal(target.dataset.id);
     else if(action==="avoided-delete"){if(avoidedId)requestDeleteJournal(avoidedId);}
     else if(action==="journal-xlsx"){closeSheet();void exportJournalXlsx();}
     else if(action==="journal-copy"){closeSheet();void copyNewTrades();}
@@ -2975,6 +3341,14 @@
     if(!journalDraft)return;
     if(target.dataset.jfield&&!["date","time","plan"].includes(target.dataset.jfield)){journalDraft.values[target.dataset.jfield]=target.value;journalDraft.touched.add(target.dataset.jfield);}
     else if(target.dataset.jcustom)journalDraft.values.custom[target.dataset.jcustom]=target.value;
+  });
+  // Annuler / Rétablir les modifications du tableau (ordi). Jamais quand un champ a le focus : Ctrl+Z y reste celui du navigateur.
+  document.addEventListener("keydown",event=>{
+    if(!(event.ctrlKey||event.metaKey)||event.altKey)return;
+    const k=String(event.key).toLowerCase();if(k!=="z"&&k!=="y")return;
+    if(currentView!=="journal"||journalTab!=="list"||activeSheet||document.getElementById("confirm-overlay").classList.contains("open"))return;
+    const t=event.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+    event.preventDefault();if(k==="y"||event.shiftKey)redoJournal();else undoJournal();
   });
   document.addEventListener("keydown",event=>{
     if(event.key!=="Escape")return;
