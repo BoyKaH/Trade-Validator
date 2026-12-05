@@ -284,6 +284,44 @@
     .dash-cal-week{min-height:56px;border-radius:7px;background:var(--gray-12);border:1px solid var(--gray-24);padding:4px 2px;text-align:center;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
     .dash-cal-week.pos .dash-cal-r{color:var(--green-20)}.dash-cal-week.neg .dash-cal-r{color:var(--red-10)}.dash-cal-week.flat .dash-cal-r{color:var(--blue-21)}
     .dash-cal-wr{font-size:11.5px;color:var(--gray-9a);white-space:nowrap}
+    /* v1.29.0 : infobulles « i », score sur 100 + radar, panneaux « R par … », réglage des colonnes. */
+    .dash-card-head,.kpi-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+    .kpi-head{justify-content:center;margin-bottom:0;width:100%}
+    .dash-card-head .dash-card-title,.dash-card-head .stat-group-title{margin:0}
+    .tip-btn{flex:0 0 auto;width:26px;height:26px;border:1px solid var(--gray-44);border-radius:50%;background:none;color:var(--gray-aa);font-size:12.5px;font-weight:800;font-style:italic;font-family:Georgia,serif;cursor:pointer;line-height:1;padding:0;position:relative}
+    .tip-btn::after{content:"";position:absolute;inset:-8px}
+    .tip-btn[aria-expanded="true"]{border-color:var(--sel-border);background:var(--sel-bg);color:var(--sel-text)}
+    .tip-text{font-size:12.5px;line-height:1.45;color:var(--gray-c5);background:var(--gray-19);border:1px solid var(--gray-2c);border-radius:8px;padding:7px 9px;margin:6px 0 8px;text-align:left;width:100%;display:grid;gap:4px}
+    .tip-text[hidden]{display:none}
+    .score-body{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center}
+    .score-value{font-size:34px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--gray-ff);line-height:1}
+    .score-max{font-size:15px;font-weight:700;color:var(--gray-9a)}
+    .score-bar{position:relative;height:10px;border-radius:5px;margin:10px 0 12px;background:linear-gradient(90deg,var(--red-7),var(--amber-16) 50%,var(--green-16))}
+    .score-mark{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--gray-ff);box-shadow:0 0 0 2px var(--gray-12)}
+    .score-axes{display:grid;gap:2px}
+    .score-axis{display:grid;grid-template-columns:minmax(0,1fr) auto 46px;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid var(--gray-1c)}
+    .score-axis-label{color:var(--gray-aa)}.score-axis-text{font-weight:700;color:var(--gray-ed);font-variant-numeric:tabular-nums}.score-axis-pct{text-align:right;color:var(--gray-9a);font-variant-numeric:tabular-nums}
+    .score-radar{width:100%;max-width:300px;height:auto;justify-self:center;overflow:visible}
+    .radar-grid{fill:none;stroke:var(--gray-33);stroke-width:1}
+    .radar-area{fill:var(--green-16);fill-opacity:.22;stroke:var(--green-16);stroke-width:2;stroke-linejoin:round}
+    .radar-label{fill:var(--gray-aa);font-size:11.5px}
+    .rby{margin:14px 0 4px}.rby-title{font-size:15px;font-weight:750;color:var(--gray-dd)}
+    .rby-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.rby-grid .dash-card{margin:0}
+    .rby-select{min-height:40px;padding:6px 8px;font-size:13.5px;margin-bottom:6px}
+    .rby-row{display:grid;grid-template-columns:minmax(0,9em) minmax(40px,1fr) auto;grid-template-areas:"label bar r" "label meta meta";gap:1px 8px;align-items:center;padding:5px 0;border-top:1px solid var(--gray-1c);font-size:13px}
+    .rby-label{grid-area:label;color:var(--gray-c5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rby-bar{grid-area:bar;position:relative;height:10px;background:linear-gradient(90deg,transparent calc(50% - .5px),var(--gray-44) calc(50% - .5px),var(--gray-44) calc(50% + .5px),transparent calc(50% + .5px))}
+    .rby-fill{position:absolute;top:0;bottom:0;border-radius:2px}.rby-fill.pos{background:var(--green-16)}.rby-fill.neg{background:var(--red-7)}.rby-fill.be{background:var(--blue-21);min-width:2px}
+    .rby-r{grid-area:r;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;color:var(--gray-c5)}.rby-r.pos{color:var(--green-20)}.rby-r.neg{color:var(--red-10)}
+    .rby-meta{grid-area:meta;font-size:12px;color:var(--gray-9a);text-align:right;font-variant-numeric:tabular-nums}
+    .jv-list{display:grid;gap:0;margin-bottom:10px}
+    .jv-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--gray-2c)}
+    .jv-label{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;color:var(--gray-dd);cursor:pointer}
+    .jv-label input{width:20px;height:20px;accent-color:var(--gray-dd)}
+    .jv-move{min-width:42px;font-size:16px}
+    @media (min-width:600px){.score-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rby-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:719px){.jt-cols{display:none}}
+    @media (min-width:720px){.jt .jt-off{display:none}}
     .recent-list{display:grid;gap:4px}
     .recent-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"num date sens r" "num badge badge r";align-items:center;gap:4px 8px;width:100%;min-height:48px;text-align:left;border:1px solid var(--gray-24);border-radius:9px;background:var(--gray-12);color:inherit;padding:6px 10px;cursor:pointer;font-size:13.5px}
     .recent-item:hover{border-color:var(--gray-3a)}
@@ -840,6 +878,19 @@
     }
   }
   function isPlainObject(value){return value!==null&&typeof value==="object"&&!Array.isArray(value);}
+  // Affichage du journal (v1.29.0) : ordre et visibilité des colonnes du tableau, propriétés des 4 panneaux « R par … ».
+  // Synchronisé comme validatorConfig : le bloc modifié en dernier (updatedAt) gagne.
+  const JV_COL_RE=/^(num|date|jour|time|sens|r|verdict|plan|biais|contexte|smt|confirmation|psycho|shots|custom:[\w-]{1,100})$/;
+  const RBY_DEFAULT=["dow","sens","verdict","plan"],RBY_RE=/^(dow|sens|verdict|plan|smt|hour|custom:[\w-]{1,100})$/;
+  function defaultJournalView(){return {columns:[],panels:RBY_DEFAULT.slice(),updatedAt:""};}
+  function normalizeJournalView(raw){
+    const out=defaultJournalView();if(!isPlainObject(raw))return out;
+    const seen=new Set();
+    (Array.isArray(raw.columns)?raw.columns:[]).slice(0,80).forEach(c=>{const id=isPlainObject(c)&&typeof c.id==="string"?c.id:"";if(JV_COL_RE.test(id)&&!seen.has(id)){seen.add(id);out.columns.push({id:id,show:c.show!==false});}});
+    const p=Array.isArray(raw.panels)?raw.panels:[];out.panels=RBY_DEFAULT.map((d,i)=>typeof p[i]==="string"&&RBY_RE.test(p[i])?p[i]:d);
+    out.updatedAt=typeof raw.updatedAt==="string"&&!isNaN(Date.parse(raw.updatedAt))?raw.updatedAt.slice(0,40):"";
+    return out;
+  }
   function safeText(value,max,fallback){
     const text=typeof value==="string"?value.trim():"";
     return (text||(fallback||"")).slice(0,max);
@@ -878,7 +929,7 @@
     const id="i_0_nq";
     const data={
       version:8,nextId:1000,instruments:[{id:id,name:"NQ"}],currentId:id,journal:[],journalFields:[],verdictLog:[],
-      criteria:clone(DEFAULT_CRITERIA),validatorConfig:defaultValidatorConfig(),risk:defaultRisk(),
+      criteria:clone(DEFAULT_CRITERIA),validatorConfig:defaultValidatorConfig(),risk:defaultRisk(),journalView:defaultJournalView(),
       settings:clone(DEFAULT_SETTINGS),setups:{},incidents:[],tombstones:{journal:{},fields:{}}
     };
     data.setups[id]=blankSetup("");
@@ -970,6 +1021,7 @@
     data.tombstones=normalizeTombstones(raw&&raw.tombstones);
     data.validatorConfig=normalizeValidatorConfig(raw&&raw.validatorConfig);
     data.risk=normalizeRisk(raw&&raw.risk);
+    data.journalView=normalizeJournalView(raw&&raw.journalView);
     data.version=8;
     return data;
   }
@@ -1131,7 +1183,7 @@
   }
   function saveSyncConfig(cfg){try{if(cfg)localStorage.setItem(SYNC_KEY,JSON.stringify(cfg));else localStorage.removeItem(SYNC_KEY);}catch(error){console.warn("Réglages de synchro non enregistrés",error);}}
   function textHash(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+":"+text.length;}
-  function journalSignature(){return textHash(JSON.stringify([app.journal,app.journalFields,app.tombstones,app.settings.nextTradeNum,app.validatorConfig,app.risk]));}
+  function journalSignature(){return textHash(JSON.stringify([app.journal,app.journalFields,app.tombstones,app.settings.nextTradeNum,app.validatorConfig,app.risk,app.journalView]));}
   function lastLogAt(){return app.verdictLog.length?app.verdictLog[app.verdictLog.length-1].at:0;}
   function utf8ToBase64(text){const bytes=new TextEncoder().encode(text);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(bin);}
   function base64ToUtf8(b64){const bin=atob(String(b64).replace(/\s/g,"")),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes);}
@@ -1198,14 +1250,17 @@
     // Risque (profils, seuil, 1R de la séance) : même règle, le bloc modifié en dernier gagne (v1.26.0).
     const lr=normalizeRisk(local.risk),rr=normalizeRisk(remote&&remote.risk);
     const risk=rr.updatedAt>lr.updatedAt?rr:lr;
-    return {journal:journal,journalFields:fields,tombstones:tombstones,verdictLog:verdictLog,nextTradeNum:nextTradeNum,validatorConfig:validatorConfig,risk:risk};
+    // Affichage du journal (colonnes, panneaux « R par … ») : même règle (v1.29.0).
+    const lv=normalizeJournalView(local.journalView),rv=normalizeJournalView(remote&&remote.journalView);
+    const journalView=rv.updatedAt>lv.updatedAt?rv:lv;
+    return {journal:journal,journalFields:fields,tombstones:tombstones,verdictLog:verdictLog,nextTradeNum:nextTradeNum,validatorConfig:validatorConfig,risk:risk,journalView:journalView};
   }
   // Empreinte indépendante de l’ordre : évite un commit GitHub quand rien n’a changé.
   function canonicalSyncSig(data){
     const byId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0,sortKeys=obj=>Object.keys(obj).sort().map(k=>k+"="+obj[k]).join(",");
     const journal=(Array.isArray(data.journal)?data.journal:[]).map(normalizeJournalEntry).sort(byId);
     const fields=normalizeJournalFields(data.journalFields).sort(byId),t=normalizeTombstones(data.tombstones);
-    return textHash(JSON.stringify([journal,fields,sortKeys(t.journal),sortKeys(t.fields),normalizeVerdictLog(data.verdictLog),Number(data.nextTradeNum)||1,normalizeValidatorConfig(data.validatorConfig),normalizeRisk(data.risk)]));
+    return textHash(JSON.stringify([journal,fields,sortKeys(t.journal),sortKeys(t.fields),normalizeVerdictLog(data.verdictLog),Number(data.nextTradeNum)||1,normalizeValidatorConfig(data.validatorConfig),normalizeRisk(data.risk),normalizeJournalView(data.journalView)]));
   }
   function syncPayload(merged){return Object.assign({format:SYNC_FORMAT,version:1,savedAt:isoNow(),appVersion:APP_VERSION},merged);}
   async function syncNow(manual){
@@ -1217,8 +1272,8 @@
     try{
       for(let attempt=0;attempt<3;attempt++){
         const remote=await readRemote(cfg);
-        const merged=mergeSyncData({journal:app.journal,journalFields:app.journalFields,tombstones:app.tombstones,verdictLog:app.verdictLog,nextTradeNum:app.settings.nextTradeNum,validatorConfig:app.validatorConfig,risk:app.risk},remote.data);
-        app.journal=merged.journal;app.journalFields=merged.journalFields;app.tombstones=merged.tombstones;app.verdictLog=merged.verdictLog;app.settings.nextTradeNum=merged.nextTradeNum;app.validatorConfig=merged.validatorConfig;app.risk=merged.risk;
+        const merged=mergeSyncData({journal:app.journal,journalFields:app.journalFields,tombstones:app.tombstones,verdictLog:app.verdictLog,nextTradeNum:app.settings.nextTradeNum,validatorConfig:app.validatorConfig,risk:app.risk,journalView:app.journalView},remote.data);
+        app.journal=merged.journal;app.journalFields=merged.journalFields;app.tombstones=merged.tombstones;app.verdictLog=merged.verdictLog;app.settings.nextTradeNum=merged.nextTradeNum;app.validatorConfig=merged.validatorConfig;app.risk=merged.risk;app.journalView=merged.journalView;
         try{localStorage.setItem(STORAGE_KEY,JSON.stringify(app));}catch(error){console.warn("Sauvegarde locale après synchro impossible",error);}
         const remoteSig=remote.data?canonicalSyncSig(remote.data):"",mergedSig=canonicalSyncSig(merged);
         if(remote.exists&&remoteSig===mergedSig){cfg.lastSha=remote.sha;ok=true;break;}
@@ -1802,7 +1857,9 @@
   let svgUid=0;
   // opts (v1.28.0) : tip(point) = texte de l’infobulle, end = libellé de fin d’axe, split = aire verte au-dessus de 0, rouge en dessous.
   function renderCurveChart(title,curve,key,tone,description,opts){
-    const o=opts||{},box=node("section","dash-card");box.append(node("div","dash-card-title",title));
+    const o=opts||{},box=node("section","dash-card");
+    if(o.help){const head=node("div","dash-card-head"),[b,p]=tipParts(o.help);head.append(node("div","dash-card-title",title),b);box.append(head,p);}
+    else box.append(node("div","dash-card-title",title));
     if(!curve.length){box.append(node("p","empty-copy","Aucun trade sur la période."));return box;}
     const values=[0].concat(curve.map(point=>point[key])),W=360,H=170,L=30,R=8,T=10,B=22;
     let min=Math.min(0,...values),max=Math.max(0,...values);if(max===min){max+=1;min-=key==="dd"?1:0;}
@@ -1863,7 +1920,108 @@
     // Séries en cours, toujours sur tous les trades (pas la période) : trades sans perte (un BE ne casse pas), jours sans journée perdante.
     const every=allRated||rated;let tradeRun=0;for(let i=every.length-1;i>=0&&every[i].r>=0;i--)tradeRun++;
     const allDays=groupByDay(every);let dayRun=0;for(let i=allDays.length-1;i>=0&&allDays[i].r>=0;i--)dayRun++;
-    return {s:s,days:days,dayCurve:dayCurve,months:monthStats,offPlan:offPlan,current:{trades:tradeRun,days:dayRun}};
+    monthStats.positive=ml.filter(m=>m.r>0).length;
+    return {s:s,days:days,dayCurve:dayCurve,months:monthStats,offPlan:offPlan,current:{trades:tradeRun,days:dayRun},score:performanceScore(s,monthStats)};
+  }
+  // Score de performance sur 100 (v1.29.0) : moyenne de 6 axes remplis de 0 à 1. Repères de lecture, pas une règle de la formation.
+  // Win % plein à 70 % · Profit factor plein à 2,5 · Gain moyen / perte moyenne plein à 2,5 · Recovery (net ÷ drawdown max) plein à 8 ·
+  // Drawdown max : 0 R = plein, 40 R ou plus = vide · Régularité = part des mois positifs.
+  const SCORE_AXES=[
+    {id:"wr",label:"Win %",help:"Win rate hors BE. Plein à 70 %."},
+    {id:"pf",label:"Profit factor",help:"Somme des gains ÷ somme des pertes. Plein à 2,5."},
+    {id:"rr",label:"Gain / perte",help:"Gain moyen ÷ perte moyenne. Plein à 2,5."},
+    {id:"rec",label:"Recovery",help:"Net R ÷ drawdown max : combien de fois le gain couvre la pire baisse. Plein à 8."},
+    {id:"dd",label:"Drawdown max",help:"Plus il est petit, plus l’axe est plein : 0 R = plein, 40 R ou plus = vide."},
+    {id:"cons",label:"Régularité",help:"Part des mois positifs parmi les mois tradés."}
+  ];
+  function performanceScore(s,m){
+    if(!s.n)return null;
+    const clamp=v=>Math.max(0,Math.min(1,v));
+    const rec=s.maxDd>0?s.sum/s.maxDd:s.sum>0?Infinity:0;
+    const fill={
+      wr:s.winrate===null?0:clamp(s.winrate/0.7),
+      pf:s.pfInfinite?1:s.profitFactor===null?0:clamp(s.profitFactor/2.5),
+      rr:s.rr!==null?clamp(s.rr/2.5):s.w&&!s.l?1:0,
+      rec:rec===Infinity?1:clamp(rec/8),
+      dd:clamp(1-s.maxDd/40),
+      cons:m.count?m.positive/m.count:0
+    };
+    const text={
+      wr:fmtPct(s.winrate),pf:s.pfInfinite?"∞":fmtNum(s.profitFactor),rr:s.rr!==null?fmtNum(s.rr):s.w&&!s.l?"∞":"—",
+      rec:rec===Infinity?"∞":fmtNum(rec),dd:fmtNum(s.maxDd)+" R",cons:m.positive+" / "+m.count+" mois"
+    };
+    const axes=SCORE_AXES.map(a=>({id:a.id,label:a.label,fill:fill[a.id],text:text[a.id]}));
+    return {score:Math.round(axes.reduce((t,a)=>t+a.fill,0)/axes.length*100),axes:axes};
+  }
+  function renderScoreCard(sc){
+    const box=node("section","dash-card score-card"),head=node("div","dash-card-head");
+    const [b,p]=tipParts(["Moyenne de 6 axes, chacun rempli de 0 à 100 %. Repère de lecture, pas une règle de la formation. Suit la période choisie."].concat(SCORE_AXES.map(a=>a.label+" : "+a.help)));
+    head.append(node("div","dash-card-title","Score de performance"),b);box.append(head,p);
+    if(!sc){box.append(node("p","offplan-text","Pas encore de trade avec un R sur la période."));return box;}
+    const body=node("div","score-body"),left=node("div","score-left");
+    const big=node("div","score-value");big.append(document.createTextNode(String(sc.score)),node("span","score-max"," / 100"));
+    const bar=node("div","score-bar"),mark=node("span","score-mark");mark.style.left=sc.score+"%";bar.append(mark);bar.setAttribute("role","img");bar.setAttribute("aria-label","Score "+sc.score+" sur 100");
+    const list=node("div","score-axes");
+    sc.axes.forEach(a=>{const r=node("div","score-axis");r.append(node("span","score-axis-label",a.label),node("span","score-axis-text",a.text),node("span","score-axis-pct",Math.round(a.fill*100)+" %"));list.append(r);});
+    left.append(big,bar,list);
+    // Radar 6 axes.
+    const R=62,cx=100,cy=92,pt=(i,f)=>{const ang=(-90+i*60)*Math.PI/180;return [cx+Math.cos(ang)*R*f,cy+Math.sin(ang)*R*f];};
+    const svg=svgEl("svg",{viewBox:"-48 -4 296 192",class:"score-radar",role:"img","aria-label":"Radar des 6 axes : "+sc.axes.map(a=>a.label+" "+Math.round(a.fill*100)+" %").join(", ")});
+    [0.25,0.5,0.75,1].forEach(f=>svg.append(svgEl("polygon",{points:sc.axes.map((a,i)=>pt(i,f).join(",")).join(" "),class:"radar-grid"})));
+    sc.axes.forEach((a,i)=>{const e=pt(i,1);svg.append(svgEl("line",{x1:cx,y1:cy,x2:e[0],y2:e[1],class:"radar-grid"}));
+      const l=pt(i,1.2),t=svgEl("text",{x:l[0],y:l[1]+4,class:"radar-label","text-anchor":Math.abs(l[0]-cx)<5?"middle":l[0]>cx?"start":"end"});t.textContent=a.label;svg.append(t);});
+    svg.append(svgEl("polygon",{points:sc.axes.map((a,i)=>pt(i,Math.max(a.fill,0.02)).join(",")).join(" "),class:"radar-area"}));
+    body.append(left,svg);box.append(body);return box;
+  }
+  // Panneaux « R par … » (v1.29.0) : R total, win rate et nombre de trades par valeur d’une propriété. Choix synchronisés (journalView.panels).
+  const RBY_BASE=[["dow","Jour de la semaine"],["sens","Sens"],["verdict","Verdict"],["plan","Plan respecté"],["smt","SMT"],["hour","Tranche horaire (NY)"]];
+  function rByOptions(){return RBY_BASE.concat(app.journalFields.filter(f=>f.type==="choice"||f.type==="yesno").map(f=>["custom:"+f.id,f.label]));}
+  function rByValue(prop,e){
+    const empty={key:"",label:"Non renseigné",order:99};
+    if(prop==="dow"){const d=tradeDow(e);return d<0?empty:{key:String(d),label:DAY_NAMES[d],order:(d+6)%7};}
+    if(prop==="sens")return e.sens?{key:e.sens,label:e.sens,order:e.sens==="Long"?0:1}:empty;
+    if(prop==="verdict"){const c=tradeCategory(e);return {key:c,label:categoryLabel(c),order:VERDICT_ORDER[c]};}
+    if(prop==="plan"||prop==="smt")return e[prop]?{key:e[prop],label:e[prop],order:e[prop]==="Oui"?0:1}:empty;
+    if(prop==="hour"){const m=/^(\d{2}):/.exec(e.time||"");if(!m)return empty;const h=+m[1],a=(h%12)||12,s=h<12?"AM":"PM";return {key:String(h),label:a+":00 – "+a+":59 "+s,order:h};}
+    const field=app.journalFields.find(f=>"custom:"+f.id===prop);if(!field)return empty;
+    const v=String(e.custom[field.id]===undefined||e.custom[field.id]===null?"":e.custom[field.id]).trim();if(!v)return empty;
+    const opts=field.type==="yesno"?["Oui","Non"]:field.options,i=opts.indexOf(v);
+    return {key:v,label:v,order:i<0?50:i};
+  }
+  function rByRows(prop,rated){
+    const map=new Map();
+    rated.forEach(e=>{const v=rByValue(prop,e),g=map.get(v.key)||{label:v.label,order:v.order,r:0,n:0,w:0,l:0};g.r+=e.r;g.n++;if(e.r>0)g.w++;else if(e.r<0)g.l++;map.set(v.key,g);});
+    return [...map.values()].sort((a,b)=>a.order-b.order||a.label.localeCompare(b.label));
+  }
+  function renderRByPanels(rated){
+    const wrap=node("section","rby"),head=node("div","dash-card-head"),[b,p]=tipParts("Pour chaque valeur de la propriété choisie : R total (barre verte si positif, rouge si négatif), win rate hors BE et nombre de trades. Suit la période choisie. Le choix des 4 panneaux est gardé et synchronisé.");
+    head.append(node("h3","rby-title","R par …"),b);wrap.append(head,p);
+    const grid=node("div","rby-grid"),options=rByOptions(),valid=new Set(options.map(o=>o[0]));
+    app.journalView.panels.forEach((prop0,i)=>{
+      const prop=valid.has(prop0)?prop0:RBY_DEFAULT[i],panel=node("div","dash-card rby-panel");
+      const select=node("select","select-input rby-select");select.dataset.rby=String(i);select.setAttribute("aria-label","Propriété du panneau "+(i+1));
+      options.forEach(([id,label])=>{const o=node("option","","R par "+(/^.[A-Z]/.test(label)?label:label.charAt(0).toLowerCase()+label.slice(1)));
+o.value=id;o.selected=id===prop;select.append(o);});
+      panel.append(select);
+      const rows=rByRows(prop,rated),max=Math.max(0.0001,...rows.map(r=>Math.abs(r.r)));
+      if(!rows.length)panel.append(node("p","offplan-text","Aucun trade avec R sur la période."));
+      rows.forEach(r=>{
+        const row=node("div","rby-row"),barBox=node("div","rby-bar"),fill=node("span","rby-fill "+(r.r>0?"pos":r.r<0?"neg":"be"));
+        fill.style.width=(Math.abs(r.r)/max*50)+"%";if(r.r<0)fill.style.right="50%";else fill.style.left="50%";barBox.append(fill);barBox.setAttribute("aria-hidden","true");
+        const decided=r.w+r.l;
+        row.append(node("span","rby-label",r.label),barBox,node("span","rby-r "+toneOf(r.r),fmtR(r.r)),node("span","rby-meta","WR "+(decided?Math.round(r.w*100/decided)+" %":"—")+" · "+r.n+" tr."));
+        panel.append(row);
+      });
+      grid.append(panel);
+    });
+    wrap.append(grid);return wrap;
+  }
+  // Infobulles (v1.29.0) : un petit bouton « i » qui déplie l’explication sous le titre ; se referme au tap ailleurs. Marche aussi sur téléphone.
+  let tipSeq=0;
+  function tipParts(text){
+    const id="tip-"+(++tipSeq),b=makeButton("tip-btn","i","Explication");b.dataset.tip=id;b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls",id);
+    const p=node("div","tip-text");p.id=id;p.hidden=true;(Array.isArray(text)?text:[text]).forEach(t=>p.append(node("div","",t)));
+    return [b,p];
   }
   function renderDashboard(wrap){
     wrap.classList.add("dash");
@@ -1877,12 +2035,12 @@
     const rated=inRange.filter(e=>e.r!==null&&e.date),all=ratedTrades(),d=dashboardStats(rated,all),s=d.s;
     const missing=inRange.length-rated.length;
     if(missing)wrap.append(node("p","journal-summary",missing+" trade"+(missing>1?"s":"")+" sans résultat en R ou sans date : non compté"+(missing>1?"s":"")+" dans les statistiques."));
-    wrap.append(renderKpiCards(d),renderStatGroups(d),renderOffPlan(d.offPlan));
+    wrap.append(renderKpiCards(d),renderScoreCard(d.score),renderStatGroups(d),renderOffPlan(d.offPlan));
     const charts=node("div","dash-charts");
     charts.append(renderCurveChart("R cumulés, jour par jour",d.dayCurve,"cum","green","Courbe des R cumulés à la fin de chaque jour tradé",
-      {split:true,end:n=>n+" jour"+(n>1?"s":"")+" tradé"+(n>1?"s":""),tip:p=>frDateText(p.day.date)+" · "+p.day.n+" trade"+(p.day.n>1?"s":"")+" · "+fmtR(p.day.r)+" → cumul "+fmtR(p.cum)}));
-    charts.append(renderCurveChart("Drawdown (R), trade par trade",s.curve,"dd","red","Drawdown en R depuis le plus haut"));
-    wrap.append(charts,renderCalendar(all),renderMonthTable(all),renderRecentTrades());
+      {split:true,help:"Somme des R à la fin de chaque jour tradé de la période. Vert au-dessus de 0, rouge en dessous.",end:n=>n+" jour"+(n>1?"s":"")+" tradé"+(n>1?"s":""),tip:p=>frDateText(p.day.date)+" · "+p.day.n+" trade"+(p.day.n>1?"s":"")+" · "+fmtR(p.day.r)+" → cumul "+fmtR(p.cum)}));
+    charts.append(renderCurveChart("Drawdown (R), trade par trade",s.curve,"dd","red","Drawdown en R depuis le plus haut",{help:"Écart entre le cumul et son plus haut précédent, trade par trade. 0 = nouveau plus haut."}));
+    wrap.append(charts,renderCalendar(all),renderMonthTable(all),renderRecentTrades(),renderRByPanels(rated));
   }
   function renderVerdictTiles(trades){
     const stats=journalStats(trades),tiles=node("div","stat-tiles");
@@ -1895,8 +2053,8 @@
     return tiles;
   }
   function kpiCard(label,value,tip,tone){
-    const card=node("section","kpi"+(tone?" "+tone:""));card.title=tip;
-    card.append(node("div","kpi-label",label),node("div","kpi-value",value));return card;
+    const card=node("section","kpi"+(tone?" "+tone:"")),head=node("div","kpi-head"),[b,p]=tipParts(tip);
+    head.append(node("div","kpi-label",label),b);card.append(head,p,node("div","kpi-value",value));return card;
   }
   function toneOf(v){return v>0?"pos":v<0?"neg":"";}
   function renderKpiCards(d){
@@ -1928,7 +2086,9 @@
   }
   function renderStatGroups(d){
     const s=d.s,m=d.months,box=node("div","stat-groups");
-    const group=(title,rows)=>{const g=node("section","stat-group");g.append(node("h3","stat-group-title",title));
+    const group=(title,rows)=>{
+      const g=node("section","stat-group"),head=node("div","dash-card-head"),[b,p]=tipParts(rows.map(([label,,tip])=>label+" : "+tip));
+      head.append(node("h3","stat-group-title",title),b);g.append(head,p);
       rows.forEach(([label,value,tip,tone])=>{const r=node("div","stat-row");r.title=tip;r.append(node("span","stat-row-label",label),node("span","stat-row-value"+(tone?" "+tone:""),value));g.append(r);});return g;};
     box.append(group("Performance",[
       ["Expectancy",s.expectancy===null?"—":fmtR(s.expectancy),"R moyen par trade : ce que rapporte un trade en moyenne.",toneOf(s.expectancy||0)],
@@ -1949,7 +2109,8 @@
   }
   // Encart Off plan : trades « Plan respecté : Non ». Un gain hors plan reste hors plan.
   function renderOffPlan(o){
-    const box=node("section","dash-card offplan");box.append(node("div","dash-card-title","Hors plan (« Plan respecté : Non »)"));
+    const box=node("section","dash-card offplan"),head=node("div","dash-card-head"),[tb,tp]=tipParts("Trades où tu as déclaré « Plan respecté : Non ». On compare leur résultat et leur win rate à ceux des trades « Oui », et on montre ce que donnerait la période sans eux.");
+    head.append(node("div","dash-card-title","Hors plan (« Plan respecté : Non »)"),tb);box.append(head,tp);
     if(!o.n){box.append(node("p","offplan-text","Aucun trade hors plan sur la période."+(o.blank?" "+o.blank+" trade"+(o.blank>1?"s":"")+" sans « Plan respecté » renseigné.":"")));return box;}
     const verb=o.sum<0?"ont coûté":o.sum>0?"ont rapporté":"n’ont rien changé :";
     const lines=node("div","offplan-lines");
@@ -2129,7 +2290,15 @@
   const OPEN_ICON='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M8 13h8M8 17h5"/></svg>';
   const LINK_ICON='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
   // Colonnes : mobile = visibles sur téléphone (Date, Heure, Sens, R) ; edit = modifiables dans la cellule sur ordi.
+  // Ordre et visibilité réglables depuis 1.29.0 (app.journalView.columns) ; « Fiche » reste toujours en premier.
+  // hidden = masquée sur ordi ; une colonne du téléphone reste visible sur téléphone même masquée.
   function journalColumns(){
+    const base=journalColumnDefs().slice(1),byId=new Map(base.map(c=>[c.id,c])),out=[];
+    app.journalView.columns.forEach(p=>{const c=byId.get(p.id);if(c){c.hidden=!p.show;out.push(c);byId.delete(p.id);}});
+    byId.forEach(c=>out.push(c));
+    return [{id:"open",label:"Fiche"}].concat(out);
+  }
+  function journalColumnDefs(){
     const cols=[
       {id:"open",label:"Fiche"},{id:"num",label:"#"},{id:"date",label:"Date",sort:"date",mobile:true},{id:"jour",label:"Jour",sort:"jour"},
       {id:"time",label:"Heure (NY)",mobile:true},{id:"sens",label:"Sens",sort:"sens",mobile:true,edit:["Long","Short"]},{id:"r",label:"R",sort:"r",mobile:true,edit:"r"},
@@ -2171,7 +2340,7 @@
   function renderJournalTable(){
     const section=node("section","jt-section"),head=node("div","jt-head"),tools=node("div","jt-tools");
     head.append(node("h2","jt-title","Trades"));
-    tools.append(setAction(makeButton("secondary-btn jt-new-top","+ Nouveau trade"),"journal-new"),setAction(makeButton("secondary-btn jt-export","Exporter"),"journal-export"));
+    tools.append(setAction(makeButton("secondary-btn jt-new-top","+ Nouveau trade"),"journal-new"),setAction(makeButton("secondary-btn jt-cols","Colonnes"),"open-columns"),setAction(makeButton("secondary-btn jt-export","Exporter"),"journal-export"));
     head.append(tools);section.append(head,renderPeriodPicker("journal"));
     const filters=node("div","jt-filters");
     JOURNAL_FILTERS.forEach(([key,label,options])=>{
@@ -2181,11 +2350,14 @@
     });
     if(Object.values(journalFilters).some(Boolean))filters.append(setAction(makeButton("jt-reset","Retirer les filtres"),"jt-filters-reset"));
     section.append(filters);
-    const total=app.journal.filter(e=>e.kind==="trade").length,rows=sortJournalRows(journalTableRows()),cols=journalColumns(),desktop=isDesktopTable();
+    const total=app.journal.filter(e=>e.kind==="trade").length,rows=sortJournalRows(journalTableRows()),desktop=isDesktopTable();
+    // Sur téléphone, toujours Date, Heure, Sens, R dans cet ordre : le réglage des colonnes ne vaut que sur ordi.
+    const cols=desktop?journalColumns().filter(c=>!c.hidden||c.mobile):journalColumnDefs();
+
     const scroller=node("div","jt-wrap"),table=node("table","jt"),thead=node("thead"),hr=node("tr");
     table.append(Object.assign(node("caption","sr-only"),{textContent:"Trades du journal, une ligne par trade"}));
     cols.forEach(col=>{
-      const th=node("th","jt-c-"+col.id.replace(/[^\w-]/g,"_")+(col.mobile?"":" jt-x")+(col.wide?" jt-wide":""));th.scope="col";
+      const th=node("th","jt-c-"+col.id.replace(/[^\w-]/g,"_")+(col.mobile?"":" jt-x")+(col.wide?" jt-wide":"")+(col.hidden?" jt-off":""));th.scope="col";
       if(col.sort){
         const active=journalSort.key===col.sort,b=setAction(makeButton("jt-sort",col.label),"jt-sort",col.sort);
         if(active){b.append(node("span","jt-arrow",journalSort.dir==="desc"?" ↓":" ↑"));th.setAttribute("aria-sort",journalSort.dir==="desc"?"descending":"ascending");}
@@ -2203,7 +2375,7 @@
     rows.forEach(entry=>{
       const category=tradeCategory(entry),num=tradeNum(entry),tr=setAction(node("tr","jt-row"+(category==="none"?" alert":"")),"journal-open",entry.id);
       cols.forEach(col=>{
-        const td=node("td","jt-c-"+col.id.replace(/[^\w-]/g,"_")+(col.mobile?"":" jt-x")+(col.wide?" jt-wide":""));
+        const td=node("td","jt-c-"+col.id.replace(/[^\w-]/g,"_")+(col.mobile?"":" jt-x")+(col.wide?" jt-wide":"")+(col.hidden?" jt-off":""));
         if(col.id==="open"){const b=setAction(makeButton("jt-open-btn","","Ouvrir la fiche du trade #"+num),"journal-open",entry.id);b.innerHTML=OPEN_ICON;td.append(b);}
         else if(col.id==="num")td.textContent=String(num||"–");
         else if(col.id==="date")td.append(setAction(makeButton("jt-link",entry.date?frDateText(entry.date):"—","Ouvrir la fiche du trade #"+num+(entry.date?" du "+frDateText(entry.date):"")),"journal-open",entry.id));
@@ -2301,6 +2473,35 @@
     else{ok=app.journal.some(item=>item.id===op.id);if(ok)removeJournalEntries(item=>item.id===op.id);}
     if(!ok){showToast("Impossible de rétablir : l’entrée a changé entre-temps.");return;}
     journalHistory.undo.push(op);cellEdit=null;saveNow();render();showToast("Rétabli : "+op.text+".");
+  }
+  // Feuille « Colonnes du tableau » (v1.29.0) : afficher / masquer, monter / descendre. Synchronisé avec app.journalView.
+  function renderColumnsSheet(){
+    const body=document.getElementById("sheet-body"),frag=document.createDocumentFragment(),cols=journalColumns().slice(1);
+    document.getElementById("sheet-title").textContent="Colonnes du tableau";
+    frag.append(node("p","journal-summary","Coche les colonnes à afficher sur ordi et change leur ordre. Sur téléphone, le tableau garde Date, Heure, Sens et R. Réglage synchronisé entre tes appareils."));
+    const list=node("div","jv-list");
+    cols.forEach((col,i)=>{
+      const row=node("div","jv-row"),label=node("label","jv-label"),box=node("input");box.type="checkbox";box.checked=!col.hidden;box.dataset.jvCol=col.id;box.id="jv-"+col.id.replace(/[^\w-]/g,"_");
+      label.htmlFor=box.id;label.append(box,document.createTextNode(" "+col.label));
+      const up=setAction(makeButton("mini-btn jv-move","↑","Monter "+col.label),"jv-move",col.id),down=setAction(makeButton("mini-btn jv-move","↓","Descendre "+col.label),"jv-move",col.id);
+      up.dataset.dir="-1";down.dataset.dir="1";up.disabled=i===0;down.disabled=i===cols.length-1;
+      row.append(label,up,down);list.append(row);
+    });
+    frag.append(list,setAction(makeButton("secondary-btn","Revenir à l’ordre d’origine"),"jv-reset"));
+    body.replaceChildren(frag);
+  }
+  function saveJournalColumns(cols){
+    app.journalView.columns=cols.map(c=>({id:c.id,show:!c.hidden}));app.journalView.updatedAt=isoNow();saveNow();renderColumnsSheet();
+  }
+  function journalViewAction(action,d){
+    const cols=journalColumns().slice(1);
+    if(action==="jv-move"){
+      const i=cols.findIndex(c=>c.id===d.id),j=i+(Number(d.dir)||0);if(i<0||j<0||j>=cols.length)return;
+      const tmp=cols[i];cols[i]=cols[j];cols[j]=tmp;saveJournalColumns(cols);
+      const again=document.querySelector('#sheet-body .jv-move[data-id="'+CSS.escape(d.id)+'"][data-dir="'+d.dir+'"]:not(:disabled)')||document.querySelector('#sheet-body .jv-move[data-id="'+CSS.escape(d.id)+'"]:not(:disabled)');
+      if(again)again.focus({preventScroll:true});
+    }else if(action==="jv-reset"){app.journalView.columns=[];app.journalView.updatedAt=isoNow();saveNow();renderColumnsSheet();}
+    haptic(6);
   }
   // Trades évités et sessions sans trade : hors du tableau, ouverts depuis les compteurs de la carte Discipline.
   let entriesKind="avoided",entriesReturn=false;
@@ -2924,11 +3125,11 @@
     setInert(["app","sticky"],true);
     layerOpened();
     activeSheet=mode;document.getElementById("sheet-overlay").classList.add("open");document.getElementById("sheet").classList.add("open");document.body.style.overflow="hidden";
-    if(mode==="schedule")renderSchedule();else if(mode==="verdict")renderVerdictDetails();else if(mode==="journal-form")renderJournalForm();else if(mode==="copy")renderCopySheet();else if(mode==="avoided")renderAvoidedSheet();else if(mode==="export")renderExportSheet();else if(mode==="risk")renderRiskSheet();else if(mode==="entries")renderEntriesSheet();else renderConfig();
+    if(mode==="schedule")renderSchedule();else if(mode==="verdict")renderVerdictDetails();else if(mode==="journal-form")renderJournalForm();else if(mode==="copy")renderCopySheet();else if(mode==="avoided")renderAvoidedSheet();else if(mode==="export")renderExportSheet();else if(mode==="risk")renderRiskSheet();else if(mode==="entries")renderEntriesSheet();else if(mode==="columns")renderColumnsSheet();else renderConfig();
     setTimeout(()=>document.getElementById("sheet-close").focus(),30);
   }
   function closeSheet(){
-    const refresh=activeSheet==="config"||String(activeSheet).startsWith("journal")||activeSheet==="copy"||activeSheet==="avoided"||activeSheet==="risk"||activeSheet==="entries";activeSheet=null;journalDraft=null;riskDraft=null;copyPayload=null;avoidedId=null;entriesReturn=false;
+    const refresh=activeSheet==="config"||String(activeSheet).startsWith("journal")||activeSheet==="copy"||activeSheet==="avoided"||activeSheet==="risk"||activeSheet==="entries"||activeSheet==="columns";activeSheet=null;journalDraft=null;riskDraft=null;copyPayload=null;avoidedId=null;entriesReturn=false;
     document.getElementById("sheet-overlay").classList.remove("open");document.getElementById("sheet").classList.remove("open");document.body.style.overflow="";
     setInert(["app","sticky"],false);
     if(refresh)render();
@@ -3383,6 +3584,7 @@
     else if(action==="jt-filters-reset"){Object.keys(journalFilters).forEach(k=>journalFilters[k]="");render();}
     else if(action==="jcell"){if(isDesktopTable())startCellEdit(id,target.dataset.field);else openJournalForm(id);}
     else if(action==="jcell-set"){const entry=app.journal.find(e=>e.id===id);cellEdit=null;if(entry){const field=target.dataset.field;setTradeField(id,field,entry[field]===value?"":value);}}
+    else if(action==="open-columns")openSheet("columns");
     else if(action==="entries-open"){entriesKind=id==="no_trade"?"no_trade":"avoided";openSheet("entries");}
     else if(action==="dash-month"){
       // Période « Mois » : les flèches du calendrier déplacent aussi la période.
@@ -3406,6 +3608,11 @@
   });
   document.getElementById("main-content").addEventListener("change",event=>{
     if(event.target.dataset&&event.target.dataset.contextField){const setup=setupFor();logVerdict(setup,getVerdict(setup),false);}
+    if(event.target.dataset&&event.target.dataset.rby!==undefined){
+      const i=Number(event.target.dataset.rby),v=String(event.target.value);
+      if(i>=0&&i<4&&RBY_RE.test(v)){app.journalView.panels[i]=v;app.journalView.updatedAt=isoNow();saveNow();render();const s=document.querySelector('[data-rby="'+i+'"]');if(s)s.focus({preventScroll:true});}
+      return;
+    }
     if(event.target.dataset&&event.target.dataset.jfilter&&event.target.dataset.jfilter in journalFilters){journalFilters[event.target.dataset.jfilter]=String(event.target.value);const k=event.target.dataset.jfilter;render();const s=document.querySelector('[data-jfilter="'+k+'"]');if(s)s.focus({preventScroll:true});return;}
     // Ancien filtre début / fin du Dashboard remplacé par la période commune (v1.28.0).
   });
@@ -3457,6 +3664,7 @@
     else if(action==="avoided-close"){if(entriesReturn){entriesReturn=false;avoidedId=null;openSheet("entries");}else closeSheet();}
     else if(action==="avoided-open"){avoidedId=target.dataset.id;entriesReturn=activeSheet==="entries";openSheet("avoided");}
     else if(action==="journal-skip")requestDeleteJournal(target.dataset.id);
+    else if(action==="jv-move"||action==="jv-reset")journalViewAction(action,target.dataset);
     else if(action==="avoided-delete"){if(avoidedId)requestDeleteJournal(avoidedId);}
     else if(action==="journal-xlsx"){closeSheet();void exportJournalXlsx();}
     else if(action==="journal-copy"){closeSheet();void copyNewTrades();}
@@ -3486,6 +3694,7 @@
     if(journalDraft&&jfield==="date")return;
     if(journalDraft&&jfield==="time"){journalDraft.values[jfield]=event.target.value;applyLookupPrefill();renderJournalForm();return;}
     if(journalDraft&&jfield==="plan"){journalDraft.values.plan=event.target.value;journalDraft.touched.add("plan");renderJournalForm();return;}
+    if(event.target.dataset.jvCol){const cols=journalColumns().slice(1),c=cols.find(x=>x.id===event.target.dataset.jvCol);if(c){c.hidden=!event.target.checked;saveJournalColumns(cols);const b=document.querySelector('#sheet-body [data-jv-col="'+CSS.escape(c.id)+'"]');if(b)b.focus({preventScroll:true});}return;}
     if(event.target.dataset.jsetting){applyJournalSetting(event.target);return;}
     if(event.target.dataset.vc){validatorConfigChange(event.target);return;}
     if(event.target.dataset.rk){riskConfigChange(event.target);return;}
@@ -3534,6 +3743,12 @@
     if(currentView!=="journal"||journalTab!=="list"||activeSheet||document.getElementById("confirm-overlay").classList.contains("open"))return;
     const t=event.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
     event.preventDefault();if(k==="y"||event.shiftKey)redoJournal();else undoJournal();
+  });
+  // Infobulles : un tap sur « i » ouvre (ou ferme) son explication ; un tap ailleurs ferme celle qui est ouverte.
+  document.addEventListener("click",event=>{
+    const b=event.target&&event.target.closest?event.target.closest(".tip-btn"):null;
+    document.querySelectorAll('.tip-btn[aria-expanded="true"]').forEach(o=>{if(o!==b){o.setAttribute("aria-expanded","false");const p=document.getElementById(o.dataset.tip);if(p)p.hidden=true;}});
+    if(b){const open=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(open));const p=document.getElementById(b.dataset.tip);if(p)p.hidden=!open;}
   });
   document.addEventListener("keydown",event=>{
     if(event.key!=="Escape")return;
@@ -3586,7 +3801,9 @@
     makeBackup:()=>clone(makeBackupPayload()),validateBackup:raw=>clone(validateBackupRoot(raw)),exportBackup:exportBackup,isStandalone:isStandaloneMode,
     upcomingToiAlerts:()=>clone(upcomingToiAlerts()),syncAndroidToiNotifications:syncAndroidToiNotifications,
     lookupVerdict:(date,time)=>clone(lookupVerdict(date,time)),journalStats:()=>clone(journalStats()),journalRows:()=>clone(journalRows(sortedTrades())),
-    dashStats:()=>{const d=dashboardStats(ratedTrades(),ratedTrades());d.s.curve=d.s.curve.length;return clone(d);}
+    mergeSync:(local,remote)=>clone(mergeSyncData(local,remote)),
+    dashStats:()=>{
+const d=dashboardStats(ratedTrades(),ratedTrades());d.s.curve=d.s.curve.length;return clone(d);}
   };
   </script>
 </body>
