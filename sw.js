@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "pre-trade-validator-shell-v50";
+const CACHE_NAME = "pre-trade-validator-shell-v51";
 const CORE_ASSETS = [
   "./index.html",
   "./pre_trade_validator.html",
