@@ -345,7 +345,7 @@
     .recent-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"num date sens r" "num badge badge r";align-items:center;gap:4px 8px;width:100%;min-height:48px;text-align:left;border:1px solid var(--gray-24);border-radius:9px;background:var(--gray-12);color:inherit;padding:6px 10px;cursor:pointer;font-size:13.5px}
     .recent-item:hover{border-color:var(--gray-3a)}
     .recent-num{grid-area:num;color:var(--gray-9a);font-weight:700}.recent-date{grid-area:date;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .recent-item>.sens-tag,.recent-item>.jt-dim{grid-area:sens}.recent-item>.badge{grid-area:badge;justify-self:start}.recent-r{grid-area:r;text-align:right}
+    .recent-item>.sens-tag,.recent-item>.jt-dim{grid-area:sens}.recent-badges{grid-area:badge;justify-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.recent-badges .jt-todo-badge{display:inline-block;margin:0}.recent-r{grid-area:r;text-align:right}
     @media (min-width:600px){
       .kpi-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.kpi:first-child{grid-column:auto}
       .stat-groups{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -2218,14 +2218,18 @@ o.value=id;o.selected=id===prop;select.append(o);});
     return box;
   }
   function renderRecentTrades(){
-    const box=node("section","dash-card"),list=node("div","recent-list"),recent=sortedTrades().slice(-8).reverse();
+    const box=node("section","dash-card"),list=node("div","recent-list"),recent=sortedTrades().slice(-8).reverse(),reqCols=requiredCols();
     box.append(node("div","dash-card-title","Trades récents"));
     if(!recent.length)list.append(node("p","empty-copy","Aucun trade."));
     recent.forEach(entry=>{
-      const category=tradeCategory(entry),num=tradeNum(entry),b=setAction(makeButton("recent-item","","Ouvrir la fiche du trade #"+num),"journal-open",entry.id);
+      const category=tradeCategory(entry),num=tradeNum(entry),miss=missingParts(entry,reqCols);
+      const b=setAction(makeButton("recent-item","","Ouvrir la fiche du trade #"+num+(miss.length?", "+miss.length+" à compléter":"")),"journal-open",entry.id);
+      // Badge « à compléter » comme dans le tableau du journal.
+      const badges=node("span","recent-badges");badges.append(node("span","badge "+category,categoryLabel(category)));
+      if(miss.length){const t=node("span","jt-todo-badge",miss.length+" à compléter");t.title="À compléter : "+miss.map(m=>m.label).join(", ");badges.append(t);}
       b.append(node("span","recent-num","#"+(num||"–")),node("span","recent-date",(entry.date?frDateText(entry.date):"—")+" · "+fmtAmPm(entry.time)),
         entry.sens?node("span","sens-tag "+entry.sens.toLowerCase(),(entry.sens==="Long"?"▲ ":"▼ ")+entry.sens):node("span","jt-dim","—"),
-        node("span","badge "+category,categoryLabel(category)),node("span","jt-r recent-r"+(entry.r===null?" unknown":entry.r>0?" pos":entry.r<0?" neg":" be"),rText(entry.r)));
+        badges,node("span","jt-r recent-r"+(entry.r===null?" unknown":entry.r>0?" pos":entry.r<0?" neg":" be"),rText(entry.r)));
       list.append(b);
     });
     box.append(list);return box;
