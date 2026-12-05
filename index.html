@@ -2427,9 +2427,9 @@ o.value=id;o.selected=id===prop;select.append(o);});
       filters.append(select);
     });
     if(Object.values(journalFilters).some(Boolean))filters.append(setAction(makeButton("jt-reset","Retirer les filtres"),"jt-filters-reset"));
-    // Bandeau « à compléter » : trades de la période dont une colonne obligatoire est vide. Rien quand tout est complet.
-    const reqCols=requiredCols(),range=periodRange(periodStates.journal);
-    const todo=app.journal.filter(e=>e.kind==="trade"&&inPeriod(e.date,range)&&missingParts(e,reqCols).length).length;
+    // Bandeau « à compléter » : tous les trades du journal (choix de Pierre, 05/12/2026) dont une colonne obligatoire est vide. Rien quand tout est complet.
+    const reqCols=requiredCols();
+    const todo=app.journal.filter(e=>e.kind==="trade"&&missingParts(e,reqCols).length).length;
     if(todo){
       const n=node("div","notice orange jt-todo-notice"),txt=node("div","");
       txt.append(node("strong","",todo+" trade"+(todo>1?"s":"")+" à compléter"),document.createTextNode("Il manque "+(todo>1?"des colonnes obligatoires":"une colonne obligatoire")+" (date, heure, screenshots…). Ouvre la fiche pour les remplir. La liste se règle dans « Colonnes »."));
@@ -3742,7 +3742,10 @@ o.value=id;o.selected=id===prop;select.append(o);});
     else if(action==="journal-tab"){journalTab=id==="dash"?"dash":"list";cellEdit=null;render();haptic(6);}
     else if(action==="period-kind"||action==="period-shift")periodAction(action,target.dataset.scope,id);
     else if(action==="jt-sort"){if(journalSort.key===id)journalSort.dir=journalSort.dir==="desc"?"asc":"desc";else{journalSort.key=id;journalSort.dir=JOURNAL_SORT_DEFAULT[id]||"asc";}render();haptic(6);const b=document.querySelector('.jt-sort[data-id="'+id+'"]');if(b)b.focus({preventScroll:true});}
-    else if(action==="jt-todo-filter"){journalFilters.todo=journalFilters.todo==="todo"?"":"todo";render();const b=document.querySelector(".jt-todo-btn");if(b)b.focus({preventScroll:true});}
+    else if(action==="jt-todo-filter"){
+      // « Voir seulement ceux-là » montre tous les incomplets : la période passe sur « Depuis le début ».
+      if(journalFilters.todo==="todo")journalFilters.todo="";else{journalFilters.todo="todo";Object.assign(periodStates.journal,{kind:"all",offset:0});}
+      render();const b=document.querySelector(".jt-todo-btn");if(b)b.focus({preventScroll:true});}
     else if(action==="jt-filters-reset"){Object.keys(journalFilters).forEach(k=>journalFilters[k]="");render();}
     else if(action==="jcell"){if(isDesktopTable())startCellEdit(id,target.dataset.field);else openJournalForm(id);}
     else if(action==="jcell-set"){const entry=app.journal.find(e=>e.id===id);cellEdit=null;if(entry){const field=target.dataset.field;setTradeField(id,field,entry[field]===value?"":value);}}
