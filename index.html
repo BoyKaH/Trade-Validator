@@ -329,6 +329,16 @@
     .jv-btns{display:flex;flex-wrap:wrap;gap:6px}.jv-btns .secondary-btn,.jv-btns .danger-btn{width:auto;padding:0 14px;margin:0}
     .jv-edit .ico{margin-right:0}
     .jv-add{margin-bottom:8px}
+    .jv-tag.req{color:var(--amber-19);border-color:var(--amber-8)}
+    .jv-req{display:flex;align-items:center;gap:8px;min-height:40px;font-size:13.5px;color:var(--gray-dd);cursor:pointer}.jv-req input{width:20px;height:20px;accent-color:var(--gray-dd)}
+    /* Trades à compléter (v1.29.0) : ambre = avertissement. */
+    .jt td.jt-todo{background:var(--amber-2);box-shadow:inset 0 0 0 1px var(--amber-7)}
+    .jt-todo-text{font-size:12.5px;font-weight:700;color:var(--amber-19);white-space:nowrap}.jt-shot+.jt-todo-text{margin-left:6px}
+    .jt-todo-badge{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:750;color:var(--amber-19);border:1px solid var(--amber-8);border-radius:6px;padding:1px 5px;white-space:nowrap;vertical-align:1px}
+    .jt-todo-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.jt-todo-notice .secondary-btn{width:auto;margin:0;padding:0 14px;min-height:42px}
+    .f-todo .text-input,.f-todo .text-area,.f-todo .select-input{border-color:var(--amber-10)}
+    .f-todo-tag{margin-left:8px;font-size:11.5px;font-weight:750;color:var(--amber-19)}
+    @media (max-width:719px){.jt-todo-badge{display:block;margin:2px 0 0;width:max-content}.jt .jt-c-date{height:auto;padding-top:5px;padding-bottom:5px}}
 
     @media (min-width:720px){.jt .jt-off{display:none}}
     .recent-list{display:grid;gap:4px}
@@ -462,7 +472,7 @@
       .jt-new-top{display:none}
       .journal-view.wide{max-width:none}.journal-view.wide>:not(.jt-section){max-width:760px;margin-left:auto;margin-right:auto}
       .period{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.period-kinds{display:flex;flex-wrap:wrap}.period-btn{padding:0 11px}.period-line{margin-top:0}
-      .jt-filters{grid-template-columns:repeat(4,minmax(0,200px)) auto;justify-content:start}.jt-reset{grid-column:auto}
+      .jt-filters{grid-template-columns:repeat(5,minmax(0,190px)) auto;justify-content:start}.jt-reset{grid-column:auto}
       .jt-wrap{max-height:calc(100vh - 190px);overflow:auto}
       .jt tfoot td{position:sticky;bottom:0;z-index:2}
       .jt-c-open{width:44px;padding-right:0!important}
@@ -888,12 +898,15 @@
   // labels : noms renommés des colonnes de base (la clé interne ne change pas) ; une colonne perso se renomme dans journalFields.
   const JV_COL_RE=/^(num|date|jour|time|sens|r|verdict|plan|biais|contexte|smt|confirmation|psycho|shots|remarques|review|custom:[\w-]{1,100})$/;
   const RBY_DEFAULT=["dow","sens","verdict","plan"],RBY_RE=/^(dow|sens|verdict|plan|smt|hour|custom:[\w-]{1,100})$/;
-  function defaultJournalView(){return {columns:[],panels:RBY_DEFAULT.slice(),labels:{},updatedAt:""};}
+  // required : colonnes obligatoires (null = liste par défaut REQUIRED_DEFAULT). Une cellule vide d’une colonne obligatoire est « à compléter ».
+  const REQUIRED_DEFAULT=["date","time","sens","r","plan","biais","confirmation","shots"],NOT_REQUIRABLE=new Set(["num","jour","verdict"]);
+  function defaultJournalView(){return {columns:[],panels:RBY_DEFAULT.slice(),labels:{},required:null,updatedAt:""};}
   function normalizeJournalView(raw){
     const out=defaultJournalView();if(!isPlainObject(raw))return out;
     const seen=new Set();
     (Array.isArray(raw.columns)?raw.columns:[]).slice(0,80).forEach(c=>{const id=isPlainObject(c)&&typeof c.id==="string"?c.id:"";if(JV_COL_RE.test(id)&&!seen.has(id)){seen.add(id);out.columns.push({id:id,show:c.show!==false});}});
     const p=Array.isArray(raw.panels)?raw.panels:[];out.panels=RBY_DEFAULT.map((d,i)=>typeof p[i]==="string"&&RBY_RE.test(p[i])?p[i]:d);
+    if(Array.isArray(raw.required))out.required=[...new Set(raw.required.filter(id=>typeof id==="string"&&JV_COL_RE.test(id)&&!NOT_REQUIRABLE.has(id)))].slice(0,80);
     if(isPlainObject(raw.labels))Object.keys(raw.labels).slice(0,40).forEach(k=>{if(JV_COL_RE.test(k)&&!k.startsWith("custom:")){const v=safeText(raw.labels[k],60,"");if(v)out.labels[k]=v;}});
     out.updatedAt=typeof raw.updatedAt==="string"&&!isNaN(Date.parse(raw.updatedAt))?raw.updatedAt.slice(0,40):"";
     return out;
@@ -1804,7 +1817,8 @@
     container.replaceChildren(frag);currentVerdict=verdict;renderSticky(verdict);logVerdict(setup,verdict,false);
   }
   // Ordre chronologique (date + heure NY) ; à égalité, ancien numéro puis id, pour un ordre identique sur tous les appareils.
-  function tradeOrder(a,b){return (a.date+a.time).localeCompare(b.date+b.time)||(a.num||0)-(b.num||0)||String(a.id).localeCompare(String(b.id));}
+  // Trades sans date après les trades datés (numéros compris).
+  function tradeOrder(a,b){return (a.date?0:1)-(b.date?0:1)||(a.date+a.time).localeCompare(b.date+b.time)||(a.num||0)-(b.num||0)||String(a.id).localeCompare(String(b.id));}
   function sortedTrades(){
     return app.journal.filter(entry=>entry.kind==="trade").slice().sort(tradeOrder);
   }
@@ -1967,6 +1981,7 @@
     {id:"dd",label:"Drawdown max",help:"Plus il est petit, plus l’axe est plein : 0 R = plein, 40 R ou plus = vide."},
     {id:"cons",label:"Régularité",help:"Part des mois positifs parmi les mois tradés."}
   ];
+  const SCORE_MIN_TRADES=10;
   function performanceScore(s,m){
     if(!s.n)return null;
     const clamp=v=>Math.max(0,Math.min(1,v));
@@ -1984,13 +1999,15 @@
       rec:rec===Infinity?"∞":fmtNum(rec),dd:fmtNum(s.maxDd)+" R",cons:m.positive+" / "+m.count+" mois"
     };
     const axes=SCORE_AXES.map(a=>({id:a.id,label:a.label,fill:fill[a.id],text:text[a.id]}));
-    return {score:Math.round(axes.reduce((t,a)=>t+a.fill,0)/axes.length*100),axes:axes};
+    return {score:Math.round(axes.reduce((t,a)=>t+a.fill,0)/axes.length*100),axes:axes,n:s.n};
   }
   function renderScoreCard(sc){
     const box=node("section","dash-card score-card"),head=node("div","dash-card-head");
     const [b,p]=tipParts(["Moyenne de 6 axes, chacun rempli de 0 à 100 %. Repère de lecture, pas une règle de la formation. Suit la période choisie."].concat(SCORE_AXES.map(a=>a.label+" : "+a.help)));
     head.append(node("div","dash-card-title","Score de performance"),b);box.append(head,p);
     if(!sc){box.append(node("p","offplan-text","Pas encore de trade avec un R sur la période."));return box;}
+    // Moins de SCORE_MIN_TRADES trades : un score n’a pas de sens (1 gain = 100 / 100).
+    if(sc.n<SCORE_MIN_TRADES){box.append(node("p","offplan-text","Pas assez de trades : "+sc.n+" / "+SCORE_MIN_TRADES+". Le score s’affiche à partir de "+SCORE_MIN_TRADES+" trades avec un R sur la période."));return box;}
     const body=node("div","score-body"),left=node("div","score-left");
     const big=node("div","score-value");big.append(document.createTextNode(String(sc.score)),node("span","score-max"," / 100"));
     const bar=node("div","score-bar"),mark=node("span","score-mark");mark.style.left=sc.score+"%";bar.append(mark);bar.setAttribute("role","img");bar.setAttribute("aria-label","Score "+sc.score+" sur 100");
@@ -2102,7 +2119,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
     if(s.winrate)g.append(svgEl("path",{d:arc,class:"kpi-fill win",pathLength:100,"stroke-dasharray":(s.winrate*100).toFixed(1)+" 100"}));
     wr.insertBefore(g,wr.querySelector(".kpi-value"));wr.append(node("div","kpi-sub",s.w+" W · "+s.l+" L · "+s.be+" BE"));box.append(wr);
     // 3. Gain moyen / perte moyenne : ratio et barre vert / rouge.
-    const ratio=kpiCard("Gain moyen / perte moyenne",s.rr===null?"—":fmtNum(s.rr),"Gain moyen des trades gagnants ÷ perte moyenne des perdants (en valeur absolue). C’est le « RR moyen ».");
+    const ratio=kpiCard("Gain moyen / perte moyenne",s.rr!==null?fmtNum(s.rr):s.w&&!s.l?"∞":"—","Gain moyen des trades gagnants ÷ perte moyenne des perdants (en valeur absolue). C’est le « RR moyen ».");
     const bar=node("div","kpi-bar");bar.setAttribute("aria-hidden","true");
     if(s.avgWin!==null||s.avgLoss!==null){const a=s.avgWin||0,b=Math.abs(s.avgLoss||0),t=a+b||1,gw=node("span","kpi-bar-win"),lw=node("span","kpi-bar-loss");gw.style.flexGrow=String(a/t);lw.style.flexGrow=String(b/t);bar.append(gw,lw);}
     ratio.append(bar,node("div","kpi-sub",(s.avgWin===null?"—":fmtR(s.avgWin))+" · "+(s.avgLoss===null?"—":fmtR(s.avgLoss))));box.append(ratio);
@@ -2287,21 +2304,37 @@ o.value=id;o.selected=id===prop;select.append(o);});
     render();haptic(6);
   }
   // Filtres, tri et édition : en mémoire seulement.
-  const journalFilters={sens:"",verdict:"",plan:"",dow:""};
+  const journalFilters={sens:"",verdict:"",plan:"",dow:"",todo:""};
   const journalSort={key:"date",dir:"desc"};
   let cellEdit=null;
   const JOURNAL_FILTERS=[
     ["sens","Sens",[["","Sens : tous"],["Long","Long"],["Short","Short"]]],
     ["verdict","Verdict",[["","Verdict : tous"],["ok","Conforme"],["bad","Hors process"],["none","Sans validation"]]],
     ["plan","Plan respecté",[["","Plan : tous"],["Oui","Plan respecté : Oui"],["Non","Plan respecté : Non"],["vide","Plan non renseigné"]]],
-    ["dow","Jour de la semaine",[["","Jour : tous"],["1","Lundi"],["2","Mardi"],["3","Mercredi"],["4","Jeudi"],["5","Vendredi"],["0","Dimanche"]]]
+    ["dow","Jour de la semaine",[["","Jour : tous"],["1","Lundi"],["2","Mardi"],["3","Mercredi"],["4","Jeudi"],["5","Vendredi"],["0","Dimanche"]]],
+    ["todo","À compléter",[["","Remplissage : tous"],["todo","À compléter"],["done","Complets"]]]
   ];
+  // Colonnes obligatoires (v1.29.0, demande de Pierre : se forcer à compléter ses trades). Une colonne masquée n’est pas exigée.
+  function requiredIds(){return app.journalView.required||REQUIRED_DEFAULT;}
+  function requiredCols(){const ids=requiredIds();return journalColumns().slice(1).filter(c=>!c.hidden&&!NOT_REQUIRABLE.has(c.id)&&ids.includes(c.id));}
+  function emptyVal(v){return v===undefined||v===null||String(v).trim()==="";}
+  // Ce qui manque à un trade : [{id, col, label}] ; Screenshots compte pour HTF et LTF séparément. Marche aussi sur le brouillon de la fiche.
+  function missingParts(e,cols){
+    const out=[];
+    (cols||requiredCols()).forEach(col=>{
+      if(col.id==="shots"){const base=col.label===col.baseLabel?"Screenshot":col.label;if(emptyVal(e.shotHtf))out.push({id:"shotHtf",col:"shots",label:base+" HTF"});if(emptyVal(e.shotLtf))out.push({id:"shotLtf",col:"shots",label:base+" LTF"});return;}
+      const v=col.custom?(e.custom||{})[col.custom]:e[col.id];
+      if(emptyVal(v))out.push({id:col.custom?"custom:"+col.custom:col.id,col:col.id,label:col.label});
+    });
+    return out;
+  }
   function tradeDow(entry){return entry.date?keyToUtc(entry.date).getUTCDay():-1;}
   function tradeCategory(entry){return entry.auto?entry.auto.category:"none";}
   function journalTableRows(){
-    const range=periodRange(periodStates.journal),f=journalFilters;
+    const range=periodRange(periodStates.journal),f=journalFilters,req=f.todo?requiredCols():null;
     return app.journal.filter(e=>e.kind==="trade"&&inPeriod(e.date,range)&&(!f.sens||e.sens===f.sens)&&(!f.verdict||tradeCategory(e)===f.verdict)
-      &&(!f.plan||(f.plan==="vide"?!e.plan:e.plan===f.plan))&&(f.dow===""||String(tradeDow(e))===f.dow));
+      &&(!f.plan||(f.plan==="vide"?!e.plan:e.plan===f.plan))&&(f.dow===""||String(tradeDow(e))===f.dow)
+      &&(!f.todo||(missingParts(e,req).length>0)===(f.todo==="todo")));
   }
   const VERDICT_ORDER={ok:0,bad:1,none:2};
   const JOURNAL_SORT_DEFAULT={date:"desc",r:"desc",sens:"asc",jour:"asc",verdict:"asc"};
@@ -2309,7 +2342,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
     const dir=journalSort.dir==="asc"?1:-1;
     const val={r:e=>e.r,sens:e=>e.sens?(e.sens==="Long"?0:1):null,jour:e=>{const d=tradeDow(e);return d<0?null:(d+6)%7;},verdict:e=>VERDICT_ORDER[tradeCategory(e)]}[journalSort.key];
     return rows.slice().sort((a,b)=>{
-      if(!val)return dir*tradeOrder(a,b);
+      if(!val){if(!a.date!==!b.date)return a.date?-1:1;return dir*tradeOrder(a,b);}
       const va=val(a),vb=val(b);
       // Valeur vide toujours en bas ; à égalité, le plus récent d’abord.
       if(va===null||vb===null)return va===vb?-tradeOrder(a,b):va===null?1:-1;
@@ -2390,6 +2423,15 @@ o.value=id;o.selected=id===prop;select.append(o);});
       filters.append(select);
     });
     if(Object.values(journalFilters).some(Boolean))filters.append(setAction(makeButton("jt-reset","Retirer les filtres"),"jt-filters-reset"));
+    // Bandeau « à compléter » : trades de la période dont une colonne obligatoire est vide. Rien quand tout est complet.
+    const reqCols=requiredCols(),range=periodRange(periodStates.journal);
+    const todo=app.journal.filter(e=>e.kind==="trade"&&inPeriod(e.date,range)&&missingParts(e,reqCols).length).length;
+    if(todo){
+      const n=node("div","notice orange jt-todo-notice"),txt=node("div","");
+      txt.append(node("strong","",todo+" trade"+(todo>1?"s":"")+" à compléter"),document.createTextNode("Il manque "+(todo>1?"des colonnes obligatoires":"une colonne obligatoire")+" (date, heure, screenshots…). Ouvre la fiche pour les remplir. La liste se règle dans « Colonnes »."));
+      const only=journalFilters.todo==="todo";
+      n.append(txt,setAction(makeButton("secondary-btn jt-todo-btn",only?"Voir tous les trades":"Voir seulement ceux-là"),"jt-todo-filter"));section.append(n);
+    }
     section.append(filters);
     const total=app.journal.filter(e=>e.kind==="trade").length,rows=sortJournalRows(journalTableRows()),desktop=isDesktopTable();
     // Sur téléphone, toujours Date, Heure, Sens, R dans cet ordre : le réglage des colonnes ne vaut que sur ordi.
@@ -2414,30 +2456,39 @@ o.value=id;o.selected=id===prop;select.append(o);});
       td.colSpan=cols.length;tr.append(td);tbody.append(tr);
     }
     rows.forEach(entry=>{
-      const category=tradeCategory(entry),num=tradeNum(entry),tr=setAction(node("tr","jt-row"+(category==="none"?" alert":"")),"journal-open",entry.id);
+      const category=tradeCategory(entry),num=tradeNum(entry),miss=missingParts(entry,reqCols),missCols=new Set(miss.map(m=>m.col));
+      const tr=setAction(node("tr","jt-row"+(category==="none"?" alert":"")+(miss.length?" todo":"")),"journal-open",entry.id);
+      const todoText=()=>node("span","jt-todo-text","à compléter");
       cols.forEach(col=>{
-        const td=node("td","jt-c-"+col.id.replace(/[^\w-]/g,"_")+(col.mobile?"":" jt-x")+(col.wide?" jt-wide":"")+(col.hidden?" jt-off":""));
+        const td=node("td","jt-c-"+col.id.replace(/[^\w-]/g,"_")+(col.mobile?"":" jt-x")+(col.wide?" jt-wide":"")+(col.hidden?" jt-off":"")+(missCols.has(col.id)?" jt-todo":""));
         if(col.id==="open"){const b=setAction(makeButton("jt-open-btn","","Ouvrir la fiche du trade #"+num),"journal-open",entry.id);b.innerHTML=OPEN_ICON;td.append(b);}
         else if(col.id==="num")td.textContent=String(num||"–");
-        else if(col.id==="date")td.append(setAction(makeButton("jt-link",entry.date?frDateText(entry.date):"—","Ouvrir la fiche du trade #"+num+(entry.date?" du "+frDateText(entry.date):"")),"journal-open",entry.id));
+        else if(col.id==="date"){
+          td.append(setAction(makeButton("jt-link",entry.date?frDateText(entry.date):"à compléter","Ouvrir la fiche du trade #"+num+(entry.date?" du "+frDateText(entry.date):"")),"journal-open",entry.id));
+          // Badge visible aussi sur téléphone, même quand les colonnes manquantes n’y sont pas affichées.
+          if(miss.length){const b=node("span","jt-todo-badge",miss.length+" à compléter");b.title="À compléter : "+miss.map(m=>m.label).join(", ");td.append(b);}
+        }
         else if(col.id==="jour"){const d=tradeDow(entry);td.textContent=d<0?"—":DAY_NAMES[d];}
-        else if(col.id==="time")td.textContent=fmtAmPm(entry.time);
+        else if(col.id==="time"){if(missCols.has("time"))td.append(todoText());else td.textContent=fmtAmPm(entry.time);}
         else if(col.id==="verdict")td.append(node("span","badge "+category,categoryLabel(category)));
         else if(col.id==="shots"){
           [["HTF",entry.shotHtf],["LTF",entry.shotLtf]].forEach(([label,url])=>{
             const href=safeUrl(url);if(!href)return;
             const a=node("a","jt-shot");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.title="Screenshot "+label;a.setAttribute("aria-label","Ouvrir le screenshot "+label+" du trade #"+num);a.innerHTML=LINK_ICON;a.append(document.createTextNode(label));td.append(a);
           });
+          if(missCols.has("shots"))td.append(node("span","jt-todo-text",(td.childNodes.length?miss.filter(m=>m.col==="shots").map(m=>m.id==="shotHtf"?"HTF":"LTF").join(" + ")+" ":"")+"à compléter"));
           if(!td.childNodes.length)td.append(node("span","jt-dim","—"));
         }
         else if(col.text){
           const value=col.custom?String(entry.custom[col.custom]===undefined||entry.custom[col.custom]===null?"":entry.custom[col.custom]):String(entry[col.id]||"");
-          const s=node("span",value?"jt-trunc":"jt-dim",value||"—");if(value)s.title=value;td.append(s);
+          if(!value&&missCols.has(col.id))td.append(todoText());
+          else{const s=node("span",value?"jt-trunc":"jt-dim",value||"—");if(value)s.title=value;td.append(s);}
         }
         else if(col.edit){
           td.classList.add("jt-edit");setAction(td,"jcell",entry.id);td.dataset.field=col.id;
           if(desktop)td.title="Cliquer pour modifier";
           if(cellEdit&&cellEdit.id===entry.id&&cellEdit.field===col.id){td.classList.add("jt-editing");td.append(renderCellEditor(col,entry));}
+          else if(missCols.has(col.id))td.append(todoText());
           else td.append(renderCellValue(col,entry));
         }
         tr.append(td);
@@ -2534,6 +2585,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
       if(col.custom)label.append(node("span","jv-tag",FIELD_TYPE_LABELS[col.type]||"Texte"));
       else if(col.label!==col.baseLabel)label.append(node("span","jv-tag","ex-"+col.baseLabel));
       if(col.locked)label.append(node("span","jv-tag","fixe"));
+      if(!NOT_REQUIRABLE.has(col.id)&&requiredIds().includes(col.id))label.append(node("span","jv-tag req","obligatoire"));
       const edit=setAction(editButton(""),"jv-edit",col.id);edit.classList.add("jv-edit");edit.setAttribute("aria-label","Modifier la colonne "+col.label);edit.setAttribute("aria-expanded",String(jvEdit===col.id));
       const up=setAction(makeButton("mini-btn jv-move","↑","Monter "+col.label),"jv-move",col.id),down=setAction(makeButton("mini-btn jv-move","↓","Descendre "+col.label),"jv-move",col.id);
       up.dataset.dir="-1";down.dataset.dir="1";up.disabled=i===0;down.disabled=i===cols.length-1;
@@ -2561,6 +2613,10 @@ o.value=id;o.selected=id===prop;select.append(o);});
     if(field&&field.type==="choice"){
       const opts=node("input","text-input");opts.id="jv-options";opts.value=field.options.join(", ");opts.placeholder="Options séparées par des virgules";opts.setAttribute("aria-label","Options de la liste");
       const w2=node("div","field");w2.append(opts);box.append(w2);
+    }
+    if(!NOT_REQUIRABLE.has(col.id)){
+      const rl=node("label","jv-req"),rb=node("input");rb.type="checkbox";rb.id="jv-required";rb.checked=requiredIds().includes(col.id);
+      rl.append(rb,document.createTextNode(" Obligatoire : signalée « à compléter » quand elle est vide"));box.append(rl);
     }
     if(!col.custom)box.append(node("p","cfg-help",col.locked?"Nom affiché seulement (tableau, fiche, export). Cette colonne reste toujours affichée.":"Nom affiché seulement (tableau, fiche, export). Pour la retirer, décoche-la : les valeurs restent dans tes trades."));
     const btns=node("div","jv-btns");
@@ -2609,6 +2665,8 @@ o.value=id;o.selected=id===prop;select.append(o);});
         if(name===col.baseLabel)delete app.journalView.labels[col.id];else app.journalView.labels[col.id]=name;
         app.journalView.updatedAt=isoNow();
       }
+      const reqBox=document.getElementById("jv-required");
+      if(reqBox){const ids=requiredIds().filter(id=>id!==col.id);if(reqBox.checked)ids.push(col.id);app.journalView.required=ids;app.journalView.updatedAt=isoNow();}
       jvEdit="";saveNow();renderColumnsSheet();focusSheet('.jv-edit[data-id="'+CSS.escape(col.id)+'"]');showToast("Colonne modifiée.");
     }
     else if(action==="jv-rename-reset"&&col){delete app.journalView.labels[col.id];app.journalView.updatedAt=isoNow();jvEdit="";saveNow();renderColumnsSheet();focusSheet('.jv-edit[data-id="'+CSS.escape(col.id)+'"]');}
@@ -2691,11 +2749,11 @@ o.value=id;o.selected=id===prop;select.append(o);});
       if(opts.list)input.setAttribute("list",opts.list);if(opts.inputmode)input.inputMode=opts.inputmode;if(opts.placeholder)input.placeholder=opts.placeholder;
     }
     input.id=inputId;if(opts.custom)input.dataset.jcustom=key;else input.dataset.jfield=key;
-    wrap.append(lab,input);return wrap;
+    wrap.dataset.fkey=opts.custom?"custom:"+key:key;wrap.append(lab,input);return wrap;
   }
   // Choix courts en boutons, comme dans le validateur (critique v1.22.0).
   function formSegment(key,label,value,options){
-    const wrap=node("div","field"),lab=node("div","field-label",label),row=node("div","seg-row");row.setAttribute("role","group");row.setAttribute("aria-label",label);
+    const wrap=node("div","field"),lab=node("div","field-label",label),row=node("div","seg-row");row.setAttribute("role","group");row.setAttribute("aria-label",label);wrap.dataset.fkey=key;
     options.forEach(option=>{const b=setAction(makeButton("seg-btn",option),"jseg",key);b.dataset.value=option;b.setAttribute("aria-pressed",String(value===option));row.append(b);});
     wrap.append(lab,row);return wrap;
   }
@@ -2731,6 +2789,10 @@ o.value=id;o.selected=id===prop;select.append(o);});
     });
     more.append(formInput("remarques",colLabel("remarques","Remarques"),"area",v.remarques),formInput("review",colLabel("review","Trade review"),"area",v.review,{placeholder:"Ce que j’ai bien fait, ce que je corrige…"}));
     frag.append(more);
+    // Colonnes obligatoires vides : signalées (« à compléter »), sans bloquer l’enregistrement. Détails déplié s’il en manque dedans.
+    const miss=missingParts({date:v.date,time:v.time,sens:v.sens,r:v.r,plan:v.plan,biais:v.biais,contexte:v.contexte,smt:v.smt,confirmation:v.confirmation,psycho:v.psycho,remarques:v.remarques,review:v.review,shotHtf:v.shotHtf,shotLtf:v.shotLtf,custom:v.custom});
+    miss.forEach(m=>{const w=frag.querySelector('[data-fkey="'+CSS.escape(m.id)+'"]');if(!w)return;w.classList.add("f-todo");const l=w.querySelector(".field-label");if(l)l.append(node("span","f-todo-tag","à compléter"));if(more.contains(w))more.open=true;});
+    if(miss.length&&draft.id){const n=node("div","notice orange");n.append(node("strong","","À compléter"),document.createTextNode(miss.map(m=>m.label).join(", ")+"."));frag.insertBefore(n,frag.firstChild.nextSibling);}
     frag.append(setAction(makeButton("primary-btn","Enregistrer"),"journal-save"));
     if(draft.id)frag.append(setAction(makeButton("danger-btn","Supprimer ce trade"),"journal-delete"));
     body.replaceChildren(frag);
@@ -3676,6 +3738,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
     else if(action==="journal-tab"){journalTab=id==="dash"?"dash":"list";cellEdit=null;render();haptic(6);}
     else if(action==="period-kind"||action==="period-shift")periodAction(action,target.dataset.scope,id);
     else if(action==="jt-sort"){if(journalSort.key===id)journalSort.dir=journalSort.dir==="desc"?"asc":"desc";else{journalSort.key=id;journalSort.dir=JOURNAL_SORT_DEFAULT[id]||"asc";}render();haptic(6);const b=document.querySelector('.jt-sort[data-id="'+id+'"]');if(b)b.focus({preventScroll:true});}
+    else if(action==="jt-todo-filter"){journalFilters.todo=journalFilters.todo==="todo"?"":"todo";render();const b=document.querySelector(".jt-todo-btn");if(b)b.focus({preventScroll:true});}
     else if(action==="jt-filters-reset"){Object.keys(journalFilters).forEach(k=>journalFilters[k]="");render();}
     else if(action==="jcell"){if(isDesktopTable())startCellEdit(id,target.dataset.field);else openJournalForm(id);}
     else if(action==="jcell-set"){const entry=app.journal.find(e=>e.id===id);cellEdit=null;if(entry){const field=target.dataset.field;setTradeField(id,field,entry[field]===value?"":value);}}
