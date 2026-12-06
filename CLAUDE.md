@@ -11,8 +11,8 @@ Le validateur sert **avant** le trade, le journal **après**. Pierre entre souve
 
 ## Fichiers
 
-- `index.html` : toute l'appli (HTML + CSS + JS vanilla, sans dépendance). Version actuelle : `APP_VERSION = "1.29.1"`.
-- `sw.js` : service worker PWA. **Incrémenter `CACHE_NAME`** (actuellement `v52`) à chaque modification de `index.html`.
+- `index.html` : toute l'appli (HTML + CSS + JS vanilla, sans dépendance). Version actuelle : `APP_VERSION = "1.30.0"`.
+- `sw.js` : service worker PWA. **Incrémenter `CACHE_NAME`** (actuellement `v53`) à chaque modification de `index.html`.
 - `pre_trade_validator.html` : redirection pour les anciennes installations.
 - `manifest.json`, icônes : PWA.
 - `android-app/` : APK WebView qui charge `https://boykah.github.io/Trade-Validator/`. Les changements n'arrivent sur le téléphone qu'après **commit + push sur `main`** (GitHub Pages). Le bridge `window.TradeValidatorAndroid` gère les notifications TOI.
@@ -101,6 +101,12 @@ Le validateur sert **avant** le trade, le journal **après**. Pierre entre souve
   - Ligne « + Nouveau trade » en bas du tableau (formulaire existant, date et heure du moment, rien d'autre) ; sur téléphone, aussi un bouton en haut à côté d'« Exporter » (la ligne du bas est loin quand le journal est long).
   - Fiche du trade = la feuille existante (« Fiche du trade #N »), tout déplié pour un trade existant, avec deux nouveaux champs « Remarques » et « Trade review », et « Supprimer ce trade ». Un trade déjà classé garde son verdict quand l'historique des verdicts (150 jours) ne le retrouve plus et que la date et l'heure n'ont pas changé (`tradeLookup`) : ouvrir une vieille fiche pour écrire une review ne la fait plus passer en « Sans validation ».
   - Trades évités et sessions « Pas de setup » ne sont plus dans la liste : les compteurs 🛡 et 🧘 de la carte Discipline (dans le Dashboard depuis 1.28.0) sont des boutons (« Voir la liste ») qui ouvrent la feuille `entries` (`renderEntriesSheet`) ; un trade évité s'y modifie (feuille `avoided`, « OK » revient à la liste), une session sans trade s'y supprime (toast Annuler).
+- **Sélection multiple et suppression en lot (v1.30.0, demande de Pierre, 06/12/2026 : ouvrir la fiche de chaque trade pour le supprimer était pénible)** : état en mémoire `sel.journal` / `sel.entries` (`ids`, `mode`, `anchor`, `order` = ids affichés), `selToggle`, `selAll`, `selectAction`, `renderSelBar`, `requestDeleteBatch`.
+  - Ordi : colonne de cases `sel` tout à gauche (figée avec Fiche / # / Date à ≥ 1280 px), case d'en-tête = tout sélectionner les trades **affichés** (période + filtres), état intermédiaire si sélection partielle, Maj+clic = plage. Les actions « N sélectionnés · Supprimer · Tout désélectionner » sont dans le **pied du tableau** (`.jt-foot-row`, collé à gauche avec la largeur visible `--jt-w`) pour ne pas décaler les lignes. Échap vide la sélection. Ctrl+Z marche aussi quand une case a le focus.
+  - Téléphone : bouton « Sélectionner » au-dessus du tableau → mode sélection (cases visibles, toucher une ligne la coche au lieu d'ouvrir la fiche), barre « N sélectionnés · Tout sélectionner · Supprimer · Annuler ».
+  - Feuille des trades évités / sessions sans trade (`renderEntriesSheet`) : même mode « Sélectionner » (actions `esel`, `sel-…` avec `data-id` = `entries`).
+  - Suppression : `removeJournalEntries` (pierres tombales), **sans confirmation jusqu'à 10 entrées**, confirmation simple au-delà ; une seule opération `delete-batch` pour le toast « Annuler » et Ctrl+Z / Ctrl+Y (`restoreBatch`).
+  - La sélection du tableau se vide au changement de vue, d'onglet, de période ou de filtre (`selSig` dans `render()`) ; un trade disparu (synchro, filtre) en sort. `render()` garde la position de défilement de `.jt-wrap` (sélection, édition de cellule, synchro).
 - Bandeau du jour unique (`renderDayNotices`) : trades évités, trades pris, R, SL ; il passe en rouge à la limite. **Limite de 2 SL par jour (`DAILY_SL_LIMIT`)** : règle de Pierre, pas de la formation → **NO GO jusqu'au lendemain** (jour = heure de New York, choix de Pierre).
 - Les trades « Sans validation » ont un fond ambre dans le tableau.
  Les cases Conformes / Hors process / Sans validation montrent le nombre de trades, « N % des trades » (part du total, pas un winrate) et, depuis 1.19.0 (demande de Pierre : voir l'impact du process sur la performance), le winrate et le total en R de la catégorie, calculés comme le Dashboard (trades avec R et date, 0 R exclus du winrate).
