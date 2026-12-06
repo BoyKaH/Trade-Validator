@@ -518,6 +518,40 @@
     .rk-row{flex-wrap:wrap;align-items:flex-end;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--gray-24)}.rk-row.rk-add{border-bottom:0;margin-bottom:0;padding-bottom:0}
     .vc-row.rk-row .rk-name{flex:1 1 100%}.rk-field{display:flex;flex-direction:column;gap:3px;flex:1 1 90px;min-width:0}.rk-cap{font-size:11.5px;font-weight:650;color:var(--gray-9a);margin-left:2px}
     .primary-btn:disabled{opacity:.45;cursor:default}
+    /* Grand écran (v1.29.1, demande de Pierre : écran 16:9 de 2560 px). Rien ne change sous 1280 px (téléphone, petit portable).
+       En-tête sur une ligne et de même largeur partout ; Journal › Trades en pleine largeur ; Dashboard en grille ; validateur centré comme avant. */
+    @media (min-width:1280px){
+      body{padding:18px 32px 104px}
+      .app{max-width:min(2400px,100%);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"brand tabs copy" "timing timing timing" "main main main";column-gap:20px;align-items:center}
+      .topbar{display:contents}.brand{grid-area:brand}.top-copy{grid-area:copy}
+      .view-tabs{grid-area:tabs;grid-template-columns:repeat(2,170px);margin:0}.view-tab{min-height:42px}
+      .timing{grid-area:timing;margin-top:8px}#main-content{grid-area:main;min-width:0}
+      .express-view{max-width:1180px;margin:0 auto}
+      .journal-view,.journal-view.wide{max-width:none;margin:0}
+      .journal-view:not(.dash)>:not(.jt-section):not(.journal-tabs):not(.sync-line){max-width:1100px}
+      .journal-view.wide>:not(.jt-section){margin-left:0;margin-right:0}
+      .journal-tabs{display:inline-grid;grid-template-columns:repeat(2,170px);vertical-align:middle;margin:0 0 10px}
+      .sync-line{display:inline-block;width:auto;margin-left:14px;vertical-align:middle;padding-bottom:10px}
+      .jt-trunc{max-width:clamp(180px,9vw,280px)}.jt-wide .jt-trunc{max-width:clamp(260px,14vw,440px)}
+      .jt-wrap{max-height:calc(100vh - 260px)}
+      /* Défilement horizontal en dernier recours : Fiche, # et Date restent visibles. */
+      .jt .jt-c-open,.jt .jt-c-num,.jt .jt-c-date{position:sticky;z-index:1;background:var(--gray-14)}
+      .jt th.jt-c-open,.jt th.jt-c-num,.jt th.jt-c-date{z-index:3;background:var(--gray-19)}
+      .jt .jt-c-open{left:0;width:44px;min-width:44px}.jt .jt-c-num{left:44px;width:40px;min-width:40px}.jt .jt-c-date{left:84px;box-shadow:inset -1px 0 0 var(--gray-2c)}
+      .jt-row.alert td.jt-c-open,.jt-row.alert td.jt-c-num,.jt-row.alert td.jt-c-date{background:var(--amber-1)}
+      .jt-row:hover td.jt-c-open,.jt-row:hover td.jt-c-num,.jt-row:hover td.jt-c-date{background:var(--gray-16)}
+      .jt-row.alert:hover td.jt-c-open,.jt-row.alert:hover td.jt-c-num,.jt-row.alert:hover td.jt-c-date{background:var(--amber-2)}
+      /* Dashboard en grille de 12 colonnes. */
+      .journal-view.dash{max-width:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:12px;align-items:start}
+      .journal-view.dash>*{grid-column:1/-1;max-width:none}
+      .journal-view.dash>.notice,.jt-section>.notice{max-width:1100px}.journal-view.dash>.journal-tabs{justify-self:start}.journal-view.dash>.sync-line{grid-column:1/-1;justify-self:start;margin-left:0}
+      .journal-view.dash>.disc-card{grid-column:1/8}.journal-view.dash>.stat-tiles{grid-column:8/-1;grid-template-columns:minmax(0,1fr);margin-top:0}
+      .journal-view.dash>.score-card{grid-column:1/6}.journal-view.dash>.stat-groups{grid-column:6/-1}
+      .journal-view.dash>.dash-cal-card{grid-column:1/8}.journal-view.dash>.dash-month-card{grid-column:8/-1}
+      .rby-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.dash-chart{max-height:320px}
+      /* Barre du bas dans le Journal : Trade évité et ⚙ calés à droite, au bord de l’appli. */
+      .sticky.journal-mode .sticky-inner{max-width:min(2400px,calc(100% - 64px));padding-left:0;padding-right:0}
+    }
   </style>
 </head>
 <body>
@@ -1811,6 +1845,8 @@
   function render(){
     const container=document.getElementById("main-content"),setup=setupFor(),verdict=getVerdict(setup),frag=document.createDocumentFragment();
     document.querySelectorAll("#view-tabs [data-view]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.view===currentView)));
+    // Vue en cours sur <body> : les règles « grand écran » (v1.29.1) élargissent le Journal sans toucher au validateur.
+    document.body.dataset.view=currentView;document.body.dataset.jtab=journalTab;
     if(currentView==="journal")renderJournal(frag);else renderValidator(frag,setup);
     // Dans le validateur, la frise TOI remplace la ligne TOI du haut (une seule source, en heure NY).
     document.getElementById("toi-indicator").hidden=currentView==="validator";
@@ -1908,7 +1944,7 @@
     if(o.help){const head=node("div","dash-card-head"),[b,p]=tipParts(o.help);head.append(node("div","dash-card-title",title),b);box.append(head,p);}
     else box.append(node("div","dash-card-title",title));
     if(!curve.length){box.append(node("p","empty-copy","Aucun trade sur la période."));return box;}
-    const values=[0].concat(curve.map(point=>point[key])),W=360,H=170,L=30,R=8,T=10,B=22;
+    const wide=window.matchMedia&&matchMedia("(min-width:1280px)").matches,values=[0].concat(curve.map(point=>point[key])),W=wide?900:360,H=wide?250:170,L=30,R=8,T=10,B=22;
     let min=Math.min(0,...values),max=Math.max(0,...values);if(max===min){max+=1;min-=key==="dd"?1:0;}
     const pad=(max-min)*0.08;max+=key==="dd"?0:pad;min-=pad;
     const x=i=>L+(values.length===1?0:i*(W-L-R)/(values.length-1)),y=v=>T+(max-v)*(H-T-B)/(max-min);
@@ -2181,7 +2217,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
     return dashState.month||monthKey(todayNyKey());
   }
   function renderCalendar(all){
-    const today=todayNyKey(),month=calendarMonth(),box=node("section","dash-card");
+    const today=todayNyKey(),month=calendarMonth(),box=node("section","dash-card dash-cal-card");
     const p=month.split("-").map(Number),first=new Date(Date.UTC(p[0],p[1]-1,1)),count=new Date(Date.UTC(p[0],p[1],0)).getUTCDate();
     const days={};groupByDay(all.filter(entry=>monthKey(entry.date)===month)).forEach(d=>days[d.date]=d);
     const traded=Object.values(days),monthR=traded.reduce((a,d)=>a+d.r,0),monthN=traded.reduce((a,d)=>a+d.n,0);
@@ -2235,7 +2271,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
     box.append(list);return box;
   }
   function renderMonthTable(all){
-    const box=node("section","dash-card");box.append(node("div","dash-card-title","Bilan mensuel · 12 derniers mois"));
+    const box=node("section","dash-card dash-month-card");box.append(node("div","dash-card-title","Bilan mensuel · 12 derniers mois"));
     const table=node("table","dash-table"),head=node("tr");["Mois","Trades","R total","Winrate","Expectancy","Drawdown"].forEach(h=>head.append(node("th","",h)));
     const thead=node("thead");thead.append(head);const tbody=node("tbody");
     const current=monthKey(ymd(newYorkParts(new Date())));
