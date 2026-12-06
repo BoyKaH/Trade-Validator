@@ -11,8 +11,8 @@ Le validateur sert **avant** le trade, le journal **après**. Pierre entre souve
 
 ## Fichiers
 
-- `index.html` : toute l'appli (HTML + CSS + JS vanilla, sans dépendance). Version actuelle : `APP_VERSION = "1.29.0"`.
-- `sw.js` : service worker PWA. **Incrémenter `CACHE_NAME`** (actuellement `v51`) à chaque modification de `index.html`.
+- `index.html` : toute l'appli (HTML + CSS + JS vanilla, sans dépendance). Version actuelle : `APP_VERSION = "1.29.1"`.
+- `sw.js` : service worker PWA. **Incrémenter `CACHE_NAME`** (actuellement `v52`) à chaque modification de `index.html`.
 - `pre_trade_validator.html` : redirection pour les anciennes installations.
 - `manifest.json`, icônes : PWA.
 - `android-app/` : APK WebView qui charge `https://boykah.github.io/Trade-Validator/`. Les changements n'arrivent sur le téléphone qu'après **commit + push sur `main`** (GitHub Pages). Le bridge `window.TradeValidatorAndroid` gère les notifications TOI.
@@ -135,6 +135,15 @@ Le validateur sert **avant** le trade, le journal **après**. Pierre entre souve
   - **Les deux exports suivent les colonnes de l'appli depuis 1.29.0 (demande de Pierre, 05/12/2026)** : `exportColumns()` = colonnes cochées du tableau, dans leur ordre et avec leurs noms, colonnes perso comprises, sans « Fiche » ni « # » (le numéro est l'ID) ; « Screenshots » donne deux colonnes HTF / LTF. Valeurs : `exportValue(col, entrée, xlsx)`.
   - **Fichier Excel `.xlsx`** (`exportJournalXlsx`, `xlsxJournalRows` → `{header, rows, widths}`, `buildJournalXlsx(header, rows, widths)` ; écrit à la main : ZIP sans compression + SpreadsheetML, sans dépendance). ID et **Type** (Trade | Trade évité) en tête, puis les colonnes de l'appli. Une ligne par trade pris et par trade évité, ordre chronologique ; la raison du trade évité va dans « Comportement / Psycho » si la colonne est exportée, sinon dans Type (« Trade évité · FOMO »). Dates, heures, R et colonnes perso de type nombre en vraies valeurs Excel.
   - « Copier les nouveaux trades » : TSV (ID + mêmes colonnes) pour Google Sheets, trades seulement ; date en JJ/MM/AAAA, R au format de ⚙. Si Pierre change ses colonnes, son Google Sheet doit suivre.
+
+## Grand écran (v1.29.1, demande de Pierre, 06/12/2026)
+
+- Tout est dans un seul `@media (min-width:1280px)` en fin de CSS : **rien ne change sous 1280 px** (téléphone vérifié pixel pour pixel à 390 px contre 1.29.0). `render()` pose `body.dataset.view` et `body.dataset.jtab`.
+- En-tête sur une ligne (marque | onglets Validateur / Journal au centre | devise), `.app` jusqu'à 2400 px, même largeur dans toutes les vues.
+- **Validateur inchangé** (choix de Pierre) : centré à 1180 px.
+- Journal › Trades pleine largeur ; bandeaux et période limités à 1100 px. Colonnes Fiche, # et Date figées au défilement horizontal (`position:sticky`, fonds par jeton, y compris lignes « Sans validation »). Textes tronqués plus longs (`clamp`).
+- Dashboard en grille de 12 colonnes : Discipline | tuiles par verdict, Score | 3 groupes de stats, calendrier (`dash-cal-card`) | bilan mensuel (`dash-month-card`), 4 panneaux « R par … » côte à côte. Les courbes prennent un `viewBox` plus large (900 × 250 au lieu de 360 × 170) quand l'écran fait ≥ 1280 px au moment du rendu.
+- Barre du bas : dans le Journal, « Trade évité » et ⚙ alignés à droite sur la largeur de l'appli ; dans le validateur, barre du verdict inchangée.
 
 ## Règles de contenu
 
