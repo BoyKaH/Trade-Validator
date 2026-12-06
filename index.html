@@ -341,7 +341,7 @@
     @media (max-width:719px){.jt-todo-badge{display:block;margin:2px 0 0;width:max-content}.jt .jt-c-date{height:auto;padding-top:5px;padding-bottom:5px}}
 
     @media (min-width:720px){.jt .jt-off{display:none}}
-    .recent-list{display:grid;gap:4px}
+    .recent-list{display:grid;gap:4px}.dash-body{display:contents}
     .recent-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"num date sens r" "num badge badge r";align-items:center;gap:4px 8px;width:100%;min-height:48px;text-align:left;border:1px solid var(--gray-24);border-radius:9px;background:var(--gray-12);color:inherit;padding:6px 10px;cursor:pointer;font-size:13.5px}
     .recent-item:hover{border-color:var(--gray-3a)}
     .recent-num{grid-area:num;color:var(--gray-9a);font-weight:700}.recent-date{grid-area:date;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -546,8 +546,11 @@
       .journal-view.dash>*{grid-column:1/-1;max-width:none}
       .journal-view.dash>.notice,.jt-section>.notice{max-width:1100px}.journal-view.dash>.journal-tabs{justify-self:start}.journal-view.dash>.sync-line{grid-column:1/-1;justify-self:start;margin-left:0}
       .journal-view.dash>.disc-card{grid-column:1/8}.journal-view.dash>.stat-tiles{grid-column:8/-1;grid-template-columns:minmax(0,1fr);margin-top:0}
-      .journal-view.dash>.score-card{grid-column:1/6}.journal-view.dash>.stat-groups{grid-column:6/-1}
-      .journal-view.dash>.dash-cal-card{grid-column:1/8}.journal-view.dash>.dash-month-card{grid-column:8/-1}
+      .journal-view.dash>.dash-body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:12px;align-items:start;
+        grid-template-areas:"stats stats stats stats stats stats stats stats stats stats stats stats" "score score score score score month month month month month month month" "off off off off off month month month month month month month" "charts charts charts charts charts charts charts charts charts charts charts charts" "cal cal cal cal cal cal cal recent recent recent recent recent";grid-template-rows:auto auto 1fr auto auto}
+      .dash-body>.stat-groups{grid-area:stats}.dash-body>.score-card{grid-area:score}.dash-body>.offplan{grid-area:off}.dash-body>.dash-charts{grid-area:charts}
+      .dash-body>.dash-cal-card{grid-area:cal}.dash-body>.dash-month-card{grid-area:month}.dash-body>.dash-recent-card{grid-area:recent}
+      .dash-recent-card .recent-item{grid-template-columns:44px 170px 90px 64px minmax(0,1fr);grid-template-areas:"num date sens r badge"}
       .rby-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.dash-chart{max-height:320px}
       /* Barre du bas dans le Journal : Trade évité et ⚙ calés à droite, au bord de l’appli. */
       .sticky.journal-mode .sticky-inner{max-width:min(2400px,calc(100% - 64px));padding-left:0;padding-right:0}
@@ -1851,7 +1854,25 @@
     // Dans le validateur, la frise TOI remplace la ligne TOI du haut (une seule source, en heure NY).
     document.getElementById("toi-indicator").hidden=currentView==="validator";
     container.replaceChildren(frag);currentVerdict=verdict;renderSticky(verdict);logVerdict(setup,verdict,false);
+    fitJournalTable();
   }
+  // Tableau du journal sur ordi (v1.29.1) : hauteur = fenêtre moins ce qui est au-dessus, l'astuce et la barre du bas,
+  // pour voir la dernière ligne et « + Nouveau trade » sans faire défiler la page. Téléphone (< 720 px) : rien.
+  function fitJournalTable(){
+    const w=document.querySelector(".jt-wrap");if(!w)return;
+    if(!window.matchMedia||!matchMedia("(min-width:720px)").matches){w.style.maxHeight="";return;}
+    const bar=document.getElementById("sticky"),barH=bar?bar.getBoundingClientRect().height:0;
+    const hint=w.nextElementSibling,hintH=hint?hint.getBoundingClientRect().height+8:0;
+    const top=w.getBoundingClientRect().top+scrollY;
+    w.style.maxHeight=Math.max(320,Math.floor(innerHeight-top-barH-hintH-14))+"px";
+  }
+  // Redimensionnement : le tableau se réajuste et les courbes du Dashboard se redessinent seules (pas de render(), le focus reste).
+  let resizeTimer=0;
+  window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{
+    fitJournalTable();
+    const old=document.querySelector(".dash-charts");
+    if(old&&dashChartsBuild&&innerWidth!==dashChartsWidth){dashChartsWidth=innerWidth;old.replaceWith(dashChartsBuild());}
+  },150);});
   // Ordre chronologique (date + heure NY) ; à égalité, ancien numéro puis id, pour un ordre identique sur tous les appareils.
   // Trades sans date après les trades datés (numéros compris).
   function tradeOrder(a,b){return (a.date?0:1)-(b.date?0:1)||(a.date+a.time).localeCompare(b.date+b.time)||(a.num||0)-(b.num||0)||String(a.id).localeCompare(String(b.id));}
@@ -2109,6 +2130,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
     const p=node("div","tip-text");p.id=id;p.hidden=true;(Array.isArray(text)?text:[text]).forEach(t=>p.append(node("div","",t)));
     return [b,p];
   }
+  let dashChartsBuild=null,dashChartsWidth=0;
   function renderDashboard(wrap){
     wrap.classList.add("dash");
     wrap.append(renderPeriodPicker("dash"));
@@ -2121,12 +2143,17 @@ o.value=id;o.selected=id===prop;select.append(o);});
     const rated=inRange.filter(e=>e.r!==null&&e.date),all=ratedTrades(),d=dashboardStats(rated,all),s=d.s;
     const missing=inRange.length-rated.length;
     if(missing)wrap.append(node("p","journal-summary",missing+" trade"+(missing>1?"s":"")+" sans résultat en R ou sans date : non compté"+(missing>1?"s":"")+" dans les statistiques."));
-    wrap.append(renderKpiCards(d),renderScoreCard(d.score),renderStatGroups(d),renderOffPlan(d.offPlan));
-    const charts=node("div","dash-charts");
+    wrap.append(renderKpiCards(d));
+    // Construction des courbes gardée pour les redessiner seules au redimensionnement de la fenêtre (v1.29.1).
+    const buildCharts=()=>{const charts=node("div","dash-charts");
     charts.append(renderCurveChart("R cumulés, jour par jour",d.dayCurve,"cum","green","Courbe des R cumulés à la fin de chaque jour tradé",
       {split:true,help:"Somme des R à la fin de chaque jour tradé de la période. Vert au-dessus de 0, rouge en dessous.",end:n=>n+" jour"+(n>1?"s":"")+" tradé"+(n>1?"s":""),tip:p=>frDateText(p.day.date)+" · "+p.day.n+" trade"+(p.day.n>1?"s":"")+" · "+fmtR(p.day.r)+" → cumul "+fmtR(p.cum)}));
-    charts.append(renderCurveChart("Drawdown (R), trade par trade",s.curve,"dd","red","Drawdown en R depuis le plus haut",{help:"Écart entre le cumul et son plus haut précédent, trade par trade. 0 = nouveau plus haut."}));
-    wrap.append(charts,renderCalendar(all),renderMonthTable(all),renderRecentTrades(),renderRByPanels(rated));
+    charts.append(renderCurveChart("Drawdown (R), trade par trade",s.curve,"dd","red","Drawdown en R depuis le plus haut",{help:"Écart entre le cumul et son plus haut précédent, trade par trade. 0 = nouveau plus haut."}));return charts;};
+    dashChartsBuild=buildCharts;dashChartsWidth=innerWidth;
+    // .dash-body : sans effet sous 1280 px (display:contents, ordre inchangé) ; grille à zones sur grand écran.
+    const body=node("div","dash-body");
+    body.append(renderScoreCard(d.score),renderStatGroups(d),renderOffPlan(d.offPlan),buildCharts(),renderCalendar(all),renderMonthTable(all),renderRecentTrades());
+    wrap.append(body,renderRByPanels(rated));
   }
   function renderVerdictTiles(trades){
     const stats=journalStats(trades),tiles=node("div","stat-tiles");
@@ -2254,7 +2281,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
     return box;
   }
   function renderRecentTrades(){
-    const box=node("section","dash-card"),list=node("div","recent-list"),recent=sortedTrades().slice(-8).reverse(),reqCols=requiredCols();
+    const box=node("section","dash-card dash-recent-card"),list=node("div","recent-list"),recent=sortedTrades().slice(-8).reverse(),reqCols=requiredCols();
     box.append(node("div","dash-card-title","Trades récents"));
     if(!recent.length)list.append(node("p","empty-copy","Aucun trade."));
     recent.forEach(entry=>{
