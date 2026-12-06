@@ -437,6 +437,13 @@
     .sel-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 8px;margin:0 0 8px}
     .sel-bar.active{justify-content:flex-start;border:1px solid var(--sel-border);background:var(--sel-bg);border-radius:11px;padding:6px 8px}
     .sel-bar .secondary-btn{width:auto;margin:0;min-height:40px;padding:0 14px}
+    .sel-bar.mode{flex-wrap:nowrap;gap:6px;padding:6px}
+    /* Téléphone : pendant la sélection, la barre remplace « Trade évité / ⚙ » en bas de l'écran (body.selecting). Feuille : collée en bas de la liste. */
+    body.selecting #sticky{display:none}
+    .journal-view .sel-bar.mode{position:fixed;z-index:100;left:0;right:0;bottom:0;margin:0;border-radius:0;border-width:1px 0 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+    #sheet-body .sel-bar.mode{position:sticky;bottom:0;z-index:2;margin:8px 0 0;background:var(--gray-24)}
+    .sel-bar.mode .sel-count{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding-left:2px}
+    .sel-bar.mode .sel-cancel{width:40px;min-width:40px;padding:0;font-size:16px}.sel-bar.mode .sel-all-btn{padding:0 12px}.sel-bar.mode .sel-del{padding:0 12px}
     .sel-count{font-size:13.5px;font-weight:750;color:var(--sel-text);margin-right:auto;padding-left:4px}
     .sel-bar .sel-del:not(:disabled){border-color:var(--red-4);background:var(--red-1);color:var(--red-10)}.sel-bar .sel-del:disabled{opacity:.45;cursor:default}
     .jt-foot-row{position:sticky;left:10px;width:calc(var(--jt-w,100%) - 20px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px}
@@ -1868,6 +1875,7 @@
     // Vue en cours sur <body> : les règles « grand écran » (v1.29.1) élargissent le Journal sans toucher au validateur.
     document.body.dataset.view=currentView;document.body.dataset.jtab=journalTab;
     const sig=JSON.stringify([currentView,journalTab,periodStates.journal,journalFilters]);if(sig!==selSig){selSig=sig;clearSel("journal");}
+    document.body.classList.toggle("selecting",currentView==="journal"&&journalTab==="list"&&sel.journal.mode&&!isDesktopTable());
     // Le tableau défile seul sur ordi : garder sa position quand l’écran est redessiné (édition de cellule, sélection, synchro).
     const oldWrap=document.querySelector(".jt-wrap"),wrapPos=oldWrap?[oldWrap.scrollTop,oldWrap.scrollLeft]:null;
     if(currentView==="journal")renderJournal(frag);else renderValidator(frag,setup);
@@ -2444,11 +2452,12 @@ o.value=id;o.selected=id===prop;select.append(o);});
     const s=sel[scope],n=s.ids.size,bar=node("div","sel-bar"+(n||s.mode?" active":""));bar.setAttribute("role","region");bar.setAttribute("aria-label","Sélection");
     const act=(cls,label,action,aria)=>setAction(makeButton("secondary-btn "+cls,label,aria),action,scope);
     if(withMode&&!s.mode){bar.append(act("sel-start","Sélectionner","sel-mode","Sélectionner plusieurs entrées"));return bar;}
-    const status=node("span","sel-count",n?selCountText(n):"Rien de sélectionné");status.setAttribute("aria-live","polite");bar.append(status);
+    const status=node("span","sel-count",n?selCountText(n):"0 sélectionné");status.setAttribute("aria-live","polite");
     const all=s.order.length&&s.order.every(id=>s.ids.has(id));
-    if(withMode)bar.append(act("sel-all-btn",all?"Tout désélectionner":"Tout sélectionner","sel-all"));
-    const del=act("sel-del","Supprimer","sel-delete",n?"Supprimer les "+n+" entrées sélectionnées":"Supprimer");if(n===1)del.setAttribute("aria-label","Supprimer l’entrée sélectionnée");del.disabled=!n;bar.append(del);
-    bar.append(withMode?act("sel-cancel","Annuler","sel-cancel","Quitter la sélection"):act("sel-clear","Tout désélectionner","sel-clear"));
+    const del=act("sel-del","Supprimer","sel-delete",n?"Supprimer les "+n+" entrées sélectionnées":"Supprimer");if(n===1)del.setAttribute("aria-label","Supprimer l’entrée sélectionnée");del.disabled=!n;
+    // Mode (téléphone, feuille) : une seule ligne, collée en haut pendant le défilement : ✕ pour sortir, compteur, Tout / Aucun, Supprimer.
+    if(withMode){bar.classList.add("mode");bar.append(act("sel-cancel","✕","sel-cancel","Quitter la sélection"),status,act("sel-all-btn",all?"Aucun":"Tout","sel-all",all?"Tout désélectionner":"Tout sélectionner"),del);return bar;}
+    bar.append(status,del,act("sel-clear","Tout désélectionner","sel-clear"));
     return bar;
   }
   // Actions de sélection, tableau (scope journal) et feuille (scope entries). Entrée : data-id ; boutons de barre : data-id = scope.
@@ -2863,7 +2872,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
     document.getElementById("sheet-title").textContent=avoided?"Trades évités ("+entries.length+")":"Sessions sans trade ("+entries.length+")";
     const es=sel.entries;es.order=entries.map(e=>e.id);es.ids.forEach(id=>{if(!es.order.includes(id))es.ids.delete(id);});
     frag.append(node("p","journal-summary",es.mode?"Touche les entrées à supprimer, puis « Supprimer ».":avoided?"Touche une entrée pour changer la raison ou l’heure, ou pour la supprimer.":"Touche une session pour la supprimer (« Annuler » possible pendant 6 s)."));
-    if(entries.length)frag.append(renderSelBar("entries",true));
+    if(entries.length&&!es.mode)frag.append(renderSelBar("entries",true));
     const list=node("div","journal-list"+(es.mode?" selecting":""));
     if(!entries.length)list.append(node("p","empty-copy",avoided?"Aucun trade évité. Touche « Trade évité » en bas quand tu te retiens d’entrer.":"Aucune session sans trade. Le bouton « Pas de setup » du validateur en ajoute une."));
     entries.forEach(entry=>{
@@ -2885,7 +2894,7 @@ o.value=id;o.selected=id===prop;select.append(o);});
       }
       list.append(item);
     });
-    frag.append(list);body.replaceChildren(frag);
+    frag.append(list);if(entries.length&&es.mode)frag.append(renderSelBar("entries",true));body.replaceChildren(frag);
   }
   function openJournalForm(id){
 
